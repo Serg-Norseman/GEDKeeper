@@ -13,13 +13,13 @@
 
         <comcom:GKListView x:Name="ListPlaces" AllowMultipleSelection="True" MouseDoubleClick="ListPlaces_DblClick" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" />
 
-        <StackLayout Style="{StaticResource dlgFooter}">
-            <Button x:Name="btnAnalysePlaces" Clicked="btnAnalysePlaces_Click" />
-            <Label x:Name="lblFilter" />
-            <Entry x:Name="txtFilter" Text="*"  WidthRequest="200"/>
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnIntoList" Clicked="btnIntoList_Click" />
-        </StackLayout>
+        <Grid Style="{StaticResource dlgGridFooter}" ColumnDefinitions="Auto, Auto, Auto, *, Auto">
+            <Button x:Name="btnAnalysePlaces" Grid.Column="0" Clicked="btnAnalysePlaces_Click" />
+            <Label x:Name="lblFilter" Grid.Column="1" />
+            <Entry x:Name="txtFilter" Grid.Column="2" Text="*"  WidthRequest="200"/>
+            <BoxView Grid.Column="3" VerticalOptions="Fill" />
+            <Button x:Name="btnIntoList" Grid.Column="4" Clicked="btnIntoList_Click" />
+        </Grid>
 
     </StackLayout>
 

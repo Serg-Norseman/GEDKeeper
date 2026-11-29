@@ -62,12 +62,12 @@
             </comcom:GKTabControl.ItemSource>
         </comcom:GKTabControl>
 
-        <StackLayout Style="{StaticResource dlgFooter}">
-            <Button x:Name="btnAddress" Style="{StaticResource dlgBtn}" Clicked="btnAddress_Click" />
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnAccept" Style="{StaticResource dlgBtnAccept}" Clicked="AcceptClickHandler" />
-            <Button x:Name="btnCancel" Style="{StaticResource dlgBtnCancel}" Clicked="CancelClickHandler" />
-        </StackLayout>
+        <Grid Style="{StaticResource dlgGridFooter}" ColumnDefinitions="Auto, *, Auto, Auto">
+            <Button x:Name="btnAddress" Grid.Column="0" Style="{StaticResource dlgBtn}" Clicked="btnAddress_Click" />
+            <BoxView Grid.Column="1" VerticalOptions="Fill" />
+            <Button x:Name="btnAccept" Grid.Column="2" Style="{StaticResource dlgBtnAccept}" Clicked="AcceptClickHandler" />
+            <Button x:Name="btnCancel" Grid.Column="3" Style="{StaticResource dlgBtnCancel}" Clicked="CancelClickHandler" />
+        </Grid>
 
     </StackLayout>
 

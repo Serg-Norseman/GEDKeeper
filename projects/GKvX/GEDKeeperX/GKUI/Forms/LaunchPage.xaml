@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="GKUI.Forms.LaunchPage">
 
-    <Grid Padding="12">
+    <Grid Padding="12" ColumnDefinitions="*" RowDefinitions="*">
         <Border Stroke="Gray" StrokeThickness="1" StrokeShape="RoundRectangle 6" Padding="12">
             <StackLayout Orientation="Horizontal" Spacing="12" Padding="0">
                 <ListView x:Name="launchList" HasUnevenRows="True" ItemsSource="{Binding LaunchItems}" IsGroupingEnabled="True" ItemSelected="lv_ItemSelected">

@@ -10,9 +10,9 @@
     x:Class="GKUI.Forms.FindAndReplaceDlg"
     x:TypeArguments="mvp:IFARDlg, contr:FARDlgController">
 
-    <StackLayout Style="{StaticResource paddedDlg88}">
+    <Grid Style="{StaticResource paddedGrid88}" RowDefinitions="Auto, Auto, *, Auto">
 
-        <Grid ColumnSpacing="4" RowSpacing="4" VerticalOptions="Start" HorizontalOptions="FillAndExpand">
+        <Grid Grid.Row="0" ColumnSpacing="4" RowSpacing="4" VerticalOptions="Start" HorizontalOptions="Fill" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto">
             <Label x:Name="lblPattern" Grid.Column="0" Grid.Row="0" />
             <comcom:GKComboBox x:Name="cmbPattern" Grid.Column="1" Grid.Row="0" />
 
@@ -20,16 +20,16 @@
             <comcom:GKComboBox x:Name="cmbReplacement" Grid.Column="1" Grid.Row="1" />
         </Grid>
 
-        <StackLayout Orientation="Horizontal" Spacing="4">
-            <StackLayout Orientation="Vertical" Spacing="4">
-                <comcom:CheckBox x:Name="chkMatchCase" />
-                <comcom:CheckBox x:Name="chkMatchWildcards" />
-                <comcom:CheckBox x:Name="chkWholeWord" />
-                <Label VerticalOptions="FillAndExpand" />
-            </StackLayout>
+        <StackLayout Grid.Row="1" Orientation="Horizontal" Spacing="4">
+            <Grid RowDefinitions="Auto, Auto, Auto, *" RowSpacing="4">
+                <comcom:CheckBox x:Name="chkMatchCase" Grid.Row="0" />
+                <comcom:CheckBox x:Name="chkMatchWildcards" Grid.Row="1" />
+                <comcom:CheckBox x:Name="chkWholeWord" Grid.Row="2" />
+                <BoxView Grid.Row="3" VerticalOptions="Fill" />
+            </Grid>
 
             <comcom:GroupBox x:Name="gbFilters">
-                <Grid ColumnSpacing="4" RowSpacing="4">
+                <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto">
                     <Label x:Name="lblRecord" Grid.Column="0" Grid.Row="0" />
                     <comcom:GKComboBox x:Name="cmbRecord" Grid.Column="1" Grid.Row="0" />
 
@@ -39,16 +39,16 @@
             </comcom:GroupBox>
         </StackLayout>
 
-        <Label VerticalOptions="FillAndExpand" />
+        <BoxView Grid.Row="2" VerticalOptions="Fill" />
 
-        <StackLayout Style="{StaticResource dlgFooter}">
-            <Button x:Name="btnPrev" Style="{StaticResource dlgBtn}" Clicked="btnPrev_Click" />
-            <Button x:Name="btnNext" Style="{StaticResource dlgBtn}" Clicked="btnNext_Click" />
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnReplace" Style="{StaticResource dlgBtn}" Clicked="btnReplace_Click" />
-            <Button x:Name="btnReplaceAll" Style="{StaticResource dlgBtn}" Clicked="btnReplaceAll_Click" />
-        </StackLayout>
+        <Grid Grid.Row="3" Style="{StaticResource dlgGridFooter}" ColumnDefinitions="Auto, Auto, *, Auto, Auto">
+            <Button x:Name="btnPrev" Grid.Column="0" Style="{StaticResource dlgBtn}" Clicked="btnPrev_Click" />
+            <Button x:Name="btnNext" Grid.Column="1" Style="{StaticResource dlgBtn}" Clicked="btnNext_Click" />
+            <BoxView Grid.Column="2" VerticalOptions="Fill" />
+            <Button x:Name="btnReplace" Grid.Column="3" Style="{StaticResource dlgBtn}" Clicked="btnReplace_Click" />
+            <Button x:Name="btnReplaceAll" Grid.Column="4" Style="{StaticResource dlgBtn}" Clicked="btnReplaceAll_Click" />
+        </Grid>
 
-    </StackLayout>
+    </Grid>
 
 </forms:CommonWindow>

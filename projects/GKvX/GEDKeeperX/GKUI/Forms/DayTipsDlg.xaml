@@ -10,9 +10,9 @@
     x:Class="GKUI.Forms.DayTipsDlg"
     x:TypeArguments="mvp:IDayTipsDlg, contr:DayTipsDlgController">
 
-    <StackLayout Style="{StaticResource paddedDlg88}">
+    <Grid Style="{StaticResource paddedGrid88}" RowDefinitions="Auto, *, Auto">
 
-        <StackLayout Orientation="Horizontal" Spacing="0" HorizontalOptions="FillAndExpand" VerticalOptions="Start">
+        <StackLayout Grid.Row="0" Orientation="Horizontal" Spacing="0" HorizontalOptions="Fill" VerticalOptions="Start">
             <Border x:Name="Shape1" BackgroundColor="Gray" WidthRequest="100" Padding="8" HorizontalOptions="Start">
                 <Image Source="{plat:ImageResourceExt Resources.image_tips_light.png}" HorizontalOptions="Center" VerticalOptions="Start" />
             </Border>
@@ -28,15 +28,15 @@
             </StackLayout>
         </StackLayout>
 
-        <Label VerticalOptions="FillAndExpand" />
+        <BoxView Grid.Row="1" VerticalOptions="Fill" />
 
-        <StackLayout Style="{StaticResource dlgFooter}">
-            <comcom:CheckBox x:Name="chkShow" IsChecked="True" />
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnNextTip" Style="{StaticResource dlgBtn}" Clicked="btnNextTip_Click" />
-            <Button x:Name="btnClose" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
-        </StackLayout>
+        <Grid Grid.Row="2" Style="{StaticResource dlgGridFooter}" ColumnDefinitions="Auto, *, Auto, Auto">
+            <comcom:CheckBox x:Name="chkShow" Grid.Column="0" IsChecked="True" />
+            <BoxView Grid.Column="1" VerticalOptions="Fill" />
+            <Button x:Name="btnNextTip" Grid.Column="2" Style="{StaticResource dlgBtn}" Clicked="btnNextTip_Click" />
+            <Button x:Name="btnClose" Grid.Column="3" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
+        </Grid>
 
-    </StackLayout>
+    </Grid>
 
 </forms:CommonDialog>

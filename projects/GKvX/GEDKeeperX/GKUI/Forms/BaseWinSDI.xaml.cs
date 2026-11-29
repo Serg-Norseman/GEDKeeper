@@ -116,7 +116,7 @@ namespace GKUI.Forms
             var summFrame = new Border() { Content = summary, Padding = 4, Stroke = Colors.LightBlue, StrokeThickness = 1, StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(4) }, VerticalOptions = LayoutOptions.FillAndExpand };
 
             var recView = new GKListView();
-            recView.AllowMultipleSelection = true;
+            recView.AllowMultipleSelection = false;
             recView.MouseDoubleClick += miRecordEdit_Click;
             recView.ItemSelected += List_SelectedIndexChanged;
             recView.ListMan = RecordsListModel<GDMRecord>.Create(fContext, recType, false);

@@ -12,12 +12,12 @@
 
     <StackLayout Style="{StaticResource paddedDlg88}">
 
-        <Border Padding="8" VerticalOptions="Start" HorizontalOptions="FillAndExpand">
-            <StackLayout Orientation="Horizontal" Spacing="4">
-                <Label x:Name="lblRepository" />
-                <comcom:GKComboBox x:Name="cmbRepository" WidthRequest="400" />
-                <Button x:Name="btnRepositoryAdd" Style="{StaticResource iconBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_rec_new.gif}" Clicked="btnRepositoryAdd_Click" />
-            </StackLayout>
+        <Border Style="{StaticResource RoundBorder}" VerticalOptions="Start" HorizontalOptions="FillAndExpand">
+            <Grid ColumnSpacing="4" ColumnDefinitions="Auto, *, Auto">
+                <Label x:Name="lblRepository" Grid.Column="0" />
+                <comcom:GKComboBox x:Name="cmbRepository" HorizontalOptions="Fill" Grid.Column="1" />
+                <Button x:Name="btnRepositoryAdd" Grid.Column="2" Style="{StaticResource iconBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_rec_new.gif}" Clicked="btnRepositoryAdd_Click" />
+            </Grid>
         </Border>
 
         <comcom:GKTabControl VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand">
@@ -28,11 +28,11 @@
             </comcom:GKTabControl.ItemSource>
         </comcom:GKTabControl>
 
-        <StackLayout Style="{StaticResource dlgFooter}">
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnAccept" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
-            <Button x:Name="btnCancel" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
-        </StackLayout>
+        <Grid Style="{StaticResource dlgGridFooter}" ColumnDefinitions="*, Auto, Auto">
+            <BoxView Grid.Column="0" VerticalOptions="Fill" />
+            <Button x:Name="btnAccept" Grid.Column="1" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
+            <Button x:Name="btnCancel" Grid.Column="2" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
+        </Grid>
 
     </StackLayout>
 

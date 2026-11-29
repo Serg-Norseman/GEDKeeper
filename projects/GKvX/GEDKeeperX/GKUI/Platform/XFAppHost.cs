@@ -288,6 +288,7 @@ namespace GKUI.Platform
             container.Register<ILocationLinkEditDlg, LocationLinkEditDlg>(LifeCycle.Transient);
             container.Register<IMapsViewerWin, MapsViewerWin>(LifeCycle.Transient);
             container.Register<IMediaEditDlg, MediaEditDlg>(LifeCycle.Transient);
+            container.Register<IMediaFileEditDlg, MediaFileEditDlg>(LifeCycle.Transient);
             container.Register<IMediaViewerWin, MediaViewerWin>(LifeCycle.Transient);
             container.Register<INameEditDlg, NameEditDlg>(LifeCycle.Transient);
             container.Register<INoteEditDlg, NoteEditDlg>(LifeCycle.Transient);
@@ -355,7 +356,12 @@ namespace GKUI.Platform
             fPlatformSpecifics = platformSpecifics;
 
             ConfigureBootstrap();
+#if DEBUG
+            // Mobile debug builds: fresh log on each launch; release keeps appending.
+            Logger.Init(GetLogFilename(), true);
+#else
             Logger.Init(GetLogFilename());
+#endif
             LogSysInfo();
         }
 

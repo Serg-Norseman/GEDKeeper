@@ -17,22 +17,22 @@
                     <StackLayout Orientation="Vertical" Spacing="8">
                         <comcom:GKListView x:Name="ListChecks" MouseDoubleClick="ListChecks_DblClick" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" />
 
-                        <StackLayout Spacing="4" Orientation="Horizontal" VerticalOptions="End" HorizontalOptions="FillAndExpand">
-                            <Button x:Name="btnAnalyseBase" Style="{StaticResource dlgBtn}" Clicked="btnAnalyseBase_Click" />
-                            <Label HorizontalOptions="FillAndExpand" />
-                            <Button x:Name="btnBaseRepair" Style="{StaticResource dlgBtn}" Clicked="btnBaseRepair_Click" />
-                        </StackLayout>
+                        <Grid ColumnSpacing="4" VerticalOptions="End" HorizontalOptions="Fill" ColumnDefinitions="Auto, *, Auto">
+                            <Button x:Name="btnAnalyseBase" Grid.Column="0" Style="{StaticResource dlgBtn}" Clicked="btnAnalyseBase_Click" />
+                            <BoxView Grid.Column="1" VerticalOptions="Fill" />
+                            <Button x:Name="btnBaseRepair" Grid.Column="2" Style="{StaticResource dlgBtn}" Clicked="btnBaseRepair_Click" />
+                        </Grid>
                     </StackLayout>
                 </comcom:TabPage>
 
                 <comcom:TabPage x:Name="pageOptions">
-                    <StackLayout Orientation="Vertical" Spacing="8">
-                        <comcom:CheckBox x:Name="chkCheckPersonPlaces" />
-                        <comcom:CheckBox x:Name="chkCheckCensuses" />
-                        <comcom:CheckBox x:Name="chkCheckLinks" />
+                    <Grid RowSpacing="8" RowDefinitions="Auto, Auto, Auto, *">
+                        <comcom:CheckBox x:Name="chkCheckPersonPlaces" Grid.Row="0" />
+                        <comcom:CheckBox x:Name="chkCheckCensuses" Grid.Row="1" />
+                        <comcom:CheckBox x:Name="chkCheckLinks" Grid.Row="2" />
 
-                        <Label VerticalOptions="FillAndExpand" />
-                    </StackLayout>
+                        <BoxView Grid.Row="3" VerticalOptions="Fill" />
+                    </Grid>
                 </comcom:TabPage>
             </comcom:GKTabControl.ItemSource>
         </comcom:GKTabControl>

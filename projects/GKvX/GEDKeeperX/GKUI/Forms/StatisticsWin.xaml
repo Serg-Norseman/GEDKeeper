@@ -14,11 +14,11 @@
     <StackLayout Style="{StaticResource paddedDlg88}">
         <comcom:GKListView x:Name="lvSummary" HeightRequest="280" HorizontalOptions="FillAndExpand" />
 
-        <StackLayout x:Name="ToolBar1" Orientation="Horizontal" Spacing="4" HorizontalOptions="FillAndExpand">
-            <comcom:GKComboBox x:Name="cbType" WidthRequest="280" SelectedIndexChanged="cbType_SelectedIndexChanged" />
-            <Button x:Name="tbExcelExport" ImageSource="{plat:ImageResourceExt Resources.btn_excel.gif}" Clicked="tbExcelExport_Click" />
-            <Label HorizontalOptions="FillAndExpand" />
-        </StackLayout>
+        <Grid x:Name="ToolBar1" ColumnSpacing="4" HorizontalOptions="Fill" ColumnDefinitions="Auto, Auto, *">
+            <comcom:GKComboBox x:Name="cbType" Grid.Column="0" WidthRequest="280" SelectedIndexChanged="cbType_SelectedIndexChanged" />
+            <Button x:Name="tbExcelExport" Grid.Column="1" ImageSource="{plat:ImageResourceExt Resources.btn_excel.gif}" Clicked="tbExcelExport_Click" />
+            <BoxView Grid.Column="2" VerticalOptions="Fill" />
+        </Grid>
 
         <StackLayout Orientation="Horizontal" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand">
             <comcom:GKListView x:Name="fListStats" WidthRequest="400" />

@@ -5,11 +5,11 @@
     x:Class="GKUI.Forms.QuickSearchDlg">
 
     <Border Stroke="LightBlue" StrokeThickness="1" Padding="4" StrokeShape="RoundRectangle 4">
-        <StackLayout Orientation="Horizontal" Spacing="8">
-            <Entry x:Name="txtSearchPattern" WidthRequest="150" TextChanged="SearchPattern_TextChanged" HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnPrev" Style="{StaticResource iconBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_left.gif}" Clicked="FindPrev_Click" HorizontalOptions="End" />
-            <Button x:Name="btnNext" Style="{StaticResource iconBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_right.gif}" Clicked="FindNext_Click" HorizontalOptions="End" />
-        </StackLayout>
+        <Grid ColumnSpacing="8" ColumnDefinitions="*, Auto, Auto">
+            <Entry x:Name="txtSearchPattern" TextChanged="SearchPattern_TextChanged" HorizontalOptions="Fill" Grid.Column="0" />
+            <Button x:Name="btnPrev" Style="{StaticResource iconBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_left.gif}" Clicked="FindPrev_Click" HorizontalOptions="End" Grid.Column="1" />
+            <Button x:Name="btnNext" Style="{StaticResource iconBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_right.gif}" Clicked="FindNext_Click" HorizontalOptions="End" Grid.Column="2" />
+        </Grid>
     </Border>
 
 </ContentView>

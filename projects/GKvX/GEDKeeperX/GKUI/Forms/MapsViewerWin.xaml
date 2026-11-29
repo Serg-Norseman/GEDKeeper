@@ -43,7 +43,7 @@
                 <comcom:TabPage x:Name="pageCoordinates">
                     <StackLayout>
                         <comcom:GroupBox x:Name="gbCoords">
-                            <Grid ColumnSpacing="4" RowSpacing="4">
+                            <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="*, Auto" RowDefinitions="Auto">
                                 <Entry x:Name="txtPlace" Grid.Column="0" Grid.Row="0" />
                                 <Button x:Name="btnSearch" Clicked="btnSearch_Click" Grid.Column="1" Grid.Row="0" />
                             </Grid>

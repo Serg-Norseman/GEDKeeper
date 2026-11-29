@@ -12,19 +12,19 @@
 
     <StackLayout Style="{StaticResource paddedDlg88}">
 
-        <StackLayout Spacing="4" Orientation="Horizontal" VerticalOptions="Start" HorizontalOptions="FillAndExpand">
-            <Entry x:Name="txtFastFilter" TextChanged="txtFastFilter_TextChanged" HorizontalOptions="FillAndExpand" />
-            <comcom:GKFilterControl x:Name="fltCtl" HorizontalOptions="End" />
-        </StackLayout>
+        <Grid ColumnSpacing="4" VerticalOptions="Start" ColumnDefinitions="*, Auto">
+            <Entry x:Name="txtFastFilter" Grid.Column="0" TextChanged="txtFastFilter_TextChanged" HorizontalOptions="Fill" />
+            <comcom:GKFilterControl x:Name="fltCtl" Grid.Column="1" HorizontalOptions="End" />
+        </Grid>
 
         <ContentView x:Name="panList" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" />
 
-        <StackLayout Style="{StaticResource dlgFooter}">
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnCreate" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_rec_new.gif}" Clicked="btnCreate_Click" />
-            <Button x:Name="btnSelect" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="btnSelect_Click" />
-            <Button x:Name="btnCancel" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
-        </StackLayout>
+        <Grid Style="{StaticResource dlgGridFooter}" ColumnDefinitions="*, Auto, Auto, Auto">
+            <BoxView Grid.Column="0" VerticalOptions="Fill" />
+            <Button x:Name="btnCreate" Grid.Column="1" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_rec_new.gif}" Clicked="btnCreate_Click" />
+            <Button x:Name="btnSelect" Grid.Column="2" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="btnSelect_Click" />
+            <Button x:Name="btnCancel" Grid.Column="3" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
+        </Grid>
 
     </StackLayout>
 

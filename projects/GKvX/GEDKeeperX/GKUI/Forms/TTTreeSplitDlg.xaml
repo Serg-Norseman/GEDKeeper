@@ -11,21 +11,21 @@
 
     <StackLayout Style="{StaticResource paddedDlg88}">
 
-        <Grid ColumnSpacing="4" RowSpacing="4" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand">
+        <Grid ColumnSpacing="4" RowSpacing="4" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" ColumnDefinitions="*, *" RowDefinitions="*">
             <comcom:GKListView x:Name="ListSelected" Grid.Column="0" Grid.Row="0" />
             <comcom:GKListView x:Name="ListSkipped" Grid.Column="1" Grid.Row="0" />
         </Grid>
 
-        <StackLayout Spacing="8" Orientation="Horizontal" VerticalOptions="End" HorizontalOptions="FillAndExpand">
-            <Button x:Name="btnSelectAll" Style="{StaticResource dlgBtn}" Clicked="btnSelectAll_Click" />
-            <Button x:Name="btnSelectFamily" Style="{StaticResource dlgBtn}" Clicked="btnSelectFamily_Click" />
-            <Button x:Name="btnSelectAncestors" Style="{StaticResource dlgBtn}" Clicked="btnSelectAncestors_Click" />
-            <Button x:Name="btnSelectDescendants" Style="{StaticResource dlgBtn}" Clicked="btnSelectDescendants_Click" />
-            <Button x:Name="btnSelectList" Style="{StaticResource dlgBtn}" Clicked="btnSelectList_Click" />
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnSave" Style="{StaticResource dlgBtn}" Clicked="btnSave_Click" />
-            <Button x:Name="btnDelete" Style="{StaticResource dlgBtn}" Clicked="btnDelete_Click" />
-        </StackLayout>
+        <Grid ColumnSpacing="8" VerticalOptions="End" HorizontalOptions="Fill" ColumnDefinitions="Auto, Auto, Auto, Auto, Auto, *, Auto, Auto">
+            <Button x:Name="btnSelectAll" Grid.Column="0" Style="{StaticResource dlgBtn}" Clicked="btnSelectAll_Click" />
+            <Button x:Name="btnSelectFamily" Grid.Column="1" Style="{StaticResource dlgBtn}" Clicked="btnSelectFamily_Click" />
+            <Button x:Name="btnSelectAncestors" Grid.Column="2" Style="{StaticResource dlgBtn}" Clicked="btnSelectAncestors_Click" />
+            <Button x:Name="btnSelectDescendants" Grid.Column="3" Style="{StaticResource dlgBtn}" Clicked="btnSelectDescendants_Click" />
+            <Button x:Name="btnSelectList" Grid.Column="4" Style="{StaticResource dlgBtn}" Clicked="btnSelectList_Click" />
+            <BoxView Grid.Column="5" VerticalOptions="Fill" />
+            <Button x:Name="btnSave" Grid.Column="6" Style="{StaticResource dlgBtn}" Clicked="btnSave_Click" />
+            <Button x:Name="btnDelete" Grid.Column="7" Style="{StaticResource dlgBtn}" Clicked="btnDelete_Click" />
+        </Grid>
 
     </StackLayout>
 

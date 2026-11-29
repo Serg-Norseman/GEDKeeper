@@ -10,9 +10,9 @@
     x:Class="GKUI.Forms.NameEditDlg"
     x:TypeArguments="mvp:INameEditDlg, contr:NameEditDlgController">
 
-    <StackLayout Style="{StaticResource paddedDlg88}">
+    <Grid Style="{StaticResource paddedGrid88}" RowDefinitions="Auto, Auto, *, Auto">
 
-        <Grid ColumnSpacing="4" RowSpacing="4" VerticalOptions="Start" HorizontalOptions="FillAndExpand">
+        <Grid Grid.Row="0" ColumnSpacing="4" RowSpacing="4" VerticalOptions="Start" HorizontalOptions="Fill" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto">
             <Label x:Name="lblName" Grid.Column="0" Grid.Row="0" />
             <Entry x:Name="txtName" Grid.Column="1" Grid.Row="0" />
 
@@ -20,8 +20,8 @@
             <comcom:GKComboBox x:Name="cmbSex" Grid.Column="1" Grid.Row="1" />
         </Grid>
 
-        <comcom:GroupBox x:Name="grpPatronymics" HorizontalOptions="FillAndExpand">
-            <Grid ColumnSpacing="4" RowSpacing="4">
+        <comcom:GroupBox Grid.Row="1" x:Name="grpPatronymics" HorizontalOptions="Fill">
+            <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto">
                 <Label x:Name="lblFemale" Grid.Column="0" Grid.Row="0" />
                 <Entry x:Name="txtFPatr" Grid.Column="1" Grid.Row="0" />
 
@@ -30,14 +30,14 @@
             </Grid>
         </comcom:GroupBox>
 
-        <Label VerticalOptions="FillAndExpand" />
+        <BoxView Grid.Row="2" VerticalOptions="Fill" />
 
-        <StackLayout Style="{StaticResource dlgFooter}">
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnAccept" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
-            <Button x:Name="btnCancel" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
-        </StackLayout>
+        <Grid Grid.Row="3" Style="{StaticResource dlgGridFooter}" ColumnDefinitions="*, Auto, Auto">
+            <BoxView Grid.Column="0" VerticalOptions="Fill" />
+            <Button x:Name="btnAccept" Grid.Column="1" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
+            <Button x:Name="btnCancel" Grid.Column="2" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
+        </Grid>
 
-    </StackLayout>
+    </Grid>
 
 </forms:CommonDialog>

@@ -10,7 +10,7 @@
     x:Class="GKUI.Forms.TTRecMergeDlg"
     x:TypeArguments="mvp:IRecMergeDlg, contr:RecMergeController">
 
-    <Grid Style="{StaticResource paddedDlg88}">
+    <Grid Style="{StaticResource paddedGrid88}" ColumnDefinitions="*" RowDefinitions="*">
 
         <comcom:GKTabControl VerticalOptions="Fill" HorizontalOptions="Fill">
             <comcom:GKTabControl.ItemSource>
@@ -38,17 +38,17 @@
 
                             <comcom:HyperView x:Name="fView2" Grid.Column="1" Grid.Row="2" />
 
-                            <StackLayout Orientation="Horizontal" Grid.Column="0" Grid.Row="3">
-                                <Button x:Name="btnEditLeft" IsEnabled="False" Clicked="btnEditLeft_Click" Text="&lt;&lt;&lt;" />
-                                <Label HorizontalOptions="FillAndExpand" />
-                                <Button x:Name="btnMergeToLeft" IsEnabled="False" Clicked="btnMergeToLeft_Click" Text="&lt;&lt;&lt;" />
-                            </StackLayout>
+                            <Grid ColumnDefinitions="Auto, *, Auto" Grid.Column="0" Grid.Row="3">
+                                <Button x:Name="btnEditLeft" Grid.Column="0" IsEnabled="False" Clicked="btnEditLeft_Click" Text="&lt;&lt;&lt;" />
+                                <BoxView Grid.Column="1" VerticalOptions="Fill" />
+                                <Button x:Name="btnMergeToLeft" Grid.Column="2" IsEnabled="False" Clicked="btnMergeToLeft_Click" Text="&lt;&lt;&lt;" />
+                            </Grid>
 
-                            <StackLayout Orientation="Horizontal" Grid.Column="1" Grid.Row="3">
-                                <Button x:Name="btnMergeToRight" IsEnabled="False" Clicked="btnMergeToRight_Click" Text="&gt;&gt;&gt;" />
-                                <Label HorizontalOptions="FillAndExpand" />
-                                <Button x:Name="btnEditRight" IsEnabled="False" Clicked="btnEditRight_Click" Text="&gt;&gt;&gt;" />
-                            </StackLayout>
+                            <Grid ColumnDefinitions="Auto, *, Auto" Grid.Column="1" Grid.Row="3">
+                                <Button x:Name="btnMergeToRight" Grid.Column="0" IsEnabled="False" Clicked="btnMergeToRight_Click" Text="&gt;&gt;&gt;" />
+                                <BoxView Grid.Column="1" VerticalOptions="Fill" />
+                                <Button x:Name="btnEditRight" Grid.Column="2" IsEnabled="False" Clicked="btnEditRight_Click" Text="&gt;&gt;&gt;" />
+                            </Grid>
                         </Grid>
 
                         <StackLayout Spacing="8" Orientation="Horizontal" VerticalOptions="End" HorizontalOptions="FillAndExpand">
@@ -62,8 +62,8 @@
                 </comcom:TabPage>
 
                 <comcom:TabPage x:Name="pageMergeOptions">
-                    <StackLayout Orientation="Vertical">
-                        <comcom:GroupBox x:Name="rgMode">
+                    <Grid RowDefinitions="Auto, Auto, Auto, *">
+                        <comcom:GroupBox x:Name="rgMode" Grid.Row="0">
                             <comcom:RadioButtonGroupView>
                                 <comcom:RadioButton x:Name="radPersons" IsChecked="true" Checked="radMergeMode_Click" />
                                 <comcom:RadioButton x:Name="radFamilies" Checked="radMergeMode_Click" />
@@ -72,7 +72,7 @@
                             </comcom:RadioButtonGroupView>
                         </comcom:GroupBox>
 
-                        <comcom:GroupBox x:Name="grpSearchPersons">
+                        <comcom:GroupBox x:Name="grpSearchPersons" Grid.Row="1">
                             <StackLayout Orientation="Vertical">
                                 <comcom:CheckBox x:Name="chkIndistinctMatching" />
 
@@ -90,12 +90,12 @@
                             </StackLayout>
                         </comcom:GroupBox>
 
-                        <comcom:GroupBox x:Name="grpMergeOther">
+                        <comcom:GroupBox x:Name="grpMergeOther" Grid.Row="2">
                             <comcom:CheckBox x:Name="chkBookmarkMerged" CheckChanged="chkBookmarkMerged_CheckedChanged" />
                         </comcom:GroupBox>
 
-                        <Label VerticalOptions="FillAndExpand" />
-                    </StackLayout>
+                        <BoxView Grid.Row="3" VerticalOptions="Fill" />
+                    </Grid>
                 </comcom:TabPage>
             </comcom:GKTabControl.ItemSource>
         </comcom:GKTabControl>

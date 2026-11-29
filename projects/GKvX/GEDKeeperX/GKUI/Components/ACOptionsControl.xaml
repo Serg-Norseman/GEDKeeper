@@ -7,7 +7,7 @@
 
     <StackLayout Orientation="Vertical" Padding="8" Spacing="4">
 
-        <Grid ColumnSpacing="4" RowSpacing="4">
+        <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="*, *, *, *" RowDefinitions="Auto, Auto, Auto">
 
             <Border Style="{StaticResource ColorBox}" Grid.Column="0" Grid.Row="0">
                 <Label x:Name="acb0" Style="{StaticResource ColorLbl}" />

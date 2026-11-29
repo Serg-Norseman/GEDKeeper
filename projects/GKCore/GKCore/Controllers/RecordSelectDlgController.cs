@@ -28,7 +28,11 @@ namespace GKCore.Controllers
         private IButton _btnSelect;
         private IButton _btnCreate;
         private IButton _btnCancel;
+#if MOBILE
+        private ITextBox _txtFastFilter;
+#else
         private IComboBox _txtFastFilter;
+#endif
         private IFilterControl _fltCtl;
 #pragma warning restore CS0649, IDE0044
         #endregion
@@ -67,6 +71,7 @@ namespace GKCore.Controllers
 
         private void UpdateFilters()
         {
+#if !MOBILE
             if (!AppHost.Instance.HasFeatureSupport(Feature.Mobile)) {
                 var filters = GlobalOptions.Instance.GetRSFilters(fRecType);
                 filters.Sort();
@@ -75,6 +80,7 @@ namespace GKCore.Controllers
                 _txtFastFilter.Add("*");
                 _txtFastFilter.AddStrings(filters);
             }
+#endif
         }
 
         private string GetFilter()

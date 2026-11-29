@@ -10,24 +10,24 @@
     x:Class="GKUI.Forms.SourceCallNumberEditDlg"
     x:TypeArguments="mvp:ISourceCallNumberEditDlg, contr:SourceCallNumberDlgController">
 
-    <StackLayout Style="{StaticResource paddedDlg88}">
+    <Grid Style="{StaticResource paddedGrid88}" RowDefinitions="Auto, *, Auto">
 
-        <Grid ColumnSpacing="4" RowSpacing="4">
+        <Grid Grid.Row="0" ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto">
             <Label x:Name="lblCallNumber" Grid.Column="0" Grid.Row="0" />
-            <Entry x:Name="txtNumber" WidthRequest="300" Grid.Column="1" Grid.Row="0" />
+            <Entry x:Name="txtNumber" HorizontalOptions="Fill" Grid.Column="1" Grid.Row="0" />
 
             <Label x:Name="lblMediaType" Grid.Column="0" Grid.Row="1" />
-            <comcom:GKComboBox x:Name="cmbMediaType" WidthRequest="300" Grid.Column="1" Grid.Row="1" />
+            <comcom:GKComboBox x:Name="cmbMediaType" HorizontalOptions="Fill" Grid.Column="1" Grid.Row="1" />
         </Grid>
 
-        <Label VerticalOptions="FillAndExpand" />
+        <BoxView Grid.Row="1" VerticalOptions="Fill" />
 
-        <StackLayout Style="{StaticResource dlgFooter}">
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnAccept" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
-            <Button x:Name="btnCancel" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
-        </StackLayout>
+        <Grid Grid.Row="2" Style="{StaticResource dlgGridFooter}" ColumnDefinitions="*, Auto, Auto">
+            <BoxView Grid.Column="0" VerticalOptions="Fill" />
+            <Button x:Name="btnAccept" Grid.Column="1" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
+            <Button x:Name="btnCancel" Grid.Column="2" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
+        </Grid>
 
-    </StackLayout>
+    </Grid>
 
 </forms:CommonDialog>

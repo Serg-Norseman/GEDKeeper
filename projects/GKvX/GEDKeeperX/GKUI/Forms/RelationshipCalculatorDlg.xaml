@@ -26,11 +26,11 @@
         <Label x:Name="lblKinship" />
         <Editor x:Name="txtResult" IsReadOnly="True" VerticalOptions="FillAndExpand" />
 
-        <StackLayout Style="{StaticResource dlgFooter}">
-            <Button x:Name="btnSwap" Style="{StaticResource dlgBtn}" Clicked="btnSwap_Click" />
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnClose" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
-        </StackLayout>
+        <Grid Style="{StaticResource dlgGridFooter}" ColumnDefinitions="Auto, *, Auto">
+            <Button x:Name="btnSwap" Grid.Column="0" Style="{StaticResource dlgBtn}" Clicked="btnSwap_Click" />
+            <BoxView Grid.Column="1" VerticalOptions="Fill" />
+            <Button x:Name="btnClose" Grid.Column="2" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
+        </Grid>
 
     </StackLayout>
 

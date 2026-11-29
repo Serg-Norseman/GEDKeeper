@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<forms:CommonDialog
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:forms="clr-namespace:GKUI.Forms"
+    xmlns:plat="clr-namespace:GKUI.Platform"
+    xmlns:contr="clr-namespace:GKCore.Controllers;assembly=GKCore"
+    xmlns:mvp="clr-namespace:GKCore.Design.Views;assembly=GKCore"
+    x:Class="GKUI.Forms.MediaFileEditDlg"
+    x:TypeArguments="mvp:IMediaFileEditDlg, contr:MediaFileEditDlgController">
+
+    <Grid Style="{StaticResource paddedGrid88}" RowDefinitions="Auto, *, Auto">
+
+        <Border Grid.Row="0" Padding="8" VerticalOptions="Start" HorizontalOptions="Fill">
+            <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto">
+                <Label x:Name="lblName" Grid.Column="0" Grid.Row="0" />
+                <Entry x:Name="txtName" TextChanged="edName_TextChanged" Grid.Column="1" Grid.Row="0" />
+
+                <Label x:Name="lblFile" Grid.Column="0" Grid.Row="1" />
+                <StackLayout Orientation="Horizontal" Spacing="4" Grid.Column="1" Grid.Row="1">
+                    <Entry x:Name="txtFile" IsReadOnly="True" HorizontalOptions="FillAndExpand" />
+                    <Button x:Name="btnFileSelect" Clicked="btnFileSelect_Click" Text="..." HorizontalOptions="End" />
+                </StackLayout>
+
+                <Label x:Name="lblType" Grid.Column="0" Grid.Row="2" />
+                <StackLayout Orientation="Horizontal" Spacing="4" Grid.Column="1" Grid.Row="2">
+                    <comcom:GKComboBox x:Name="cmbMediaType" WidthRequest="200" />
+                    <Label x:Name="lblStoreType" />
+                    <comcom:GKComboBox x:Name="cmbStoreType" SelectedIndexChanged="cmbStoreType_SelectedIndexChanged" HorizontalOptions="FillAndExpand" />
+                </StackLayout>
+            </Grid>
+        </Border>
+
+        <BoxView Grid.Row="1" VerticalOptions="Fill" />
+
+        <Grid Grid.Row="2" Style="{StaticResource dlgGridFooter}" ColumnDefinitions="Auto, *, Auto, Auto">
+            <Button x:Name="btnView" Grid.Column="0" Style="{StaticResource dlgBtn}" Clicked="btnView_Click" />
+            <BoxView Grid.Column="1" VerticalOptions="Fill" />
+            <Button x:Name="btnAccept" Grid.Column="2" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
+            <Button x:Name="btnCancel" Grid.Column="3" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
+        </Grid>
+
+    </Grid>
+
+</forms:CommonDialog>

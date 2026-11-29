@@ -8,7 +8,7 @@
             <ListView.ItemTemplate>
                 <DataTemplate>
                     <ViewCell>
-                        <Grid Padding="10">
+                        <Grid Padding="10" ColumnDefinitions="*" RowDefinitions="*">
                             <Label Text="{Binding Title}" FontSize="20"/>
                         </Grid>
                     </ViewCell>

@@ -18,10 +18,22 @@ namespace GKCore
     {
         private static readonly object fLock = new object();
         private static string fLogFilename;
+        private static bool fResetOnStart;
+        private static bool fResetDone;
 
         public static void Init(string fileName)
         {
             fLogFilename = fileName;
+        }
+
+        /// <summary>
+        /// On the first write the log file is overwritten, so each launch
+        /// starts with a clean log. Intended for mobile debug builds.
+        /// </summary>
+        public static void Init(string fileName, bool resetOnStart)
+        {
+            fLogFilename = fileName;
+            fResetOnStart = resetOnStart;
         }
 
         private static ILogger fInstance;
@@ -38,7 +50,9 @@ namespace GKCore
         {
             try {
                 lock (fLock) {
-                    using (StreamWriter log = new StreamWriter(fLogFilename, true, Encoding.UTF8)) {
+                    bool append = !(fResetOnStart && !fResetDone);
+                    fResetDone = true;
+                    using (StreamWriter log = new StreamWriter(fLogFilename, append, Encoding.UTF8)) {
                         log.WriteLine(string.Format("[{0}] [{1}] -> {2}", DateTime.Now, level, msg));
                         log.Flush();
                         log.Close();

@@ -39,9 +39,9 @@
                             </StackLayout>
                         </comcom:GroupBox>
 
-                        <StackLayout Orientation="Vertical">
+                        <Grid RowDefinitions="Auto, Auto, *">
 
-                            <comcom:GroupBox x:Name="groupBox1">
+                            <comcom:GroupBox x:Name="groupBox1" Grid.Row="0">
                                 <StackLayout Orientation="Vertical">
 
                                     <comcom:GroupBox x:Name="grpFileBackup">
@@ -66,8 +66,8 @@
                                 </StackLayout>
                             </comcom:GroupBox>
 
-                            <comcom:GroupBox x:Name="grpInternet">
-                                <Grid ColumnSpacing="4" RowSpacing="4">
+                            <comcom:GroupBox x:Name="grpInternet" Grid.Row="1">
+                                <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto">
                                     <comcom:CheckBox x:Name="chkUseProxy" Grid.Column="0" Grid.Row="0" />
 
                                     <Label x:Name="lblProxyServer" Grid.Column="0" Grid.Row="1" />
@@ -84,9 +84,9 @@
                                 </Grid>
                             </comcom:GroupBox>
 
-                            <Label VerticalOptions="FillAndExpand" />
+                            <BoxView Grid.Row="2" VerticalOptions="Fill" />
 
-                        </StackLayout>
+                        </Grid>
                     </StackLayout>
                 </comcom:TabPage>
 
@@ -126,26 +126,14 @@
                                                     <StackLayout Orientation="Vertical">
 
                                                         <comcom:CheckBox x:Name="chkSurname" CheckChanged="chkTreeChartOption_CheckedChanged" />
-                                                        <StackLayout Orientation="Horizontal" Spacing="20">
-                                                            <Label HorizontalOptions="Start" Text="" />
-                                                            <comcom:CheckBox x:Name="chkTreeSurnameFirst" CheckChanged="chkTreeChartOption_CheckedChanged" />
-                                                        </StackLayout>
+                                                        <comcom:CheckBox x:Name="chkTreeSurnameFirst" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkName" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkPatronymic" CheckChanged="chkTreeChartOption_CheckedChanged" />
-                                                        <StackLayout Orientation="Horizontal" Spacing="20">
-                                                            <Label HorizontalOptions="Start" Text="" />
-                                                            <comcom:CheckBox x:Name="chkDiffLines" CheckChanged="chkTreeChartOption_CheckedChanged" />
-                                                        </StackLayout>
+                                                        <comcom:CheckBox x:Name="chkDiffLines" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkBirthDate" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkDeathDate" CheckChanged="chkTreeChartOption_CheckedChanged" />
-                                                        <StackLayout Orientation="Horizontal" Spacing="20">
-                                                            <Label HorizontalOptions="Start" Text="" />
-                                                            <comcom:CheckBox x:Name="chkOnlyYears" CheckChanged="chkTreeChartOption_CheckedChanged" />
-                                                        </StackLayout>
-                                                        <StackLayout Orientation="Horizontal" Spacing="20">
-                                                            <Label HorizontalOptions="Start" Text="" />
-                                                            <comcom:CheckBox x:Name="chkShowAge" CheckChanged="chkTreeChartOption_CheckedChanged" />
-                                                        </StackLayout>
+                                                        <comcom:CheckBox x:Name="chkOnlyYears" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                                                        <comcom:CheckBox x:Name="chkShowAge" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkMarriagesDates" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkKinship" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkSignsVisible" CheckChanged="chkTreeChartOption_CheckedChanged" />
@@ -155,14 +143,8 @@
                                                         <comcom:CheckBox x:Name="chkInvertedTree" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkChildlessExclude" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkShowPlaces" CheckChanged="chkTreeChartOption_CheckedChanged" />
-                                                        <StackLayout Orientation="Horizontal" Spacing="20">
-                                                            <Label HorizontalOptions="Start" Text="" />
-                                                            <comcom:CheckBox x:Name="chkSeparateDAPLines" CheckChanged="chkTreeChartOption_CheckedChanged" />
-                                                        </StackLayout>
-                                                        <StackLayout Orientation="Horizontal" Spacing="20">
-                                                            <Label HorizontalOptions="Start" Text="" />
-                                                            <comcom:CheckBox x:Name="chkOnlyLocality" CheckChanged="chkTreeChartOption_CheckedChanged" />
-                                                        </StackLayout>
+                                                        <comcom:CheckBox x:Name="chkSeparateDAPLines" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                                                        <comcom:CheckBox x:Name="chkOnlyLocality" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkHideUnknownSpouses" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkCheckTreeSize" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkDottedLinesOfAdoptedChildren" CheckChanged="chkTreeChartOption_CheckedChanged" />
@@ -178,8 +160,6 @@
                                                         <comcom:CheckBox x:Name="chkMourningEdges" CheckChanged="chkTreeChartOption_CheckedChanged" />
                                                         <comcom:CheckBox x:Name="chkUseAdditionalDates" CheckChanged="chkTreeChartOption_CheckedChanged" />
 
-                                                        <Label VerticalOptions="FillAndExpand" />
-
                                                     </StackLayout>
                                                 </ScrollView>
                                             </comcom:GroupBox>
@@ -188,10 +168,10 @@
                                         <comcom:TabPage x:Name="pageTreeDesign">
                                             <StackLayout Spacing="4">
 
-                                                <Grid ColumnSpacing="4" RowSpacing="4">
+                                                <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="*, *" RowDefinitions="Auto, Auto">
 
                                                     <comcom:GroupBox x:Name="grpTreeDecor" Grid.Column="0" Grid.Row="0">
-                                                        <Grid ColumnSpacing="4" RowSpacing="4">
+                                                        <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto">
 
                                                             <Border Style="{StaticResource ColorBox}" x:Name="panMaleColor" Grid.Column="0" Grid.Row="0">
                                                                 <Label x:Name="lblMaleColor" Style="{StaticResource ColorLbl}" />
@@ -220,7 +200,7 @@
                                                     </comcom:GroupBox>
 
                                                     <comcom:GroupBox x:Name="grpSpacings" Grid.Column="1" Grid.Row="0">
-                                                        <Grid ColumnSpacing="4" RowSpacing="4">
+                                                        <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto">
 
                                                             <Label x:Name="lblMargins" Grid.Column="0" Grid.Row="0" />
                                                             <comcom:NumericStepper x:Name="numMargins" MaxValue="120" MinValue="1" WidthRequest="60" Value="1" Grid.Column="1" Grid.Row="0" />
@@ -240,18 +220,17 @@
                                                         </Grid>
                                                     </comcom:GroupBox>
 
-                                                    <StackLayout Spacing="4" Grid.Column="0" Grid.Row="1">
-                                                        <comcom:CheckBox x:Name="chkUseExtraControls" />
+                                                    <Grid RowSpacing="4" Grid.Column="0" Grid.Row="1" RowDefinitions="Auto, Auto">
+                                                        <comcom:CheckBox x:Name="chkUseExtraControls" Grid.Row="0" />
 
-                                                        <StackLayout Orientation="Horizontal" Spacing="4">
+                                                        <StackLayout Grid.Row="1" Orientation="Horizontal" Spacing="4">
                                                             <Label x:Name="lblTextEffect" />
                                                             <comcom:GKComboBox x:Name="cmbTextEffect" WidthRequest="200" />
                                                         </StackLayout>
 
-                                                        <Label VerticalOptions="FillAndExpand" />
-                                                    </StackLayout>
+                                                    </Grid>
 
-                                                    <Grid ColumnSpacing="4" RowSpacing="4" Grid.Column="1" Grid.Row="1">
+                                                    <Grid ColumnSpacing="4" RowSpacing="4" Grid.Column="1" Grid.Row="1" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto, Auto">
 
                                                         <comcom:CheckBox x:Name="chkSeparateDepth" CheckChanged="chkSeparateDepth_CheckedChanged" Grid.Column="0" Grid.Row="0" />
 
@@ -291,9 +270,9 @@
                         <comcom:GKTabControl.ItemSource>
 
                             <comcom:TabPage x:Name="pageViewCommon">
-                                <StackLayout Orientation="Vertical">
+                                <Grid RowDefinitions="Auto, *">
 
-                                    <Grid ColumnSpacing="4" RowSpacing="4">
+                                    <Grid Grid.Row="0" ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="*, *" RowDefinitions="Auto, Auto">
                                         <comcom:GroupBox x:Name="rgFNPFormat" Grid.Column="0" Grid.Row="0">
                                             <comcom:RadioButtonGroupView>
                                                 <comcom:RadioButton x:Name="radS_N_P" Checked="rgFNPFormat_CheckedChanged" />
@@ -346,8 +325,8 @@
 
                                     </Grid>
 
-                                    <Label VerticalOptions="FillAndExpand" />
-                                </StackLayout>
+                                    <BoxView Grid.Row="1" VerticalOptions="Fill" />
+                                </Grid>
                             </comcom:TabPage>
 
                             <comcom:TabPage x:Name="pageViewPersons">
@@ -355,11 +334,11 @@
 
                                     <comcom:GKListView x:Name="lstPersonColumns" HorizontalOptions="StartAndExpand" VerticalOptions="FillAndExpand" />
 
-                                    <StackLayout Spacing="4" Orientation="Vertical" HorizontalOptions="End" VerticalOptions="FillAndExpand">
-                                        <Button x:Name="btnColumnUp" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_up.gif}" Clicked="btnColumnUp_Click" />
-                                        <Button x:Name="btnColumnDown" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_down.gif}" Clicked="btnColumnDown_Click" />
-                                        <Label VerticalOptions="FillAndExpand" />
-                                    </StackLayout>
+                                    <Grid RowSpacing="4" RowDefinitions="Auto, Auto, *" HorizontalOptions="End" VerticalOptions="Fill">
+                                        <Button x:Name="btnColumnUp" Grid.Row="0" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_up.gif}" Clicked="btnColumnUp_Click" />
+                                        <Button x:Name="btnColumnDown" Grid.Row="1" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_down.gif}" Clicked="btnColumnDown_Click" />
+                                        <BoxView Grid.Row="2" VerticalOptions="Fill" />
+                                    </Grid>
 
                                 </StackLayout>
                             </comcom:TabPage>
@@ -383,7 +362,7 @@
                             <comcom:TabPage x:Name="pageGeo">
                                 <StackLayout Orientation="Vertical" Spacing="8">
 
-                                    <Grid ColumnSpacing="4" RowSpacing="4">
+                                    <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto">
                                         <Label x:Name="lblGeocoder" Grid.Column="0" Grid.Row="1" />
                                         <comcom:GKComboBox x:Name="cmbGeocoder" Grid.Column="1" Grid.Row="1" />
 
@@ -392,10 +371,7 @@
                                     </Grid>
 
                                     <comcom:CheckBox x:Name="chkExtendedLocations" />
-                                    <StackLayout Orientation="Horizontal" Spacing="20">
-                                        <Label HorizontalOptions="Start" Text="" />
-                                        <comcom:CheckBox x:Name="chkELAbbreviatedNames" />
-                                    </StackLayout>
+                                    <comcom:CheckBox x:Name="chkELAbbreviatedNames" Margin="20,0,0,0" />
                                     <comcom:CheckBox x:Name="chkReversePlacesOrder" />
                                     <comcom:CheckBox x:Name="chkSearchPlacesWithoutCoords" />
 
@@ -421,18 +397,12 @@
                             <comcom:CheckBox x:Name="chkAttributes" />
                             <comcom:CheckBox x:Name="chkNotes" />
                             <comcom:CheckBox x:Name="chkSources" />
-                            <StackLayout Orientation="Horizontal" Spacing="20">
-                                <Label HorizontalOptions="Start" Text="" />
-                                <comcom:CheckBox x:Name="chkSourcePages" />
-                            </StackLayout>
-                            <StackLayout Orientation="Horizontal" Spacing="20">
-                                <Label HorizontalOptions="Start" Text="" />
-                                <comcom:CheckBox x:Name="chkSourceCitations" />
-                            </StackLayout>
+                            <comcom:CheckBox x:Name="chkSourcePages" Margin="20,0,0,0" />
+                            <comcom:CheckBox x:Name="chkSourceCitations" Margin="20,0,0,0" />
                             <comcom:CheckBox x:Name="chkGenerations" />
                             <comcom:CheckBox x:Name="chkPortraits" />
 
-                            <Grid ColumnSpacing="4" RowSpacing="4">
+                            <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto">
                                 <Label x:Name="lblAscendNumbering" Grid.Column="0" Grid.Row="0" />
                                 <comcom:GKComboBox x:Name="cmbAscendNumbering" Grid.Column="1" Grid.Row="0" />
 
@@ -445,21 +415,21 @@
                 </comcom:TabPage>
 
                 <comcom:TabPage x:Name="pageSpecials">
-                    <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
-                        <StackLayout Orientation="Horizontal" Spacing="4">
+                    <Grid Padding="4" RowSpacing="4" RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, *">
+                        <StackLayout Grid.Row="0" Orientation="Horizontal" Spacing="4">
                             <Label x:Name="lblChartWindowsShowMode" />
                             <comcom:GKComboBox x:Name="cmbChartWindowsShowMode" WidthRequest="200" />
                         </StackLayout>
 
-                        <comcom:CheckBox x:Name="chkShortenDateRanges" />
-                        <comcom:CheckBox x:Name="chkKeepInfoPansOverallSize" />
-                        <comcom:CheckBox x:Name="chkFilesOverwriteWarn" />
-                        <comcom:CheckBox x:Name="chkExtendedKinships" />
+                        <comcom:CheckBox x:Name="chkShortenDateRanges" Grid.Row="1" />
+                        <comcom:CheckBox x:Name="chkKeepInfoPansOverallSize" Grid.Row="2" />
+                        <comcom:CheckBox x:Name="chkFilesOverwriteWarn" Grid.Row="3" />
+                        <comcom:CheckBox x:Name="chkExtendedKinships" Grid.Row="4" />
 
-                        <comcom:CheckBox x:Name="chkShowNumberOfSubstructures" />
+                        <comcom:CheckBox x:Name="chkShowNumberOfSubstructures" Grid.Row="5" />
 
-                        <Label VerticalOptions="FillAndExpand" />
-                    </StackLayout>
+                        <BoxView Grid.Row="6" VerticalOptions="Fill" />
+                    </Grid>
                 </comcom:TabPage>
 
                 <comcom:TabPage x:Name="pageGEDCOM" HeaderText="GEDCOM">
@@ -479,12 +449,12 @@
             </comcom:GKTabControl.ItemSource>
         </comcom:GKTabControl>
 
-        <StackLayout Style="{StaticResource dlgFooter}">
-            <Button x:Name="btnResetDefaults" Style="{StaticResource dlgBtn}" Clicked="btnResetDefaults_Click" />
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnAccept" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
-            <Button x:Name="btnCancel" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
-        </StackLayout>
+        <Grid Style="{StaticResource dlgGridFooter}" ColumnDefinitions="Auto, *, Auto, Auto">
+            <Button x:Name="btnResetDefaults" Grid.Column="0" Style="{StaticResource dlgBtn}" Clicked="btnResetDefaults_Click" />
+            <BoxView Grid.Column="1" VerticalOptions="Fill" />
+            <Button x:Name="btnAccept" Grid.Column="2" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
+            <Button x:Name="btnCancel" Grid.Column="3" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
+        </Grid>
 
     </StackLayout>
 

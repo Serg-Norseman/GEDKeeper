@@ -13,15 +13,15 @@
 
         <comcom:GKListView x:Name="ListPatriarchs" MouseDoubleClick="ListPatriarchs_DblClick" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" />
 
-        <StackLayout Spacing="4" Orientation="Horizontal" VerticalOptions="End" HorizontalOptions="FillAndExpand">
-            <Label x:Name="lblMinGenerations" />
-            <comcom:NumericStepper x:Name="edMinGens" Value="2" />
-            <comcom:CheckBox x:Name="chkWithoutDates" />
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnSetPatriarch" Clicked="btnSetPatriarch_Click" />
-            <Button x:Name="btnPatSearch" Clicked="btnPatSearch_Click" />
-            <Button x:Name="btnPatriarchsDiagram" Clicked="btnPatriarchsDiagram_Click" />
-        </StackLayout>
+        <Grid ColumnSpacing="4" VerticalOptions="End" HorizontalOptions="Fill" ColumnDefinitions="Auto, Auto, Auto, *, Auto, Auto, Auto">
+            <Label x:Name="lblMinGenerations" Grid.Column="0" />
+            <comcom:NumericStepper x:Name="edMinGens" Grid.Column="1" Value="2" />
+            <comcom:CheckBox x:Name="chkWithoutDates" Grid.Column="2" />
+            <BoxView Grid.Column="3" VerticalOptions="Fill" />
+            <Button x:Name="btnSetPatriarch" Grid.Column="4" Clicked="btnSetPatriarch_Click" />
+            <Button x:Name="btnPatSearch" Grid.Column="5" Clicked="btnPatSearch_Click" />
+            <Button x:Name="btnPatriarchsDiagram" Grid.Column="6" Clicked="btnPatriarchsDiagram_Click" />
+        </Grid>
 
     </StackLayout>
 

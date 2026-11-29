@@ -19,8 +19,8 @@
                 </comcom:TabPage>
 
                 <comcom:TabPage x:Name="pageSpecificFilter">
-                    <StackLayout Orientation="Vertical" Spacing="4">
-                        <StackLayout Orientation="Horizontal" Spacing="4">
+                    <Grid RowSpacing="4" RowDefinitions="Auto, Auto, *">
+                        <StackLayout Grid.Row="0" Orientation="Horizontal" Spacing="4">
                             <comcom:GroupBox x:Name="rgSex">
                                 <StackLayout Orientation="Vertical">
                                     <comcom:RadioButtonGroupView>
@@ -47,7 +47,7 @@
                             </comcom:GroupBox>
                         </StackLayout>
 
-                        <Grid x:Name="masksPanel" ColumnSpacing="4" RowSpacing="4">
+                        <Grid x:Name="masksPanel" Grid.Row="1" ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto">
                             <Label x:Name="lblNameMask" Grid.Column="0" Grid.Row="0" />
                             <comcom:GKComboBox x:Name="txtName" Grid.Column="1" Grid.Row="0" />
 
@@ -64,19 +64,19 @@
                             <comcom:GKComboBox x:Name="cmbSource" Grid.Column="1" Grid.Row="4" />
                         </Grid>
 
-                        <Label VerticalOptions="FillAndExpand" />
+                        <BoxView Grid.Row="2" VerticalOptions="Fill" />
 
-                    </StackLayout>
+                    </Grid>
                 </comcom:TabPage>
             </comcom:GKTabControl.ItemSource>
         </comcom:GKTabControl>
 
-        <StackLayout Style="{StaticResource dlgFooter}">
-            <Button x:Name="btnReset" Style="{StaticResource dlgBtn}" Clicked="btnReset_Click" />
-            <Label HorizontalOptions="FillAndExpand" />
-            <Button x:Name="btnAccept" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
-            <Button x:Name="btnCancel" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
-        </StackLayout>
+        <Grid Style="{StaticResource dlgGridFooter}" ColumnDefinitions="Auto, *, Auto, Auto">
+            <Button x:Name="btnReset" Grid.Column="0" Style="{StaticResource dlgBtn}" Clicked="btnReset_Click" />
+            <BoxView Grid.Column="1" VerticalOptions="Fill" />
+            <Button x:Name="btnAccept" Grid.Column="2" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
+            <Button x:Name="btnCancel" Grid.Column="3" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
+        </Grid>
 
     </StackLayout>
 

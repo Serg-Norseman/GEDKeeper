@@ -10,7 +10,7 @@
     x:Class="GKUI.Forms.GroupEditDlg"
     x:TypeArguments="mvp:IGroupEditDlg, contr:GroupEditDlgController">
 
-    <Grid Style="{StaticResource paddedDlg88}" RowDefinitions="Auto, *, Auto">
+    <Grid Style="{StaticResource paddedGrid88}" RowDefinitions="Auto, *, Auto">
 
         <Border Grid.Row="0" Style="{StaticResource RoundBorder}" VerticalOptions="Start" HorizontalOptions="Fill">
             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="4">

@@ -10,7 +10,7 @@
     x:Class="GKUI.Forms.UserRefEditDlg"
     x:TypeArguments="mvp:IUserRefEditDlg, contr:UserRefEditDlgController">
 
-    <Grid Style="{StaticResource paddedDlg88}" RowDefinitions="Auto, *, Auto">
+    <Grid Style="{StaticResource paddedGrid88}" RowDefinitions="Auto, *, Auto">
 
         <Grid ColumnSpacing="4" RowSpacing="4" RowDefinitions="Auto, Auto" ColumnDefinitions="Auto, *">
             <Label x:Name="lblReference" Grid.Column="0" Grid.Row="0" />

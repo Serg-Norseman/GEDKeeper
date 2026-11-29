@@ -9,7 +9,7 @@
     x:Class="GKUI.Forms.NoteEditDlg"
     x:TypeArguments="mvp:INoteEdit, contr:NoteEditDlgController">
 
-    <Grid Style="{StaticResource paddedDlg88}" RowDefinitions="*, Auto">
+    <Grid Style="{StaticResource paddedGrid88}" RowDefinitions="*, Auto">
 
         <Editor x:Name="txtNote" Grid.Row="0" VerticalOptions="Fill" HorizontalOptions="Fill" />
 
