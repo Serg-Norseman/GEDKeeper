@@ -34,6 +34,20 @@
         <DefineConstants>$(DefineConstants);TRACE</DefineConstants>
     </PropertyGroup>
 
+    <!--
+      Verification-only build on PCs where the Android host cannot compile
+      (no Android workload): csc aborts semantic analysis of method bodies
+      after declaration errors in Platforms/Android, so a "successful"
+      build does not actually check the rest of the code. Exclude the host
+      and build as a library to get a full semantic check:
+      dotnet build -f net9.0-android -p:CheckEolWorkloads=false
+                    -p:SkipAndroidHost=true -p:OutputType=Library
+    -->
+    <ItemGroup Condition=" '$(SkipAndroidHost)' == 'true' ">
+        <Compile Remove="Platforms\Android\**\*.cs" />
+        <Compile Remove="Platforms\iOS\**\*.cs" />
+    </ItemGroup>
+
     <ItemGroup>
         <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
         <PackageReference Include="Microsoft.Maui.Controls" Version="9.0.120" />

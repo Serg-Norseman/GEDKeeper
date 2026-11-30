@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using GKCore;
 using GKCore.Design;
 using GKCore.Design.Controls;
@@ -39,9 +40,28 @@ namespace GKUI.Components
     /// </summary>
     public sealed partial class GKListView : DataGrid, IListView
     {
+        // Maui.DataGrid 4.0.6 internals: the sortable data type is resolved by
+        // reflection from PropertyName; the "Values[N]" binding paths used here
+        // are not resolvable for it, so its native sorting silently discards
+        // header taps. These fields allow enabling the native tap handling and
+        // clearing the stale sorted column on rebuilds (see below).
+        private static readonly FieldInfo fIsSortableField;
+        private static readonly FieldInfo fSortedColumnField;
+
+        static GKListView()
+        {
+            fIsSortableField = typeof(DataGridColumn).GetField("_isSortable", BindingFlags.NonPublic | BindingFlags.Instance);
+            fSortedColumnField = typeof(DataGrid).GetField("_sortedColumn", BindingFlags.NonPublic | BindingFlags.Instance);
+
+            if (fIsSortableField == null || fSortedColumnField == null) {
+                Logger.WriteError("GKListView: Maui.DataGrid internals changed, column sorting is not available");
+            }
+        }
+
         private bool fCheckBoxes;
         private IListSource fListMan;
         private DataGridColumn fSpacerColumn;
+        private bool fSyncingSortedIndex;
 
 
         public event EventHandler MouseDoubleClick;
@@ -123,6 +143,69 @@ namespace GKUI.Components
             fCheckBoxes = false;
             fListMan = null;
             fSpacerColumn = null;
+            fSyncingSortedIndex = false;
+
+            // The native sorting of Maui.DataGrid sorts its internal display
+            // copy only; the list model must remain the single sorting source
+            // (filters, exports and indices rely on its order). Header taps are
+            // watched here and redirected to the list model.
+            PropertyChanged += SortedColumnIndexChanged;
+        }
+
+        private void SortedColumnIndexChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(SortedColumnIndex) || fListMan == null || fSyncingSortedIndex) {
+                return;
+            }
+
+            var sortData = SortedColumnIndex;
+            if (sortData == null) return;
+
+            ApplySortToModel(sortData);
+        }
+
+        private void ApplySortToModel(SortData sortData)
+        {
+            int col = sortData.Index;
+            int dataColumns = Columns.Count - ((fSpacerColumn != null) ? 1 : 0);
+            // the spacer column is not a data column and cannot be a sort target
+            if (col < 0 || col >= dataColumns) return;
+
+            try {
+                object rec = GetSelectedData();
+
+                fListMan.SortColumn = col;
+                fListMan.SortOrder = (sortData.Order == SortingOrder.Descendant)
+                    ? GKSortOrder.Descending : GKSortOrder.Ascending;
+                fListMan.SortContents(true);
+
+                if (rec != null) SelectItem(rec);
+            } catch (Exception ex) {
+                Logger.WriteError("GKListView.ApplySortToModel()", ex);
+            }
+        }
+
+        private void SyncSortedIndexFromModel()
+        {
+            // the DataGrid validator discards sort data while its internal
+            // items collection is empty; skip until the list has content
+            if (fListMan == null || Columns.Count == 0 || fListMan.ContentList.Count == 0) return;
+
+            int dataColumns = Columns.Count - ((fSpacerColumn != null) ? 1 : 0);
+
+            int col = fListMan.SortColumn;
+            if (col < 0 || col >= dataColumns) col = 0;
+
+            var order = (fListMan.SortOrder == GKSortOrder.Descending)
+                ? SortingOrder.Descendant : SortingOrder.Ascendant;
+
+            fSyncingSortedIndex = true;
+            try {
+                // no-op when the value is equal; fires the redirect otherwise
+                SortedColumnIndex = new SortData(col, order);
+            } finally {
+                fSyncingSortedIndex = false;
+            }
         }
 
         public void Activate()
@@ -139,6 +222,7 @@ namespace GKUI.Components
             fListMan.SetSortColumn(sortColumn, checkOrder);
 
             if (rec != null) SelectItem(rec);
+            SyncSortedIndexFromModel();
         }
 
         public void SortModelColumn(int columnId)
@@ -191,6 +275,7 @@ namespace GKUI.Components
                     ResizeColumns();
                 } finally {
                     fListMan.ContentList.EndUpdate();
+                    SyncSortedIndexFromModel();
                     if (tempRec != null) SelectItem(tempRec);
                 }
             } catch (Exception ex) {
@@ -209,6 +294,13 @@ namespace GKUI.Components
 
         public void ClearColumns()
         {
+            // Maui.DataGrid caches the sorted column object; keeping it during
+            // a column rebuild makes its SortedColumnIndex regeneration set a
+            // rejected null and throw while the grid is loaded
+            if (fSortedColumnField != null) {
+                fSortedColumnField.SetValue(this, null);
+            }
+
             Columns.Clear();
             fSpacerColumn = null;
         }
@@ -248,6 +340,15 @@ namespace GKUI.Components
                 PropertyName = binding,
                 HorizontalContentAlignment = hca
             };
+
+            // Maui.DataGrid decides "sortable" by reflecting the PropertyName
+            // against the item type; the "Values[N]" binding path is not
+            // resolvable that way and header taps get discarded. Enable
+            // sorting per column; the real sorting is redirected to the list
+            // model in SortedColumnIndexChanged.
+            if (fIsSortableField != null) {
+                fIsSortableField.SetValue(column, true);
+            }
 
             if (fSpacerColumn == null) {
                 Columns.Add(column);

@@ -294,6 +294,16 @@ namespace GKUI.Forms
         {
             if (sender is IListView listView) {
                 fController.ChangeListItem(listView);
+
+                // diagnostics: the summary panel stays empty exactly when the
+                // selection event carries no mappable record; make that case
+                // visible in the log instead of failing silently
+                if (listView.GetSelectedData() == null) {
+                    var selItem = (listView as GKListView)?.SelectedItem;
+                    Logger.WriteInfo("BaseWinSDI: selection without record (SelectedItem: {0})",
+                        selItem != null ? selItem.GetType().Name : "null");
+                }
+
                 AppHost.Instance.SelectedIndexChanged(this);
             }
         }
