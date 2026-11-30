@@ -7,7 +7,6 @@
  */
 
 using BSLib;
-using GKCore.Design.Controls;
 
 namespace GKCore.Design.Controls
 {

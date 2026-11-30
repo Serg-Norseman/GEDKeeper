@@ -15,7 +15,6 @@ using GKCore;
 using GKCore.BBText;
 using GKCore.Design;
 using GKCore.Design.Controls;
-using GKCore.Utilities;
 using GKUI.Platform.Handlers;
 
 namespace GKUI.Components
@@ -25,7 +24,7 @@ namespace GKUI.Components
     /// <summary>
     ///
     /// </summary>
-    public class HyperView : ScrollablePanel, IHyperView, IContextMenuHost
+    public class HyperView : ScrollablePanel, IHyperView, IContextMenuHost, ITextDrawer
     {
         private readonly List<BBTextChunk> fChunks;
         private readonly List<int> fHeights;
@@ -112,171 +111,48 @@ namespace GKUI.Components
             ArrangeText();
         }
 
+        List<BBTextChunk> ITextDrawer.Chunks { get { return fChunks; } }
+        List<int> ITextDrawer.Heights { get { return fHeights; } }
+
+        IDisposable ITextDrawer.CreateFont(BBTextChunk chunk)
+        {
+            Font defFont = this.Font;
+            return new Font(defFont.FamilyName, chunk.Size, GetFontStyle(chunk.Style), GetFontDecoration(chunk.Style));
+        }
+
+        ExtSizeF ITextDrawer.MeasureString(string chunkStr, IDisposable font)
+        {
+            SizeF strSize = ((Font)font).MeasureString(chunkStr);
+            return new ExtSizeF(strSize.Width, strSize.Height);
+        }
+
         private void ArrangeText()
         {
             if (fLines.Count == 0)
                 return;
 
-            float maxWidth = this.ClientSize.Width - (2 * fBorderWidth);
-            if (maxWidth < 0)
+            //float maxWidth = this.ClientSize.Width - (2 * fBorderWidth);
+            float maxWidth = (fWordWrap) ? this.ClientSize.Width - (2 * fBorderWidth) : float.MaxValue;
+            if (maxWidth < 8) {
+                // the viewport is not laid out yet;
+                // keep the layout pending until the next draw pass
                 return;
+            }
 
             try {
-                //SuspendLayout();
-
                 fAcceptFontChange = false;
-                fHeights.Clear();
-
                 try {
-                    int xPos = 0;
-                    int yPos = 0;
-                    int xMax = 0;
-                    int lineHeight = 0;
-                    Font defFont = this.Font;
-
-                    var parser = new BBTextParser(AppHost.GfxProvider, defFont.Size,
-                                                  new ColorHandler(fLinkColor), new ColorHandler(TextColor));
-
-                    string text = fLines.Text;
-                    text = SysUtils.StripHTML(text);
-                    parser.ParseText(fChunks, text);
-
-                    int line = -1;
-                    int chunksCount = fChunks.Count;
-                    int k = 0;
-                    while (k < chunksCount) {
-                        BBTextChunk chunk = fChunks[k];
-                        bool recalcChunk = false;
-
-                        if (line != chunk.Line) {
-                            line = chunk.Line;
-
-                            if (line > 0) {
-                                yPos += lineHeight;
-                                fHeights.Add(lineHeight);
-                            }
-
-                            xPos = 0;
-                            lineHeight = 0;
-                        }
-
-                        int prevX = xPos;
-                        int prevY = yPos;
-
-                        string chunkStr = chunk.Text;
-                        if (!string.IsNullOrEmpty(chunkStr)) {
-                            using (var font = new Font(defFont.FamilyName, chunk.Size, GetFontStyle(chunk.Style), GetFontDecoration(chunk.Style))) {
-                                SizeF strSize = font.MeasureString(chunkStr);
-
-                                if (fWordWrap && xPos + strSize.Width > maxWidth) {
-                                    int lastPos = 0, prevPos = 0;
-                                    string tempStr, prevStr = string.Empty;
-                                    int sliceType = -1;
-                                    while (true) {
-                                        tempStr = GetSlice(chunkStr, ref lastPos, ref sliceType);
-                                        strSize = font.MeasureString(tempStr);
-                                        if (xPos + strSize.Width <= maxWidth) {
-                                            prevStr = tempStr;
-                                            prevPos = lastPos;
-                                        } else {
-                                            if (sliceType == 0) {
-                                                // first word
-                                                if (xPos == 0) {
-                                                    string tail = chunkStr.Substring(lastPos);
-                                                    SplitChunk(chunk, k, tempStr, tail, ref chunksCount);
-                                                } else {
-                                                    ShiftChunks(k, chunksCount);
-                                                    recalcChunk = true;
-                                                }
-
-                                                break;
-                                            } else if (sliceType == 1 || sliceType == 2) {
-                                                // middle or tail word
-                                                string tail = chunkStr.Substring(prevPos);
-                                                SplitChunk(chunk, k, prevStr, tail, ref chunksCount);
-                                                break;
-                                            } else if (sliceType == 3) {
-                                                // one first and last word, nothing to do
-                                                break;
-                                            }
-                                        }
-                                    }
-                                }
-
-                                strSize = font.MeasureString(chunk.Text);
-                                chunk.Width = (int)strSize.Width;
-
-                                xPos += chunk.Width;
-                                if (xMax < xPos) xMax = xPos;
-
-                                int h = (int)strSize.Height;
-                                if (lineHeight < h) lineHeight = h;
-
-                                if (!string.IsNullOrEmpty(chunk.URL)) {
-                                    chunk.LinkRect = ExtRect.CreateBounds(prevX, prevY, xPos - prevX, lineHeight);
-                                }
-                            }
-                        }
-
-                        if (!recalcChunk) {
-                            k++;
-                        }
-                    }
-
-                    fTextSize = new ExtSize(xMax + 2 * fBorderWidth, yPos + 2 * fBorderWidth);
-                    SetImageSize(fTextSize);
+                    var textSize = HyperHelper.ArrangeText(
+                        fLines.Text, maxWidth, AppHost.GfxProvider, this.Font.Size,
+                        new ColorHandler(fLinkColor), new ColorHandler(TextColor), this);
+                    fTextSize = textSize;
                 } finally {
-                    //ResumeLayout();
-
                     fAcceptFontChange = true;
-
+                    SetImageSize(fTextSize);
                     InvalidateContent();
                 }
             } catch (Exception ex) {
                 Logger.WriteError("HyperView.ArrangeText()", ex);
-            }
-        }
-
-        private static string GetSlice(string str, ref int lastPos, ref int type)
-        {
-            // type: -1 initial none, 0 first word, 1 any middle, 2 last word, 3 only one word in str
-            int pos = str.IndexOf(' ', lastPos);
-            string result;
-            if (pos >= 0) {
-                result = str.Substring(0, pos);
-                lastPos = pos + 1;
-                type = (type == -1) ? 0 : 1;
-            } else {
-                result = str;
-                if (lastPos > 0) {
-                    lastPos = -1;
-                    type = 2;
-                } else {
-                    lastPos = -1;
-                    type = 3;
-                }
-            }
-            return result;
-        }
-
-        private void SplitChunk(BBTextChunk chunk, int index, string head, string tail, ref int chunksCount)
-        {
-            chunk.Text = head;
-
-            if (!string.IsNullOrEmpty(tail)) {
-                var newChunk = chunk.Clone();
-                newChunk.Text = tail;
-                fChunks.Insert(index + 1, newChunk);
-                chunksCount += 1;
-
-                ShiftChunks(index + 1, chunksCount);
-            }
-        }
-
-        private void ShiftChunks(int startIndex, int chunksCount)
-        {
-            for (int m = startIndex; m < chunksCount; m++) {
-                fChunks[m].Line += 1;
             }
         }
 
@@ -319,7 +195,7 @@ namespace GKUI.Components
                             font = ProcessFont(font, chunk.Size, chunk.Style);
                             gfx.DrawText(font, brush, xOffset, yOffset, ct);
 
-                            xOffset += chunk.Width;
+                            xOffset += (int)chunk.Width;
                         }
                     }
                 } finally {
@@ -406,8 +282,7 @@ namespace GKUI.Components
         // FIXME: move call to fCanvas handler
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            switch (e.Key)
-            {
+            switch (e.Key) {
                 case Keys.PageUp:
                     AdjustScroll(0, -LargeChange);
                     break;

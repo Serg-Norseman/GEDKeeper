@@ -16,7 +16,8 @@ namespace GKCore.BBText
     {
         public int Line;
         public string Text;
-        public int Width;
+        public float Width;
+        public float Height;
         public IColor Color;
         public float Size;
         public GKFontStyle Style;
@@ -51,6 +52,7 @@ namespace GKCore.BBText
             result.Line = Line;
             result.Text = Text;
             result.Width = Width;
+            result.Height = Height;
             result.Color = Color;
             result.Size = Size;
             result.Style = Style;
