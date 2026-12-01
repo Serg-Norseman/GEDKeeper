@@ -7,6 +7,7 @@
  */
 
 using System;
+using GKCore;
 using GKCore.Controllers;
 using GKCore.Design;
 using GKCore.Design.Views;
@@ -38,9 +39,16 @@ namespace GKUI.Forms
             fController.SetPatriarch();
         }
 
-        private void btnPatriarchsDiagram_Click(object sender, EventArgs e)
+        private async void btnPatriarchsDiagram_Click(object sender, EventArgs e)
         {
-            fController.ShowPatriarchsDiagram();
+            try {
+                // a non-modal window pushed while this modal dialog is on top
+                // stays invisible beneath it; close the dialog first
+                await Close(DialogResult.Cancel);
+                fController.ShowPatriarchsDiagram();
+            } catch (Exception ex) {
+                Logger.WriteError("TTPatSearchDlg.btnPatriarchsDiagram_Click()", ex);
+            }
         }
     }
 }
