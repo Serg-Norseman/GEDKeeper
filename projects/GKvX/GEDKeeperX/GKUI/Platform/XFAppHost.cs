@@ -25,6 +25,8 @@ using GKUI.Platform.Handlers;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Devices;
+using Microsoft.Maui.Storage;
 using ITimer = GKCore.ITimer;
 using IView = GKCore.Design.IView;
 using IWindow = GKCore.Design.IWindow;
@@ -372,6 +374,54 @@ namespace GKUI.Platform
         public static void SetPlatformSpecifics(IPlatformSpecifics platformSpecifics)
         {
             fPlatformSpecifics = platformSpecifics;
+        }
+
+        private static bool fAllFilesAccessPromptShown;
+
+        /// <summary>
+        /// Android 11+: without the 'all files access' permission the system file
+        /// picker copies a picked file into the app cache, so a paired media archive
+        /// (a zip next to the database file) stays unreachable. Prompts once per
+        /// session to open the system settings; answering "no" keeps the previous
+        /// cache-copy behavior.
+        /// </summary>
+        public static async Task EnsureAllFilesAccessAsync()
+        {
+            if (DeviceInfo.Platform != DevicePlatform.Android) return;
+
+            if (fPlatformSpecifics == null) {
+                Logger.WriteInfo("AllFilesAccess: platform specifics are not initialized yet");
+                return;
+            }
+
+            if (fPlatformSpecifics.HasAllFilesAccess) return;
+            if (fAllFilesAccessPromptShown) return;
+            fAllFilesAccessPromptShown = true;
+
+            Logger.WriteInfo("AllFilesAccess: the permission is missing, prompting the user");
+            bool openSettings = await AppHost.StdDialogs.ShowQuestion(LangMan.LS(LSID.AllFilesAccessNeeded));
+            if (openSettings) {
+                Logger.WriteInfo("AllFilesAccess: opening the system settings");
+                fPlatformSpecifics.ShowAllFilesAccessSettings();
+            }
+        }
+
+        /// <summary>
+        /// Android: paths returned by the system file picker without the 'all files
+        /// access' permission point into the app cache (a one-off copy of the picked
+        /// file); such paths are dead ends for a database and must be re-picked.
+        /// </summary>
+        public static bool IsAppCachePath(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+
+            string cacheDir = FileSystem.CacheDirectory;
+            if (!string.IsNullOrEmpty(cacheDir) && path.StartsWith(cacheDir, StringComparison.OrdinalIgnoreCase)) return true;
+
+            string extCacheDir = Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.ExternalCacheDir?.AbsolutePath;
+            if (!string.IsNullOrEmpty(extCacheDir) && path.StartsWith(extCacheDir, StringComparison.OrdinalIgnoreCase)) return true;
+
+            return false;
         }
     }
 }

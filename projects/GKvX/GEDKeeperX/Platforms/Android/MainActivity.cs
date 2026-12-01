@@ -7,6 +7,7 @@
  */
 
 using Android.App;
+using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using GKUI;
@@ -43,7 +44,25 @@ namespace GEDKeeperX.Droid
 
         string IPlatformSpecifics.GetExternalStorageDirectory()
         {
-            return Environment.GetExternalStoragePublicDirectory(Environment.DirectoryDownloads).AbsolutePath;
+            return Android.OS.Environment.GetExternalStoragePublicDirectory(Android.OS.Environment.DirectoryDownloads).AbsolutePath;
+        }
+
+        bool IPlatformSpecifics.HasAllFilesAccess
+        {
+            get { return Android.OS.Environment.IsExternalStorageManager; }
+        }
+
+        void IPlatformSpecifics.ShowAllFilesAccessSettings()
+        {
+            try {
+                var intent = new Intent(Android.Provider.Settings.ActionManageAppAllFilesAccessPermission);
+                intent.SetData(Android.Net.Uri.Parse("package:" + PackageName));
+                StartActivity(intent);
+            } catch (System.Exception) {
+                // some devices don't resolve the per-package action
+                var intent = new Intent(Android.Provider.Settings.ActionManageAllFilesAccessPermission);
+                StartActivity(intent);
+            }
         }
     }
 }

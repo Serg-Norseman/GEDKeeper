@@ -47,6 +47,8 @@ namespace GKUI.Platform
         public async Task<string> GetOpenFile(string title, string context, string filter,
                                   int filterIndex, string defaultExt)
         {
+            await XFAppHost.EnsureAllFilesAccessAsync();
+
             filter = filter.Replace(',', ';');
 
             try {
@@ -88,6 +90,8 @@ namespace GKUI.Platform
         public async Task<string> GetSaveFile(string title, string context, string filter, int filterIndex, string defaultExt,
                                   string suggestedFileName, bool overwritePrompt = true)
         {
+            await XFAppHost.EnsureAllFilesAccessAsync();
+
             var owner = XFAppHost.GetMainPage();
             string path = XFAppHost.Instance.GetExternalStorageDirectory();
             string fileName = await GetInput(owner, title, suggestedFileName);

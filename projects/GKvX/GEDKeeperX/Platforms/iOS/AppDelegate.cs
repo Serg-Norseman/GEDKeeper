@@ -51,5 +51,15 @@ namespace GEDKeeperX.iOS
         {
             throw new NotImplementedException();
         }
+
+        bool IPlatformSpecifics.HasAllFilesAccess
+        {
+            get { return false; }
+        }
+
+        void IPlatformSpecifics.ShowAllFilesAccessSettings()
+        {
+            // not supported on iOS
+        }
     }
 }

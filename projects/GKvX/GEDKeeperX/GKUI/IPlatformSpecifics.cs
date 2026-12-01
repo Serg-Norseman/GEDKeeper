@@ -12,5 +12,14 @@ namespace GKUI
     {
         void CloseApplication();
         string GetExternalStorageDirectory();
+
+        /// <summary>
+        /// Android 11+: 'all files access' (MANAGE_EXTERNAL_STORAGE) is granted.
+        /// Without it the system file picker copies a picked file into the app
+        /// cache, making a paired media archive near it unreachable.
+        /// </summary>
+        bool HasAllFilesAccess { get; }
+
+        void ShowAllFilesAccessSettings();
     }
 }

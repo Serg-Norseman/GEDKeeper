@@ -1145,7 +1145,8 @@ namespace GKCore.Locales
         /* 1076 */ SynchronizeRecords,
         /* 1077 */ ShowOnlyModified,
         /* 1078 */ Data,
+        /* 1079 */ AllFilesAccessNeeded,
 
-        /* 0000 */ Last = Data
+        /* 0000 */ Last = AllFilesAccessNeeded
     }
 }

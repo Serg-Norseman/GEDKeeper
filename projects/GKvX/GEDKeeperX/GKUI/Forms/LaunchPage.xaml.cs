@@ -34,6 +34,19 @@ namespace GKUI.Forms
             ResetView();
         }
 
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+
+            // the all-files-access check is essential for paired media archives;
+            // prompts once per session until the permission is granted
+            try {
+                await XFAppHost.EnsureAllFilesAccessAsync();
+            } catch (Exception ex) {
+                Logger.WriteError("LaunchPage.OnAppearing()", ex);
+            }
+        }
+
         private void ResetView()
         {
             var launchItems = new List<LaunchItem>
@@ -90,6 +103,15 @@ namespace GKUI.Forms
                 // only the file name is shown; the action keeps the full path
                 string title = Path.GetFileName(fn);
                 launchItems.Add(new LaunchItem("Recent", title, async (item) => {
+                    // cache-copy paths from previous picks are dead ends: re-pick
+                    if (XFAppHost.IsAppCachePath(fn) || !File.Exists(fn)) {
+                        string fileName = await BaseWinController.SelectFileToLoad();
+                        if (!string.IsNullOrEmpty(fileName)) {
+                            await XFAppHost.Workspace.LoadFileAsync(fileName);
+                        }
+                        return;
+                    }
+
                     await XFAppHost.Workspace.LoadFileAsync(fn);
                 }));
             }

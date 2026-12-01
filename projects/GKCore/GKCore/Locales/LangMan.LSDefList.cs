@@ -1121,6 +1121,7 @@ namespace GKCore.Locales
             /* 1076 */ "Synchronize records",
             /* 1077 */ "Show only modified",
             /* 1078 */ "Data",
+            /* 1079 */ "Access to all files is required to use media archives stored near the database file. Open the system settings?",
         };
     }
 }
