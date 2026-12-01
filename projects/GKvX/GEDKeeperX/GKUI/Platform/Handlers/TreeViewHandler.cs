@@ -30,9 +30,6 @@ namespace GKUI.Platform
 
         public void BeginUpdate()
         {
-            Control.BatchBegin();
-            /*Control.DataStore = null;
-            fRootNode = new TreeItem();*/
         }
 
         public void Clear()
@@ -42,22 +39,18 @@ namespace GKUI.Platform
 
         public void EndUpdate()
         {
-            Control.BatchCommit();
-            /*Control.DataStore = fRootNode;
-            Control.RefreshData();*/
         }
 
         public void Expand(ITVNode node)
         {
-            /*GKTreeNode treeNode = node as GKTreeNode;
-            if (treeNode != null) {
-                treeNode.Expanded = true;
-            }*/
+            if (node is GKTreeNode treeNode) {
+                treeNode.IsExpanded = true;
+            }
         }
 
         public object GetSelectedData()
         {
-            return null;
+            return (Control.SelectedItem as GKTreeNode)?.Tag;
         }
     }
 }

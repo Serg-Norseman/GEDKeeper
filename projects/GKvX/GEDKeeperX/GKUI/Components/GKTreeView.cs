@@ -7,16 +7,14 @@
  */
 
 using System;
-using System.Collections.ObjectModel;
-using Adapt.Presentation.Controls;
 using GKCore.Design.Controls;
+using GKUI.ExtControls;
 using Microsoft.Maui.Controls;
-using Microsoft.Maui.Graphics;
 
 namespace GKUI.Components
 {
     /// <summary>
-    /// 
+    ///
     /// </summary>
     public class GKTreeNode : TreeViewNode, ITVNode
     {
@@ -39,24 +37,19 @@ namespace GKUI.Components
 
         public GKTreeView()
         {
-            var rootNodes = new ObservableCollection<TreeViewNode>();
-            base.RootNodes = rootNodes;
+            NodeDoubleClicked += (sender, e) => MouseDoubleClick?.Invoke(this, e);
         }
 
-        public new GKTreeNode CreateTreeViewNode(string text, object tag)
+        public GKTreeNode CreateTreeViewNode(string text, object tag)
         {
             var label = new Label {
-                VerticalOptions = LayoutOptions.Center,
-                TextColor = Colors.Black
+                VerticalOptions = LayoutOptions.Center
             };
             label.SetBinding(Label.TextProperty, "Text");
 
             var node = new GKTreeNode(text, tag);
             node.BindingContext = node;
             node.Content = label;
-
-            // set DataTemplate for expand button content
-            node.ExpandButtonTemplate = new DataTemplate(() => new ExpandButtonContent { BindingContext = node });
 
             return node;
         }

@@ -1,155 +1,126 @@
-﻿using System;
+﻿/*
+ * Simplified rework for MAUI of the abandoned Adapt.Presentation TreeView
+ * (the original Xamarin Forms port, previously a NuGet dependency).
+ * Only the API surface used by GKvX is kept.
+ */
+
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Linq;
 using Microsoft.Maui.Controls;
-using Microsoft.Maui.Graphics;
 
-namespace Adapt.Presentation.Controls
+namespace GKUI.ExtControls
 {
     public class TreeView : ScrollView
     {
-        #region Fields
-        private readonly StackLayout _StackLayout = new StackLayout { Orientation = StackOrientation.Vertical };
+        private readonly StackLayout _StackLayout = new StackLayout {
+            Orientation = StackOrientation.Vertical,
+            Spacing = 0
+        };
 
-        //TODO: This initialises the list, but there is nothing listening to INotifyCollectionChanged so no nodes will get rendered
         private IList<TreeViewNode> _RootNodes = new ObservableCollection<TreeViewNode>();
         private TreeViewNode _SelectedItem;
-        #endregion
 
-        #region Public Properties
+        internal event EventHandler NodeDoubleClicked;
 
-        /// <summary>
-        /// The item that is selected in the tree
-        /// TODO: Make this two way - and maybe eventually a bindable property
-        /// </summary>
-        public TreeViewNode SelectedItem
-        {
-            get => _SelectedItem;
-
-            set {
-                if (_SelectedItem == value) {
-                    return;
-                }
-
-                if (_SelectedItem != null) {
-                    _SelectedItem.IsSelected = false;
-                }
-
-                _SelectedItem = value;
-
-                SelectedItemChanged?.Invoke(this, new EventArgs());
-            }
-        }
-
-
-        public IList<TreeViewNode> RootNodes
-        {
-            get => _RootNodes;
-            set {
-                _RootNodes = value;
-
-                if (value is INotifyCollectionChanged notifyCollectionChanged) {
-                    notifyCollectionChanged.CollectionChanged += (s, e) => {
-                        RenderNodes(_RootNodes, _StackLayout, e, null);
-                    };
-                }
-
-                RenderNodes(_RootNodes, _StackLayout, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset), null);
-            }
-        }
-
-        #endregion
-
-        #region Events
-        /// <summary>
-        /// Occurs when the user selects a TreeViewItem
-        /// </summary>
         public event EventHandler SelectedItemChanged;
 
-
-        #endregion
-
-        #region Constructor
         public TreeView()
         {
             Content = _StackLayout;
+            SubscribeRootNodes();
         }
+
+        #region Properties
+
+        public TreeViewNode SelectedItem
+        {
+            get { return _SelectedItem; }
+            set {
+                if (_SelectedItem == value) return;
+                if (_SelectedItem != null) {
+                    _SelectedItem.IsSelected = false;
+                }
+                _SelectedItem = value;
+                if (_SelectedItem != null) {
+                    _SelectedItem.IsSelected = true;
+                }
+                SelectedItemChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        public IList<TreeViewNode> RootNodes
+        {
+            get { return _RootNodes; }
+            set {
+                if (ReferenceEquals(_RootNodes, value)) return;
+                UnsubscribeRootNodes();
+                _RootNodes = value ?? new ObservableCollection<TreeViewNode>();
+                SubscribeRootNodes();
+                RebuildVisuals();
+            }
+        }
+
         #endregion
 
         #region Private Methods
-        private void RemoveSelectionRecursive(IEnumerable<TreeViewNode> nodes)
-        {
-            foreach (var treeViewItem in nodes) {
-                if (treeViewItem != SelectedItem) {
-                    treeViewItem.IsSelected = false;
-                }
 
-                RemoveSelectionRecursive(treeViewItem.Children);
+        private void SubscribeRootNodes()
+        {
+            if (_RootNodes is INotifyCollectionChanged notifyCollectionChanged) {
+                notifyCollectionChanged.CollectionChanged += RootNodes_CollectionChanged;
             }
         }
-        #endregion
 
-        #region Private Static Methods
-        private static void AddItems(IEnumerable<TreeViewNode> childTreeViewItems, StackLayout parent, TreeViewNode parentTreeViewItem)
+        private void UnsubscribeRootNodes()
         {
-            foreach (var childTreeNode in childTreeViewItems) {
-                if (!parent.Children.Contains(childTreeNode)) {
-                    parent.Children.Add(childTreeNode);
-                }
-
-                childTreeNode.ParentTreeViewItem = parentTreeViewItem;
+            if (_RootNodes is INotifyCollectionChanged notifyCollectionChanged) {
+                notifyCollectionChanged.CollectionChanged -= RootNodes_CollectionChanged;
             }
         }
+
+        private void RootNodes_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            switch (e.Action) {
+                case NotifyCollectionChangedAction.Add:
+                    if (e.NewItems != null) {
+                        foreach (TreeViewNode node in e.NewItems) {
+                            node.ParentTreeViewItem = null;
+                            node.AttachTo(_StackLayout, this);
+                        }
+                    }
+                    break;
+
+                case NotifyCollectionChangedAction.Reset:
+                case NotifyCollectionChangedAction.Remove:
+                    RebuildVisuals();
+                    break;
+            }
+        }
+
+        private void RebuildVisuals()
+        {
+            _SelectedItem = null;
+            _StackLayout.Children.Clear();
+            foreach (TreeViewNode node in _RootNodes) {
+                node.ParentTreeViewItem = null;
+                node.AttachTo(_StackLayout, this);
+            }
+        }
+
         #endregion
 
         #region Internal Methods
-        /// <summary>
-        /// TODO: A bit stinky but better than bubbling an event up...
-        /// </summary>
-        internal void ChildSelected(TreeViewNode child)
+
+        internal void SelectNode(TreeViewNode node)
         {
-            SelectedItem = child;
-            child.IsSelected = true;
-            child.SelectionBoxView.Color = child.SelectedBackgroundColor;
-            child.SelectionBoxView.Opacity = child.SelectedBackgroundOpacity;
-            RemoveSelectionRecursive(RootNodes);
+            SelectedItem = node;
         }
-        #endregion
 
-        #region Internal Static Methods
-        internal static void RenderNodes(IEnumerable<TreeViewNode> childTreeViewItems, StackLayout parent, NotifyCollectionChangedEventArgs e, TreeViewNode parentTreeViewItem)
+        internal void HandleNodeDoubleTapped(TreeViewNode node)
         {
-            if (e.Action != NotifyCollectionChangedAction.Add) {
-                //TODO: Reintate this...
-                //parent.Children.Clear();
-                AddItems(childTreeViewItems, parent, parentTreeViewItem);
-            } else {
-                AddItems(e.NewItems.Cast<TreeViewNode>(), parent, parentTreeViewItem);
-            }
-        }
-        #endregion
-
-        #region Public Methods
-
-        public TreeViewNode CreateTreeViewNode(object bindingContext, string lblProp)
-        {
-            var label = new Label {
-                VerticalOptions = LayoutOptions.Center,
-                TextColor = Colors.Black
-            };
-            label.SetBinding(Label.TextProperty, lblProp);
-
-            var node = new TreeViewNode {
-                BindingContext = bindingContext,
-                Content = label
-            };
-
-            // set DataTemplate for expand button content
-            node.ExpandButtonTemplate = new DataTemplate(() => new ExpandButtonContent { BindingContext = node });
-
-            return node;
+            NodeDoubleClicked?.Invoke(this, EventArgs.Empty);
         }
 
         #endregion
