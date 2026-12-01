@@ -1763,14 +1763,18 @@ namespace GKCore.Controllers
 
         public static void ShowMedia(IBaseWindow baseWin, string link, bool modal)
         {
-            string[] parts = link.Remove(0, GKData.INFO_HREF_VIEW.Length).Split('_');
+            try {
+                string[] parts = link.Remove(0, GKData.INFO_HREF_VIEW.Length).Split('_');
 
-            string xref = parts[0];
-            int fileNum = (parts.Length > 1) ? int.Parse(parts[1]) : 0;
+                string xref = parts[0];
+                int fileNum = (parts.Length > 1) ? int.Parse(parts[1]) : 0;
 
-            var mmRec = baseWin.Context.Tree.FindXRef<GDMMultimediaRecord>(xref);
-            if (mmRec != null) {
-                ShowMedia(baseWin, mmRec, fileNum, false);
+                var mmRec = baseWin.Context.Tree.FindXRef<GDMMultimediaRecord>(xref);
+                if (mmRec != null) {
+                    ShowMedia(baseWin, mmRec, fileNum, false);
+                }
+            } catch (Exception ex) {
+                Logger.WriteError("BaseController.ShowMedia.1()", ex);
             }
         }
 
@@ -1794,7 +1798,7 @@ namespace GKCore.Controllers
                     mediaViewer.Show(true);
                 } catch (Exception ex) {
                     if (mediaViewer != null) mediaViewer.Dispose();
-                    Logger.WriteError("BaseController.ShowMedia()", ex);
+                    Logger.WriteError("BaseController.ShowMedia.0()", ex);
                 }
             }
         }

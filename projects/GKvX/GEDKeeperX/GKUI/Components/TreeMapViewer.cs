@@ -11,18 +11,17 @@ using System.Collections.Generic;
 using BSLib.DataViz.TreeMap;
 using GKCore;
 using Microsoft.Maui.Controls;
-using SkiaSharp;
-using SkiaSharp.Views.Maui;
-using SkiaSharp.Views.Maui.Controls;
+using Microsoft.Maui.Graphics;
+using Font = Microsoft.Maui.Graphics.Font;
 
 namespace GKUI.Components
 {
     public class PaintItemEventArgs : EventArgs
     {
-        private readonly SKCanvas canvas;
+        private readonly ICanvas canvas;
         private readonly MapItem item;
 
-        public SKCanvas Canvas
+        public ICanvas Canvas
         {
             get { return canvas; }
         }
@@ -32,7 +31,7 @@ namespace GKUI.Components
             get { return item; }
         }
 
-        public PaintItemEventArgs(SKCanvas canvas, MapItem item)
+        public PaintItemEventArgs(ICanvas canvas, MapItem item)
         {
             if (canvas == null) {
                 throw new ArgumentNullException(nameof(canvas));
@@ -46,16 +45,14 @@ namespace GKUI.Components
     public delegate void PaintItemEventHandler(object sender, PaintItemEventArgs args);
 
     /// <summary>
-    /// TreeMap Viewer's control.
+    /// TreeMap Viewer's control (native MAUI drawing stack, GraphicsView + ICanvas).
     /// </summary>
-    public class TreeMapViewer : ContentView
+    public class TreeMapViewer : ContentView, IDrawable
     {
-        private readonly SKCanvasView fCanvas;
-        private SKPaint fBackPaint;
-        private SKPaint fBorderPen;
+        public const float NameFontSize = 9.0f;
+
+        private readonly GraphicsView fCanvas;
         private MapItem fCurrentItem;
-        private SKPaint fDrawFont;
-        private Brush fHeaderBrush;
         private int fItemsPadding;
         private TreemapModel fModel;
         private MapItem fRootItem;
@@ -131,17 +128,14 @@ namespace GKUI.Components
 
         public TreeMapViewer()
         {
-            fCanvas = new SKCanvasView();
-            fCanvas.PaintSurface += OnPaint;
+            fCanvas = new GraphicsView {
+                Drawable = this
+            };
             Content = fCanvas;
 
             fItemsPadding = 4;
             fModel = new TreemapModel();
             fModel.CreatingItem += CreateSimpleItem;
-            fDrawFont = new SKPaint(new SKFont(SKTypeface.FromFamilyName("Sans"), 9)) { Color = SKColors.Black };
-            fBorderPen = new SKPaint() { Color = SKColors.Black, Style = SKPaintStyle.Stroke };
-            //fHeaderBrush = new SolidBrush(SKColors.Black);
-            fBackPaint = new SKPaint() { Color = SKColors.Silver, Style = SKPaintStyle.Fill };
         }
 
         private MapItem CreateSimpleItem(MapItem parent, string name, double size)
@@ -157,13 +151,15 @@ namespace GKUI.Components
         public void UpdateView()
         {
             try {
-                if (Width != 0 && Height != 0) {
+                double width = fCanvas.Width;
+                double height = fCanvas.Height;
+                if (width > 0 && height > 0) {
                     List<MapItem> itemsList = GetRootList();
                     int headerHeight = /*(fShowNames) ? Font.Height :*/ fItemsPadding;
 
-                    fModel.CalcLayout(itemsList, new MapRect(0, 0, fCanvas.CanvasSize.Width, fCanvas.CanvasSize.Height), headerHeight, fItemsPadding);
+                    fModel.CalcLayout(itemsList, new MapRect(0, 0f, (float)width, (float)height), headerHeight, fItemsPadding);
 
-                    fCanvas.InvalidateSurface();
+                    fCanvas.Invalidate();
                 }
             } catch {
             }
@@ -175,29 +171,24 @@ namespace GKUI.Components
             UpdateView();
         }
 
-        private void OnPaint(object sender, SKPaintSurfaceEventArgs args)
+        public void Draw(ICanvas canvas, RectF dirtyRect)
         {
-            var info = args.Info;
-            var surface = args.Surface;
-            var canvas = surface.Canvas;
-
-            canvas.Clear();
-
             try {
-                if (info.Width <= 0 || info.Height <= 0) return;
+                if (dirtyRect.Width <= 0 || dirtyRect.Height <= 0) return;
 
                 var itemsList = GetRootList();
                 if (itemsList.Count > 0) {
                     PaintItems(canvas, itemsList);
                 } else {
-                    canvas.DrawRect(0, 0, info.Width, info.Height, fBackPaint);
+                    canvas.FillColor = Colors.Silver;
+                    canvas.FillRectangle(0, 0, dirtyRect.Width, dirtyRect.Height);
                 }
             } catch (Exception ex) {
-                Logger.WriteError("TreeMapViewer.OnPaint()", ex);
+                Logger.WriteError("TreeMapViewer.Draw()", ex);
             }
         }
 
-        protected virtual void PaintItems(SKCanvas gfx, IList<MapItem> items)
+        protected virtual void PaintItems(ICanvas gfx, IList<MapItem> items)
         {
             int num = items.Count;
             for (int i = 0; i < num; i++) {
@@ -206,7 +197,7 @@ namespace GKUI.Components
             }
         }
 
-        protected virtual void OnPaintItem(SKCanvas gfx, MapItem item)
+        protected virtual void OnPaintItem(ICanvas gfx, MapItem item)
         {
             var handler = PaintItem;
             if (handler != null) {
@@ -214,10 +205,20 @@ namespace GKUI.Components
             } else {
                 var rect = item.Bounds;
                 if (rect.W > 2 && rect.H > 2) {
-                    var skRect = SKRect.Create(rect.X, rect.Y, rect.W, rect.H);
-                    gfx.DrawRect(skRect, fBackPaint);
-                    gfx.DrawRect(skRect, fBorderPen);
-                    gfx.DrawText(item.Name, rect.X, rect.Y, fDrawFont);
+                    gfx.FillColor = Colors.Silver;
+                    gfx.FillRectangle(rect.X, rect.Y, rect.W, rect.H);
+
+                    gfx.StrokeColor = Colors.Black;
+                    gfx.StrokeSize = 1;
+                    gfx.DrawRectangle(rect.X, rect.Y, rect.W, rect.H);
+
+                    gfx.Font = Font.Default;
+                    gfx.FontSize = NameFontSize;
+                    gfx.FontColor = Colors.Black;
+
+                    var textSize = gfx.GetStringSize(item.Name, Font.Default, NameFontSize);
+                    float baseline = rect.Y + textSize.Height * 0.78f;
+                    gfx.DrawString(item.Name, rect.X, baseline, HorizontalAlignment.Left);
                 }
             }
             PaintItems(gfx, item.Items);

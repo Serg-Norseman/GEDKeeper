@@ -13,9 +13,7 @@ using GKCore;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Dispatching;
 using Microsoft.Maui.Graphics;
-using SkiaSharp;
-using SkiaSharp.Views.Maui;
-using SkiaSharp.Views.Maui.Controls;
+using Font = Microsoft.Maui.Graphics.Font;
 
 namespace GKUI.Components
 {
@@ -71,9 +69,9 @@ namespace GKUI.Components
         }
     }
 
-    public sealed class ArborViewer : ContentView, IArborRenderer
+    public sealed class ArborViewer : ContentView, IArborRenderer, IDrawable
     {
-        private readonly SKCanvasView fCanvas;
+        private readonly GraphicsView fCanvas;
         private bool fEnergyDebug;
         private ArborNode fDragged;
         private bool fNodesDragging;
@@ -98,10 +96,12 @@ namespace GKUI.Components
 
         public ArborViewer()
         {
-            fCanvas = new SKCanvasView();
-            fCanvas.PaintSurface += OnPaint;
-            fCanvas.EnableTouchEvents = true;
-            fCanvas.Touch += OnTouch;
+            fCanvas = new GraphicsView {
+                Drawable = this
+            };
+            fCanvas.StartInteraction += OnTouchBegan;
+            fCanvas.DragInteraction += OnTouchMoved;
+            fCanvas.EndInteraction += OnTouchEnded;
             fCanvas.SizeChanged += OnSizeChanged;
             Content = fCanvas;
 
@@ -123,62 +123,52 @@ namespace GKUI.Components
             Invalidate();
         }
 
-        private void OnPaint(object sender, SKPaintSurfaceEventArgs args)
+        public void Draw(ICanvas canvas, RectF dirtyRect)
         {
-            var info = args.Info;
-            var surface = args.Surface;
-            var canvas = surface.Canvas;
-
-            canvas.Clear();
-
             try {
-                SKPaint textPaint = new SKPaint {
-                    Color = SKColors.White,
-                    TextSize = AppHost.GfxProvider.GetDefaultFontSize()
-                };
+                Font font = Font.Default;
+                float fontSize = AppHost.GfxProvider.GetDefaultFontSize();
 
                 foreach (ArborNode node in fSys.Nodes) {
                     var xnode = node as ArborNodeEx;
 
-                    xnode.Box = getNodeRect(textPaint, node);
-                    canvas.DrawRect((float)xnode.Box.Left, (float)xnode.Box.Top, (float)xnode.Box.Width, (float)xnode.Box.Height, new SKPaint {
-                        Style = SKPaintStyle.Fill,
-                        Color = xnode.Color.ToSKColor()
-                    });
-                    canvas.DrawText(node.Sign, (float)xnode.Box.Left, (float)(xnode.Box.Top + xnode.Box.Height), textPaint);
+                    xnode.Box = getNodeRect(canvas, node);
+                    canvas.FillColor = xnode.Color;
+                    canvas.FillRectangle((float)xnode.Box.Left, (float)xnode.Box.Top, (float)xnode.Box.Width, (float)xnode.Box.Height);
+
+                    canvas.Font = font;
+                    canvas.FontSize = fontSize;
+                    canvas.FontColor = Colors.White;
+                    canvas.DrawString(node.Sign, (float)xnode.Box.Left, (float)(xnode.Box.Top + xnode.Box.Height), HorizontalAlignment.Left);
                 }
 
-                using (var grayPen = new SKPaint()) {
-                    grayPen.Style = SKPaintStyle.Stroke;
-                    grayPen.Color = Microsoft.Maui.Graphics.Colors.Gray.ToSKColor();
+                canvas.StrokeColor = Colors.Gray;
+                canvas.StrokeSize = 1;
 
-                    foreach (ArborEdge edge in fSys.Edges) {
-                        var srcNode = edge.Source as ArborNodeEx;
-                        var tgtNode = edge.Target as ArborNodeEx;
+                foreach (ArborEdge edge in fSys.Edges) {
+                    var srcNode = edge.Source as ArborNodeEx;
+                    var tgtNode = edge.Target as ArborNodeEx;
 
-                        ArborPoint pt1 = fSys.GetViewCoords(srcNode.Pt);
-                        ArborPoint pt2 = fSys.GetViewCoords(tgtNode.Pt);
+                    ArborPoint pt1 = fSys.GetViewCoords(srcNode.Pt);
+                    ArborPoint pt2 = fSys.GetViewCoords(tgtNode.Pt);
 
-                        ArborPoint tail = intersect_line_box(pt1, pt2, srcNode.Box);
-                        ArborPoint head = (tail.IsNull()) ? ArborPoint.Null : intersect_line_box(tail, pt2, tgtNode.Box);
+                    ArborPoint tail = intersect_line_box(pt1, pt2, srcNode.Box);
+                    ArborPoint head = (tail.IsNull()) ? ArborPoint.Null : intersect_line_box(tail, pt2, tgtNode.Box);
 
-                        if (!head.IsNull() && !tail.IsNull()) {
-                            canvas.DrawLine((float)tail.X, (float)tail.Y, (float)head.X, (float)head.Y, grayPen);
-                        }
+                    if (!head.IsNull() && !tail.IsNull()) {
+                        canvas.DrawLine((float)tail.X, (float)tail.Y, (float)head.X, (float)head.Y);
                     }
                 }
 
                 if (fEnergyDebug) {
-                    textPaint = new SKPaint {
-                        Color = SKColors.Black,
-                        TextSize = 16.0f
-                    };
-
                     string energy = "max=" + fSys.EnergyMax.ToString("0.00000") + ", mean=" + fSys.EnergyMean.ToString("0.00000");
-                    canvas.DrawText(energy, 10.0f, 10.0f, textPaint);
+                    canvas.Font = font;
+                    canvas.FontColor = Colors.Black;
+                    canvas.FontSize = 16.0f;
+                    canvas.DrawString(energy, 10.0f, 10.0f, HorizontalAlignment.Left);
                 }
             } catch (Exception ex) {
-                Logger.WriteError("ArborViewer.OnPaint()", ex);
+                Logger.WriteError("ArborViewer.Draw()", ex);
             }
         }
 
@@ -229,48 +219,42 @@ namespace GKUI.Components
             fSys.Start();
         }
 
-        private void OnTouch(object sender, SKTouchEventArgs e)
+        private void OnTouchBegan(object sender, TouchEventArgs e)
         {
-            Point mpt = new Point(e.Location.X, e.Location.Y);
+            if (!IsFocused) base.Focus();
 
-            switch (e.ActionType)
-            {
-                case SKTouchAction.Pressed: {
-                        if (!IsFocused) base.Focus();
-                        if (fNodesDragging) {
-                            fDragged = fSys.GetNearestNode((int)mpt.X, (int)mpt.Y);
+            if (fNodesDragging && e.Touches.Length > 0) {
+                var mpt = e.Touches[0];
+                fDragged = fSys.GetNearestNode((int)mpt.X, (int)mpt.Y);
 
-                            if (fDragged != null) {
-                                fDragged.Fixed = true;
-                            }
-                        }
-                    }
-                    break;
-
-                case SKTouchAction.Released: {
-                        if (fNodesDragging && fDragged != null) {
-                            fDragged.Fixed = false;
-                            //fDragged.Mass = 1000;
-                            fDragged = null;
-                        }
-                    }
-                    break;
-
-                case SKTouchAction.Moved: {
-                        if (fNodesDragging && fDragged != null) {
-                            fDragged.Pt = fSys.GetModelCoords(mpt.X, mpt.Y);
-                        }
-                    }
-                    break;
+                if (fDragged != null) {
+                    fDragged.Fixed = true;
+                }
             }
         }
 
-        public Rect getNodeRect(SKPaint textPaint, ArborNode node)
+        private void OnTouchMoved(object sender, TouchEventArgs e)
         {
-            SKRect textBounds = new SKRect();
-            textPaint.MeasureText(node.Sign, ref textBounds);
-            float w = textBounds.Width + 10;
-            float h = textBounds.Height + 4;
+            if (fNodesDragging && fDragged != null && e.Touches.Length > 0) {
+                var mpt = e.Touches[0];
+                fDragged.Pt = fSys.GetModelCoords(mpt.X, mpt.Y);
+            }
+        }
+
+        private void OnTouchEnded(object sender, TouchEventArgs e)
+        {
+            if (fNodesDragging && fDragged != null) {
+                fDragged.Fixed = false;
+                //fDragged.Mass = 1000;
+                fDragged = null;
+            }
+        }
+
+        public Rect getNodeRect(ICanvas canvas, ArborNode node)
+        {
+            var textSize = canvas.GetStringSize(node.Sign, Font.Default, AppHost.GfxProvider.GetDefaultFontSize());
+            float w = (float)textSize.Width + 10;
+            float h = (float)textSize.Height + 4;
             ArborPoint pt = fSys.GetViewCoords(node.Pt);
             pt.X = Math.Floor(pt.X);
             pt.Y = Math.Floor(pt.Y);
@@ -293,7 +277,7 @@ namespace GKUI.Components
 
         public void Invalidate()
         {
-            fCanvas.InvalidateSurface();
+            fCanvas.Invalidate();
         }
     }
 }

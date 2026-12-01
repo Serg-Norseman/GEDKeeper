@@ -2,7 +2,7 @@
 <Dialog xmlns="http://schema.picoe.ca/eto.forms" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:comcom="clr-namespace:GKUI.Components;assembly=GKComponents"
   x:Class="GKUI.Forms.TSDetailForm"
-  Title="Record Differences">
+  Title="Record Differences" Width="980" Height="640">
 
   <TableLayout Style="paddedTable8">
     <TableRow>
@@ -11,8 +11,8 @@
           <Label x:Name="lblRecordInfo" Text="Record:" Height="40" />
 
           <StackLayout Orientation="Horizontal" Spacing="4">
-            <Button x:Name="btnPrevRecord" Text="&lt; Prev Record" Width="120" Click="btnPrevRecord_Click" />
-            <Button x:Name="btnNextRecord" Text="Next Record &gt;" Width="120" Click="btnNextRecord_Click" />
+            <Button x:Name="btnPrevRecord" Text="&lt; Prev Record" Width="220" Click="btnPrevRecord_Click" />
+            <Button x:Name="btnNextRecord" Text="Next Record &gt;" Width="220" Click="btnNextRecord_Click" />
             <StackLayoutItem Expand="True" />
             <Button x:Name="btnMerge" Text="Merge" Width="120" Click="btnMerge_Click" />
           </StackLayout>

@@ -8,12 +8,14 @@
 
 using System;
 using BSLib.DataViz.TreeMap;
+using GKCore;
 using GKCore.Controllers;
 using GKCore.Design;
 using GKCore.Design.Views;
 using GKCore.Locales;
 using GKUI.Components;
-using SkiaSharp;
+using Microsoft.Maui.Graphics;
+using Font = Microsoft.Maui.Graphics.Font;
 
 namespace GKUI.Forms
 {
@@ -118,23 +120,30 @@ namespace GKUI.Forms
 
         private void DataMap_PaintItem(object sender, PaintItemEventArgs args)
         {
-            var fDrawFont = new SKPaint(new SKFont(SKTypeface.FromFamilyName("Sans"), 9)) { Color = SKColors.Black };
-            var fBorderPen = new SKPaint() { Color = SKColors.Black, Style = SKPaintStyle.Stroke };
+            try {
+                var gfx = args.Canvas;
+                var item = args.Item;
+                MapRect bounds = item.Bounds;
+                if (bounds.W > 2f && bounds.H > 2f) {
+                    var simpleItem = (FragmentSearchController.GroupMapItem)item;
 
-            var gfx = args.Canvas;
-            var item = args.Item;
-            MapRect bounds = item.Bounds;
-            if (bounds.W > 2f && bounds.H > 2f) {
-                var simpleItem = (FragmentSearchController.GroupMapItem)item;
+                    gfx.FillColor = Color.FromUint(unchecked((uint)simpleItem.Color));
+                    gfx.FillRectangle(bounds.X, bounds.Y, bounds.W, bounds.H);
 
-                var skRect = SKRect.Create(bounds.X, bounds.Y, bounds.W, bounds.H);
+                    gfx.StrokeColor = Colors.Black;
+                    gfx.StrokeSize = 1;
+                    gfx.DrawRectangle(bounds.X, bounds.Y, bounds.W, bounds.H);
 
-                var fillColor = new SKColor((uint)(simpleItem.Color & 0xffffff));
-                var fillPaint = new SKPaint { Color = fillColor, Style = SKPaintStyle.Fill };
-                gfx.DrawRect(skRect, fillPaint);
+                    gfx.Font = Font.Default;
+                    gfx.FontSize = TreeMapViewer.NameFontSize;
+                    gfx.FontColor = Colors.Black;
 
-                gfx.DrawRect(skRect, fBorderPen);
-                gfx.DrawText(item.Name, bounds.X, bounds.Y, fDrawFont);
+                    var textSize = gfx.GetStringSize(item.Name, Font.Default, TreeMapViewer.NameFontSize);
+                    float baseline = bounds.Y + textSize.Height * 0.78f;
+                    gfx.DrawString(item.Name, bounds.X, baseline, HorizontalAlignment.Left);
+                }
+            } catch (Exception ex) {
+                Logger.WriteError("TTFamilyGroupsDlg.DataMap_PaintItem()", ex);
             }
         }
 

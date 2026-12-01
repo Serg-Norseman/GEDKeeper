@@ -24,9 +24,10 @@ public static class GKProgram
         builder
             .UseMauiApp<App>()
             .UseMauiCommunityToolkit()
-            // handlers for SKCanvasView (LogChart, ArborViewer, ScrollablePanel,
-            // TreeMapViewer) and OxyPlot.PlotView (ZGraphControl) are not
-            // registered by default; without them these windows crash on push
+            // handlers for SKCanvasView (ScrollablePanel with its ImageBox/
+            // CustomChart derivatives, TreeChartBox, CircleChart) and
+            // OxyPlot.PlotView (ZGraphControl) are not registered by default;
+            // without them these windows crash on push
             .UseSkiaSharp()
             .UseOxyPlotSkia()
             .ConfigureFonts(fonts =>

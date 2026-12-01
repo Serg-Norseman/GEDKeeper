@@ -11,9 +11,6 @@ using System.Collections.Generic;
 using GKCore;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
-using SkiaSharp;
-using SkiaSharp.Views.Maui;
-using SkiaSharp.Views.Maui.Controls;
 
 namespace GKUI.Components
 {
@@ -33,9 +30,10 @@ namespace GKUI.Components
     public delegate void HintRequestEventHandler(object sender, HintRequestEventArgs args);
 
     /// <summary>
-    /// Logarithmic graph of fragmented data.
+    /// Logarithmic graph of fragmented data (native MAUI drawing stack,
+    /// GraphicsView + ICanvas).
     /// </summary>
-    public class LogChart : ContentView
+    public class LogChart : ContentView, IDrawable
     {
         private class Fragment
         {
@@ -51,29 +49,25 @@ namespace GKUI.Components
             public Rect Rect;
         }
 
-        private readonly SKCanvasView fCanvas;
-        private readonly SKPaint fEmptyBrush;
-        private readonly SKPaint fFragBrush;
+        private readonly GraphicsView fCanvas;
         private readonly List<Fragment> fList;
 
         public event HintRequestEventHandler OnHintRequest;
 
         public LogChart()
         {
-            fCanvas = new SKCanvasView();
-            fCanvas.PaintSurface += OnPaint;
+            fCanvas = new GraphicsView {
+                Drawable = this
+            };
+            fCanvas.SizeChanged += OnCanvasSizeChanged;
             Content = fCanvas;
 
             fList = new List<Fragment>();
+        }
 
-            fEmptyBrush = new SKPaint {
-                Color = SKColors.Gray,
-                Style = SKPaintStyle.Fill
-            };
-            fFragBrush = new SKPaint {
-                Color = SKColors.Green,
-                Style = SKPaintStyle.Fill
-            };
+        private void OnCanvasSizeChanged(object sender, EventArgs e)
+        {
+            UpdateContents();
         }
 
         public void Clear()
@@ -85,7 +79,7 @@ namespace GKUI.Components
         public void AddFragment(int val)
         {
             if (val < 1) return;
-            
+
             Fragment frag = new Fragment();
 
             frag.SrcVal = val;
@@ -100,7 +94,10 @@ namespace GKUI.Components
         private void UpdateContents()
         {
             int count = fList.Count;
-            if (count == 0) return;
+            if (count == 0) {
+                fCanvas.Invalidate();
+                return;
+            }
 
             int wid = (int)Width - (count - 1);
             if (wid <= 0) return;
@@ -163,7 +160,7 @@ namespace GKUI.Components
                 x = x + (frag.Width + 1);
             }
 
-            fCanvas.InvalidateSurface();
+            fCanvas.Invalidate();
         }
 
         private class FragmentComparer: IComparer<Fragment>
@@ -174,35 +171,31 @@ namespace GKUI.Components
             }
         }
 
-        private void OnPaint(object sender, SKPaintSurfaceEventArgs args)
+        public void Draw(ICanvas canvas, RectF dirtyRect)
         {
-            var info = args.Info;
-            var surface = args.Surface;
-            var canvas = surface.Canvas;
-
-            canvas.Clear();
-
             try {
-                if (info.Width <= 0 || info.Height <= 0) return;
+                if (dirtyRect.Width <= 0 || dirtyRect.Height <= 0) return;
 
                 int count = fList.Count;
                 if (count > 0) {
+                    canvas.FillColor = Colors.Green;
                     for (int i = 0; i < count; i++) {
                         Fragment frag = fList[i];
-                        DrawRect(canvas, frag.X, frag.Width, info.Height, fFragBrush);
+                        DrawRect(canvas, frag.X, frag.Width, dirtyRect.Height);
                     }
                 } else {
-                    DrawRect(canvas, 0, info.Width, info.Height, fEmptyBrush);
+                    canvas.FillColor = Colors.Gray;
+                    DrawRect(canvas, 0, dirtyRect.Width, dirtyRect.Height);
                 }
             } catch (Exception ex) {
-                Logger.WriteError("LogChart.OnPaint()", ex);
+                Logger.WriteError("LogChart.Draw()", ex);
             }
         }
 
-        private void DrawRect(SKCanvas gfx, int x, int width, int height, SKPaint lb)
+        private void DrawRect(ICanvas gfx, float x, float width, float height)
         {
             if (width > 0) {
-                gfx.DrawRect(SKRect.Create(x, 0, width, height), lb);
+                gfx.FillRectangle(x, 0, width, height);
             }
         }
     }
