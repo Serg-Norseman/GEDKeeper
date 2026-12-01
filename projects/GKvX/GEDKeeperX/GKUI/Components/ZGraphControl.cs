@@ -118,6 +118,11 @@ namespace GKUI.Components
                         }
                         break;
                 }
+
+                // OxyPlot.Maui.Skia does not update the model before rendering
+                // (unlike OxyPlot.Eto): series get their axes assigned only
+                // in PlotModel.Update, otherwise NRE in PlotElementUtilities.GetClippingRect.
+                fGraph.InvalidatePlot(true);
             } finally {
             }
         }
