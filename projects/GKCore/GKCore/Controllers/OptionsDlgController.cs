@@ -113,6 +113,7 @@ namespace GKCore.Controllers
         private ICheckBox _chkAllowDeleteMediaFileFromStgArc;
         private ICheckBox _chkAllowMediaDirectRefs;
         private ICheckBox _chkAllowMediaStoreRelativeReferences;
+        private ICheckBox _chkAssociations;
         private ICheckBox _chkAttributes;
         private ICheckBox _chkAutoCheckUpdates;
         private ICheckBox _chkAutosave;
@@ -465,6 +466,7 @@ namespace GKCore.Controllers
             _chkSourceCitations.Checked = fOptions.PedigreeOptions.IncludeSourceCitations;
             _chkGenerations.Checked = fOptions.PedigreeOptions.IncludeGenerations;
             _chkPortraits.Checked = fOptions.PedigreeOptions.IncludePortraits;
+            _chkAssociations.Checked = fOptions.PedigreeOptions.IncludeAssociations;
 
             if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
                 GetControl<ICheckBox>("chkSortEvents").Checked = fOptions.PedigreeOptions.SortEvents;
@@ -492,6 +494,7 @@ namespace GKCore.Controllers
             fOptions.PedigreeOptions.IncludeSourceCitations = _chkSourceCitations.Checked;
             fOptions.PedigreeOptions.IncludeGenerations = _chkGenerations.Checked;
             fOptions.PedigreeOptions.IncludePortraits = _chkPortraits.Checked;
+            fOptions.PedigreeOptions.IncludeAssociations = _chkAssociations.Checked;
 
             if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
                 fOptions.PedigreeOptions.SortEvents = GetControl<ICheckBox>("chkSortEvents").Checked;
@@ -1470,6 +1473,7 @@ namespace GKCore.Controllers
             _chkSourceCitations.Text = LangMan.LS(LSID.IncludeSourceCitations);
             _chkGenerations.Text = LangMan.LS(LSID.IncludeGenerations);
             _chkPortraits.Text = LangMan.LS(LSID.IncludePortraits);
+            _chkAssociations.Text = LangMan.LS(LSID.IncludeAssociations);
 
             if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
                 GetControl<ICheckBox>("chkSortEvents").Text = LangMan.LS(LSID.SortEvents);

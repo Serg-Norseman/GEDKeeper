@@ -103,6 +103,7 @@ namespace GKCore.Controllers
         private ICheckBox _chkAllowDeleteMediaFileFromStgArc;
         private ICheckBox _chkAllowMediaDirectRefs;
         private ICheckBox _chkAllowMediaStoreRelativeReferences;
+        private ICheckBox _chkAssociations;
         private ICheckBox _chkAttributes;
         private ICheckBox _chkAutoCheckUpdates;
         private ICheckBox _chkAutosave;
@@ -263,6 +264,7 @@ namespace GKCore.Controllers
             controller.ResetPedigreesOptions();
 
             _chkNotes.Checked = true;
+            _chkAssociations.Checked = true;
             _radExcess.Checked = true;
             _cmbAscendNumbering.GetSelectedTag<PedigreeNumbering>().Returns(PedigreeNumbering.Sosa_Stradonitz);
             _cmbDescendNumbering.GetSelectedTag<PedigreeNumbering>().Returns(PedigreeNumbering.Aboville);
@@ -270,6 +272,7 @@ namespace GKCore.Controllers
             controller.AcceptPedigreesOptions();
 
             Assert.IsTrue(GlobalOptions.Instance.PedigreeOptions.IncludeNotes);
+            Assert.IsTrue(GlobalOptions.Instance.PedigreeOptions.IncludeAssociations);
             Assert.AreEqual(PedigreeFormat.Excess, GlobalOptions.Instance.PedigreeOptions.Format);
             Assert.AreEqual(PedigreeNumbering.Sosa_Stradonitz, GlobalOptions.Instance.PedigreeOptions.AscendNumbering);
             Assert.AreEqual(PedigreeNumbering.Aboville, GlobalOptions.Instance.PedigreeOptions.DescendNumbering);
@@ -521,6 +524,7 @@ namespace GKCore.Controllers
             _chkAllowDeleteMediaFileFromStgArc = SubstCtl<ICheckBox>(view, "chkAllowDeleteMediaFileFromStgArc");
             _chkAllowMediaDirectRefs = SubstCtl<ICheckBox>(view, "chkAllowMediaDirectRefs");
             _chkAllowMediaStoreRelativeReferences = SubstCtl<ICheckBox>(view, "chkAllowMediaStoreRelativeReferences");
+            _chkAssociations = SubstCtl<ICheckBox>(view, "chkAssociations");
             _chkAttributes = SubstCtl<ICheckBox>(view, "chkAttributes");
             _chkAutoCheckUpdates = SubstCtl<ICheckBox>(view, "chkAutoCheckUpdates");
             _chkAutosave = SubstCtl<ICheckBox>(view, "chkAutosave");

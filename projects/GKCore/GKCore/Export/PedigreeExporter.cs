@@ -205,6 +205,8 @@ namespace GKCore.Export
                     break;
             }
 
+            WriteAssociations(person);
+
             WriteSourceCitations(person.Sources);
         }
 
@@ -325,6 +327,35 @@ namespace GKCore.Export
             }
         }
 
+        private void WriteAssociations(PedigreePerson person)
+        {
+            if (!fOptions.PedigreeOptions.IncludeAssociations || !person.IRec.HasAssociations)
+                return;
+
+            fWriter.AddParagraph(LangMan.LS(LSID.Associations) + ":", fTextFont);
+
+            fWriter.BeginList();
+            for (int i = 0, num = person.IRec.Associations.Count; i < num; i++) {
+                GDMAssociation asso = person.IRec.Associations[i];
+
+                GDMIndividualRecord asoRec = fTree.FindXRef<GDMIndividualRecord>(asso.XRef);
+                if (asoRec == null) continue;
+
+                string asoName = GKUtils.GetNameString(asoRec, true, false);
+                string id = idLink(asoRec);
+
+                fWriter.BeginListItem();
+                fWriter.AddParagraphChunk(" " + asso.Relation + ", ", fTextFont);
+                if (!string.IsNullOrEmpty(id)) {
+                    fWriter.AddParagraphChunkLink(asoName, fLinkFont, id);
+                } else {
+                    fWriter.AddParagraphChunk(asoName, fLinkFont);
+                }
+                fWriter.EndListItem();
+            }
+            fWriter.EndList();
+        }
+
         private void WriteCompactFmt(PedigreePerson person)
         {
             if (fOptions.PedigreeOptions.IncludeNotes && person.IRec.HasNotes) {
@@ -379,23 +410,11 @@ namespace GKCore.Export
             if (fOptions.PedigreeOptions.SortEvents)
                 SortHelper.QuickSort(evList, EventsCompare);
 
-            int evtNum = evList.Count;
-            for (int i = 0; i < evtNum; i++) {
-                GDMCustomEvent evt = evList[i].Event;
-                if (evt != null && Equals(evList[i].IRec, person.IRec)) {
-                    var evtType = evt.GetTagType();
-
-                    if (evtType == GEDCOMTagType.BIRT) {
-                        Exchange(evList, i, 0);
-                    } else if (evtType == GEDCOMTagType.DEAT) {
-                        Exchange(evList, i, evtNum - 1);
-                    }
-                }
-            }
-
             fWriter.BeginList();
 
             var dateFormat = GlobalOptions.Instance.DefDateFormat;
+
+            int evtNum = evList.Count;
             for (int i = 0; i < evtNum; i++) {
                 PedigreeEvent evObj = evList[i];
                 GDMCustomEvent evt = evObj.Event;
@@ -428,13 +447,6 @@ namespace GKCore.Export
             }
 
             fWriter.EndList();
-        }
-
-        private static void Exchange<T>(List<T> list, int index1, int index2)
-        {
-            var f = list[index1];
-            list[index1] = list[index2];
-            list[index2] = f;
         }
 
         private void ProcessSourceCitations(IGDMStructWithSourceCitations swsc, List<PedigreeSourCitation> sources)

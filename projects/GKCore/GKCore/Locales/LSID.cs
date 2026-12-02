@@ -1146,7 +1146,8 @@ namespace GKCore.Locales
         /* 1077 */ ShowOnlyModified,
         /* 1078 */ Data,
         /* 1079 */ AllFilesAccessNeeded,
+        /* 1080 */ IncludeAssociations,
 
-        /* 0000 */ Last = AllFilesAccessNeeded
+        /* 0000 */ Last = IncludeAssociations
     }
 }

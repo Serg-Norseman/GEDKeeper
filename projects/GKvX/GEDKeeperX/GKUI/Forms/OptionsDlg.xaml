@@ -401,6 +401,7 @@
                             <comcom:CheckBox x:Name="chkSourceCitations" Margin="20,0,0,0" />
                             <comcom:CheckBox x:Name="chkGenerations" />
                             <comcom:CheckBox x:Name="chkPortraits" />
+                            <comcom:CheckBox x:Name="chkAssociations" />
 
                             <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto">
                                 <Label x:Name="lblAscendNumbering" Grid.Column="0" Grid.Row="0" />
