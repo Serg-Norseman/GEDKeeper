@@ -100,7 +100,7 @@ namespace GKCore.Lists
             switch (eArgs.Action) {
                 case RecordAction.raAdd:
                 case RecordAction.raEdit: {
-                        var defRes = await BaseController.ModifyEventDef(fOwner, dataOwner.List, eventDef);
+                        var defRes = await BaseController.ModifyEventDef(fOwner, dataOwner, eventDef);
                         eventDef = defRes.Record;
                         result = defRes.Result;
                     }

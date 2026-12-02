@@ -6,6 +6,7 @@
  *  See LICENSE file in the project root for full license information.
  */
 
+using System.Reflection;
 using GKCore.Design.Controls;
 using GKCore.Design.Views;
 using GKCore.Events;
@@ -49,6 +50,46 @@ namespace GKCore.Controllers
             Assert.AreEqual("sample desc", eventDef.Description);
 
             controller.UpdateView();
+        }
+
+        [Test]
+        public void Test_Accept_SetsKindByTag()
+        {
+            IEventDefEditDlg view = CreateMockView();
+            var controller = new EventDefEditDlgController(view);
+            controller.InitView(null);
+
+            // a new definition: the parameterless constructor leaves Kind as ekEvent
+            var factDef = new EventDef();
+            controller.EventDef = factDef;
+
+            _cmbTag.Text = "FACT";
+            _txtName.Text = "MyFact";
+            _txtType.Text = "MyType";
+            _chkEnabled.Checked = true;
+            Assert.IsTrue(controller.Accept());
+
+            Assert.AreEqual("FACT", factDef.Tag);
+            Assert.AreEqual(EventKind.ekFact, GetKind(factDef), "a FACT-tagged definition must get the fact kind");
+
+            var eventDef = new EventDef();
+            controller.EventDef = eventDef;
+
+            _cmbTag.Text = "EVEN";
+            _txtName.Text = "MyEvent";
+            _txtType.Text = "MyType";
+            Assert.IsTrue(controller.Accept());
+
+            Assert.AreEqual("EVEN", eventDef.Tag);
+            Assert.AreEqual(EventKind.ekEvent, GetKind(eventDef), "an EVEN-tagged definition must get the event kind");
+        }
+
+        private static EventKind GetKind(EventDef eventDef)
+        {
+            // Kind is internal, reflection is used for the check
+            var kindProp = typeof(EventDef).GetProperty("Kind", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.IsNotNull(kindProp);
+            return (EventKind)kindProp.GetValue(eventDef);
         }
 
         private IEventDefEditDlg CreateMockView()

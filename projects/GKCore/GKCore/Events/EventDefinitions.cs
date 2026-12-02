@@ -32,7 +32,7 @@ namespace GKCore.Events
         public string Description { get; set; }
 
 
-        internal EventTarget Target { get; set; }
+        public EventTarget Target { get; set; }
 
         internal EventKind Kind { get; set; }
 
@@ -120,12 +120,14 @@ namespace GKCore.Events
             fIndex = new Dictionary<string, EventDef>();
         }
 
-        private void Add(EventDef eventDef)
+        public void Add(EventDef eventDef)
         {
             fEventDefs.Add(eventDef);
 
             string key = eventDef.Tag + ":" + eventDef.Type;
-            fIndex.Add(key, eventDef);
+            // upsert: the index must stay resolvable for any added definition;
+            // duplicate tag:type entries collapse on the next load
+            fIndex[key] = eventDef;
         }
 
         public EventDef Find(string displayName)
@@ -193,45 +195,69 @@ namespace GKCore.Events
 
         public void Load(string fileName)
         {
+            // the file is read and parsed before resetting the directory,
+            // so that on any read/parse error the current definitions stay intact
+            EventDef[] loadedDefs = null;
+
+            if (File.Exists(fileName)) {
+                try {
+                    using (var reader = new StreamReader(fileName)) {
+                        string content = reader.ReadToEnd();
+                        loadedDefs = YamlHelper.Deserialize<EventDef[]>(content);
+                    }
+                } catch (Exception ex) {
+                    Logger.WriteError("EventDefinitions.Load()", ex);
+                }
+            }
+
+            if (loadedDefs == null || loadedDefs.Length <= 0) {
+                // nothing usable was read: keep the current definitions;
+                // when the directory is still empty (startup without a file),
+                // fall back to the predefined directory
+                if (fEventDefs.Count == 0) {
+                    InitPredefined();
+                }
+                return;
+            }
+
+            // the file is successfully parsed: rebuild the directory
             InitPredefined();
 
-            if (!File.Exists(fileName)) return;
-
             // load variable customizable event types
-            try {
-                EventDef[] loadedDefs;
-                using (var reader = new StreamReader(fileName)) {
-                    string content = reader.ReadToEnd();
-                    loadedDefs = YamlHelper.Deserialize<EventDef[]>(content);
-                }
+            for (int i = 0; i < loadedDefs.Length; i++) {
+                var loadedDef = loadedDefs[i];
 
-                if (loadedDefs != null && loadedDefs.Length > 0) {
-                    for (int i = 0; i < loadedDefs.Length; i++) {
-                        var loadedDef = loadedDefs[i];
-
-                        var eventDef = Find(loadedDef.Tag, loadedDef.Type);
-                        if (eventDef != null) {
-                            eventDef.Enabled = loadedDef.Enabled;
-                            eventDef.DisplayName = loadedDef.DisplayName;
-                            // other properties don't change
-                        } else {
-                            eventDef = new EventDef(loadedDef.DisplayName, loadedDef.Description, loadedDef.Tag, loadedDef.Type, loadedDef.Enabled, EventTarget.etIndividual);
-                            Add(eventDef);
-                        }
-                    }
+                var eventDef = Find(loadedDef.Tag, loadedDef.Type);
+                if (eventDef != null) {
+                    eventDef.Enabled = loadedDef.Enabled;
+                    eventDef.DisplayName = loadedDef.DisplayName;
+                    // other properties don't change
+                } else {
+                    eventDef = new EventDef(loadedDef.DisplayName, loadedDef.Description, loadedDef.Tag, loadedDef.Type, loadedDef.Enabled, loadedDef.Target);
+                    Add(eventDef);
                 }
-            } catch (Exception ex) {
-                Logger.WriteError("EventDefinitions.Load()", ex);
             }
         }
 
         public void Save(string fileName)
         {
             try {
-                using (var writer = new StreamWriter(fileName)) {
-                    string content = YamlHelper.Serialize(fEventDefs);
+                // serialize before touching the file: on a serialization error
+                // the existing file stays intact
+                string content = YamlHelper.Serialize(fEventDefs);
+
+                // write to a temporary file and replace: an interrupted write
+                // cannot leave a truncated or emptied file
+                string tmpFileName = fileName + ".tmp";
+                using (var writer = new StreamWriter(tmpFileName)) {
                     writer.Write(content);
                     writer.Flush();
+                }
+
+                if (File.Exists(fileName)) {
+                    File.Replace(tmpFileName, fileName, null);
+                } else {
+                    File.Move(tmpFileName, fileName);
                 }
             } catch (Exception ex) {
                 Logger.WriteError("EventDefinitions.Save()", ex);

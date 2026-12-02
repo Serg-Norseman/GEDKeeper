@@ -71,6 +71,8 @@ namespace GKCore.Controllers
                     fEventDef.Tag = _cmbTag.Text;
                     fEventDef.Type = _txtType.Text;
                     fEventDef.Description = _txtDesc.Text;
+                    // the kind of custom definitions is derived from the tag
+                    fEventDef.Kind = (fEventDef.Tag == GEDCOMTagName.EVEN) ? EventKind.ekEvent : EventKind.ekFact;
                 }
                 fEventDef.Enabled = _chkEnabled.Checked;
 

@@ -702,7 +702,7 @@ namespace GKCore.Controllers
             return result;
         }
 
-        public static async Task<ModificationResult<EventDef>> ModifyEventDef(IView owner, EventDefList list, EventDef eventDef)
+        public static async Task<ModificationResult<EventDef>> ModifyEventDef(IView owner, EventDefinitions eventDefs, EventDef eventDef)
         {
             var result = new ModificationResult<EventDef>();
 
@@ -719,7 +719,8 @@ namespace GKCore.Controllers
 
                 if (!exists) {
                     if (result.Result) {
-                        list.Add(eventDef);
+                        // add through the directory: the tag:type index must stay consistent
+                        eventDefs.Add(eventDef);
                         result.Result = true;
                     } else {
                         eventDef = null;

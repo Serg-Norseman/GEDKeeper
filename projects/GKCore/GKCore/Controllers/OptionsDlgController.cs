@@ -402,7 +402,9 @@ namespace GKCore.Controllers
         public async Task AcceptLanguage()
         {
             var item = _cmbLanguages.SelectedItem as ComboItem<int>;
-            if (item != null) {
+            if (item != null && item.Tag != GlobalOptions.Instance.InterfaceLang) {
+                // the reload saves and re-reads the event definitions,
+                // so it must run only on an actual language change
                 await AppHost.Instance.LoadLanguage(item.Tag, false);
             }
         }

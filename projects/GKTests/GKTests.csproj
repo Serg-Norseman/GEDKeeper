@@ -111,6 +111,7 @@
     <Compile Include="GKCore\Controllers\DNATestEditDlgControllerTests.cs" />
     <Compile Include="GKCore\Controllers\EventDefEditDlgControllerTests.cs" />
     <Compile Include="GKCore\Controllers\EventEditDlgControllerTests.cs" />
+    <Compile Include="GKCore\Events\EventDefinitionsTests.cs" />
     <Compile Include="GKCore\Controllers\FamilyEditDlgControllerTests.cs" />
     <Compile Include="GKCore\Controllers\FARDlgControllerTests.cs" />
     <Compile Include="GKCore\Controllers\FilePropertiesDlgControllerTests.cs" />
