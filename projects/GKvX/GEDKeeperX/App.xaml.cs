@@ -30,6 +30,8 @@ namespace GKUI
 
         protected override void OnStart()
         {
+            XFProgressOverlay.HookPageEvents();
+
             AppHost.InitSettings();
             AppHost.Instance.Init(null, false);
 

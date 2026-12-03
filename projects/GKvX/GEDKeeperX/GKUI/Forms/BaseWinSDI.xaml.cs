@@ -34,7 +34,7 @@ using Microsoft.Maui.Layouts;
 
 namespace GKUI.Forms
 {
-    public partial class BaseWinSDI : CommonWindow<IBaseWindowView, BaseWinController>, IBaseWindowView, IProgressController, IDisplayChangeable
+    public partial class BaseWinSDI : CommonWindow<IBaseWindowView, BaseWinController>, IBaseWindowView, IDisplayChangeable
     {
         #region Private fields
 
@@ -699,80 +699,5 @@ namespace GKUI.Forms
 
         #endregion
 
-        #region IProgressController
-
-        private int fMaximum;
-        private int fVal;
-
-        bool IProgressController.IsCanceled
-        {
-            get { return false; }
-        }
-
-        private void UpdateProgress()
-        {
-            progressBar.Progress = (fMaximum == 0) ? 0 : fVal / (float)fMaximum;
-        }
-
-        void IProgressController.Begin(int maximum, bool cancelable)
-        {
-            fMaximum = maximum;
-            fVal = 0;
-            Device.BeginInvokeOnMainThread(() => {
-                progressBar.IsVisible = true;
-                UpdateProgress();
-            });
-        }
-
-        void IProgressController.Begin(string title, int maximum, bool cancelable)
-        {
-            fMaximum = maximum;
-            fVal = 0;
-            Device.BeginInvokeOnMainThread(() => {
-                progressBar.IsVisible = true;
-                UpdateProgress();
-            });
-        }
-
-        void IProgressController.End()
-        {
-            Device.BeginInvokeOnMainThread(() => {
-                progressBar.IsVisible = false;
-            });
-        }
-
-        void IProgressController.End(ThreadError threadError)
-        {
-            Device.BeginInvokeOnMainThread(() => {
-                progressBar.IsVisible = false;
-            });
-        }
-
-        void IProgressController.SetText(string text)
-        {
-        }
-
-        void IProgressController.StepTo(int value)
-        {
-            fVal = value;
-            Device.BeginInvokeOnMainThread(() => {
-                UpdateProgress();
-            });
-        }
-
-        void IProgressController.Increment(int value)
-        {
-            fVal += value;
-            Device.BeginInvokeOnMainThread(() => {
-                UpdateProgress();
-            });
-        }
-
-        void IProgressController.InvokeEx(Action action)
-        {
-            Device.BeginInvokeOnMainThread(action);
-        }
-
-        #endregion
     }
 }

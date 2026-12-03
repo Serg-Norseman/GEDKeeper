@@ -106,7 +106,18 @@ namespace GKUI.Platform
 
             // work checked!
             await GetMainPage().Navigation.PushModalAsync(xfModal);
-            return await xfModal.DialogResultTask;
+
+            // idle moment right after the modal page is rendered: the progress
+            // line moves into the modal's window, so works started from the
+            // dialog keep the line visible above it
+            XFProgressOverlay.EnsureAttached(xfModal);
+
+            bool result = await xfModal.DialogResultTask;
+
+            // the modal is closed: return the line to the host window
+            XFProgressOverlay.EnsureAttached(GetTopmostPage());
+
+            return result;
         }
 
         public override async void OpenURL(string uriString)
@@ -161,27 +172,60 @@ namespace GKUI.Platform
             fPlatformSpecifics?.CloseApplication();
         }
 
+        private static Page GetTopmostPage()
+        {
+            try {
+                var mainPage = GetMainPage();
+                if (mainPage == null) return null;
+
+                var modalStack = mainPage.Navigation.ModalStack;
+                for (int i = modalStack.Count - 1; i >= 0; i--) {
+                    var modal = modalStack[i];
+                    if (modal != null) return modal;
+                }
+
+                return mainPage.NavigationPage?.CurrentPage;
+            } catch {
+                return null;
+            }
+        }
+
         private static IProgressController GetProgressController()
         {
-            var progressCtl = GetCurrentPage() as IProgressController;
-            return (progressCtl == null) ? new ProgressControllerStub() : progressCtl;
-
-            //return Container.Resolve<IProgressController>();
+            return XFProgressController.Instance;
         }
 
         public override bool ExecuteWork(ProgressStart proc, string title = "")
         {
             try {
-                var progressForm = GetProgressController();
+                // the line must already live in the topmost window at idle time
+                XFProgressOverlay.EnsureAttached(GetTopmostPage());
 
+                Exception workError = null;
                 var workerThread = new Thread((obj) => {
-                    proc((IProgressController)obj);
+                    try {
+                        proc((IProgressController)obj);
+                    } catch (Exception ex) {
+                        // an uncaught exception on a raw thread kills the process
+                        workError = ex;
+                        Logger.WriteError("ExecuteWork.worker", ex);
+                    }
                 });
 
-                workerThread.Start(progressForm);
-                workerThread.Join();
+                try {
+                    workerThread.Start(GetProgressController());
 
-                return true;
+                    // Join() blocks the UI thread for the duration of the work,
+                    // which de-facto blocks the screen (as the modal progress
+                    // dialog does on desktop). The progress line is a
+                    // SurfaceView redrawn right from the worker thread, so it
+                    // stays live.
+                    workerThread.Join();
+                } finally {
+                    XFProgressOverlay.Reset();
+                }
+
+                return (workError == null);
             } catch (Exception ex) {
                 Logger.WriteError("ExecuteWork()", ex);
                 return false;

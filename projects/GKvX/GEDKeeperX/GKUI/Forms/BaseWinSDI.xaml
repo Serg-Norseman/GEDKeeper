@@ -33,8 +33,6 @@
     </ContentPage.ToolbarItems>
 
     <StackLayout VerticalOptions="FillAndExpand" Spacing="0" Padding="0">
-        <ProgressBar x:Name="progressBar" IsVisible="false" VerticalOptions="Start" />
-
         <comcom:GKTabControl x:Name="tabsRecords" VerticalOptions="FillAndExpand" />
 
         <ContentView x:Name="qsVertPlaceholder">
