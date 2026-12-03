@@ -7,6 +7,7 @@
  */
 
 using System;
+using System.IO;
 using System.Linq;
 using GDModel.Providers.GEDCOM;
 using GKCore;
@@ -559,6 +560,83 @@ namespace GDModel
             Assert.AreEqual(2, difference.Count);
             Assert.AreEqual(expected1, difference[0].StringValue);
             Assert.AreEqual(expected2, difference[1].StringValue);
+        }
+
+        [Test]
+        public void Test_PlaceCoordinates_StrictExport()
+        {
+            using (BaseContext ctx = TestUtils.CreateContext()) {
+                GDMTree tree = ctx.Tree;
+
+                GDMLocationRecord locRec1 = tree.CreateLocation();
+                locRec1.LocationName = "Loc with coords";
+                locRec1.Map.Lati = 55.7558;
+                locRec1.Map.Long = 37.6173;
+
+                GDMLocationRecord locRec2 = tree.CreateLocation();
+                locRec2.LocationName = "Loc without coords";
+
+                GDMIndividualRecord iRec = tree.CreateIndividual();
+                iRec.AddPersonalName(new GDMPersonalName()).ParseString("Ivan /Ivanov/");
+
+                var evtBIRT = iRec.AddEvent(new GDMIndividualEvent((int)GEDCOMTagType.BIRT, string.Empty));
+                evtBIRT.Place.StringValue = "Place with link";
+                tree.SetPtrValue(evtBIRT.Place.Location, locRec1);
+
+                var evtDEAT = iRec.AddEvent(new GDMIndividualEvent((int)GEDCOMTagType.DEAT, string.Empty));
+                evtDEAT.Place.StringValue = "Place with link to empty loc";
+                tree.SetPtrValue(evtDEAT.Place.Location, locRec2);
+                evtDEAT.Place.Map.Lati = 1.5;
+                evtDEAT.Place.Map.Long = 2.5;
+
+                var evtRESI = iRec.AddEvent(new GDMIndividualEvent((int)GEDCOMTagType.RESI, string.Empty));
+                evtRESI.Place.StringValue = "Place without link";
+                evtRESI.Place.Map.Lati = 3.5;
+                evtRESI.Place.Map.Long = 4.5;
+
+                byte[] strictData;
+                using (var memStream = new MemoryStream()) {
+                    var gedcomProvider = new GEDCOMProvider(tree, true, true);
+                    gedcomProvider.SaveToStreamExt(memStream, GEDCOMCharacterSet.csUTF8);
+                    strictData = memStream.ToArray();
+                }
+
+                // the strict save must not change the source tree
+                Assert.IsTrue(evtBIRT.Place.Location.IsPointer);
+                Assert.AreEqual(0.0, evtBIRT.Place.Map.Lati);
+
+                using (GDMTree tree2 = new GDMTree()) {
+                    var gedcomProvider = new GEDCOMProvider(tree2, true, false);
+                    using (var memStream = new MemoryStream(strictData)) {
+                        gedcomProvider.LoadFromStream(memStream);
+                    }
+
+                    // the strict format does not contain location records
+                    Assert.AreEqual(0, tree2.GetRecords(GDMRecordType.rtLocation).Count);
+
+                    GDMIndividualRecord iRec2 = tree2.FindXRef<GDMIndividualRecord>(iRec.XRef);
+                    Assert.IsNotNull(iRec2);
+
+                    // the coordinates of the linked location are inlined into the place
+                    var evt2 = iRec2.FindEvent(GEDCOMTagType.BIRT);
+                    Assert.IsNotNull(evt2);
+                    Assert.AreEqual("Place with link", evt2.Place.StringValue);
+                    Assert.AreEqual(locRec1.Map.Lati, evt2.Place.Map.Lati);
+                    Assert.AreEqual(locRec1.Map.Long, evt2.Place.Map.Long);
+
+                    // the location without coordinates does not override the place's own coordinates
+                    var evt3 = iRec2.FindEvent(GEDCOMTagType.DEAT);
+                    Assert.IsNotNull(evt3);
+                    Assert.AreEqual(1.5, evt3.Place.Map.Lati);
+                    Assert.AreEqual(2.5, evt3.Place.Map.Long);
+
+                    // the place without a link keeps its own coordinates
+                    var evt4 = iRec2.FindEvent(GEDCOMTagType.RESI);
+                    Assert.IsNotNull(evt4);
+                    Assert.AreEqual(3.5, evt4.Place.Map.Lati);
+                    Assert.AreEqual(4.5, evt4.Place.Map.Long);
+                }
+            }
         }
 
         private static GDMDatePeriod GetRange(string strDateRange)

@@ -122,8 +122,14 @@ namespace GDModel.Providers.GEDCOM
         public static bool KeepRichNames = true;
         public static bool Strict = false;
 
+        // Save-scoped cache of maps (coordinates) of location records, keyed by xref;
+        // used only in strict mode (see SaveToStream / WritePlace).
+        private static Dictionary<string, GDMMap> fCoordinatesCache;
 
-        public GEDCOMProvider(GDMTree tree) : base(tree)
+
+        // Normal (non-strict) mode: the static Strict must not leak here from
+        // a previous strict save; KeepRichNames is passed unchanged.
+        public GEDCOMProvider(GDMTree tree) : this(tree, KeepRichNames, false)
         {
         }
 
@@ -644,18 +650,43 @@ namespace GDModel.Providers.GEDCOM
 
         public void SaveToStream(StreamWriter writer, IList<GDMRecord> list)
         {
-            // write header
-            WriteHeader(writer, 0, fTree.Header);
+            if (Strict && list != null) {
+                CollectLocationMaps(list);
+            }
 
-            if (list != null) {
-                for (int i = 0, num = list.Count; i < num; i++) {
-                    GDMRecord record = list[i];
-                    WriteRecordEx(writer, record);
+            try {
+                // write header
+                WriteHeader(writer, 0, fTree.Header);
+
+                if (list != null) {
+                    for (int i = 0, num = list.Count; i < num; i++) {
+                        GDMRecord record = list[i];
+                        WriteRecordEx(writer, record);
+                    }
+                }
+
+                // write footer
+                WriteTagLine(writer, 0, GEDCOMTagName.TRLR, string.Empty);
+            } finally {
+                fCoordinatesCache = null;
+            }
+        }
+
+        // Strict mode doesn't export location records, so their coordinates have to be
+        // inlined into each place by reference; the static writers have no access to
+        // the tree, so the maps are preassembled here once per save.
+        private static void CollectLocationMaps(IList<GDMRecord> list)
+        {
+            var cache = new Dictionary<string, GDMMap>();
+
+            for (int i = 0, num = list.Count; i < num; i++) {
+                if (list[i] is GDMLocationRecord locRec && !locRec.Map.IsEmpty()) {
+                    string xref = locRec.XRef;
+                    cache[xref] = locRec.Map;
                 }
             }
 
-            // write footer
-            WriteTagLine(writer, 0, GEDCOMTagName.TRLR, string.Empty);
+            fCoordinatesCache = cache;
         }
 
         private static void WriteRecordEx(StreamWriter writer, GDMRecord record)
@@ -2232,11 +2263,16 @@ namespace GDModel.Providers.GEDCOM
                 WriteBaseTag(stream, level, place.Location);
                 placeMap = place.Map;
             } else {
-                /*GDMTree tree = null; // need to pull the tree out here!
-                var locRec = tree.GetPtrValue<GDMLocationRecord>(place.Location);
-                placeMap = (locRec != null) ? locRec.Map : place.Map;*/
-
+                // the coordinates of the linked location record (if it has them),
+                // otherwise - the coordinates of the place itself
                 placeMap = place.Map;
+
+                if (fCoordinatesCache != null) {
+                    string xref = place.Location.XRef;
+                    if (!string.IsNullOrEmpty(xref) && fCoordinatesCache.TryGetValue(xref, out GDMMap locMap)) {
+                        placeMap = locMap;
+                    }
+                }
             }
 
             WriteMap(stream, level, placeMap);
