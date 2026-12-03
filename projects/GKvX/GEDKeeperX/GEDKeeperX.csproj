@@ -84,6 +84,9 @@
         <EmbeddedResource Include="Resources\gk_logo.png">
             <LogicalName>Resources.gk_logo.png</LogicalName>
         </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Afrikaans.lng" Link="Resources\locales\Afrikaans.lng">
+            <LogicalName>Resources.locales.Afrikaans.lng</LogicalName>
+        </EmbeddedResource>
         <EmbeddedResource Include="..\..\..\locales\Belarusian.lng" Link="Resources\locales\Belarusian.lng">
             <LogicalName>Resources.locales.Belarusian.lng</LogicalName>
         </EmbeddedResource>
@@ -135,8 +138,14 @@
         <EmbeddedResource Include="..\..\..\locales\Spanish.lng" Link="Resources\locales\Spanish.lng">
             <LogicalName>Resources.locales.Spanish.lng</LogicalName>
         </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Turkish.lng" Link="Resources\locales\Turkish.lng">
+            <LogicalName>Resources.locales.Turkish.lng</LogicalName>
+        </EmbeddedResource>
         <EmbeddedResource Include="..\..\..\locales\ukrainian.lng" Link="Resources\locales\ukrainian.lng">
             <LogicalName>Resources.locales.ukrainian.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Vietnamese.lng" Link="Resources\locales\Vietnamese.lng">
+            <LogicalName>Resources.locales.Vietnamese.lng</LogicalName>
         </EmbeddedResource>
     </ItemGroup>
 

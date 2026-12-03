@@ -13,22 +13,15 @@ catch strange exceptions, which don't showing in VS: AppHost.StdDialogs.ShowErro
 3. LayoutWindows
 4. Functions:
   - File\Close - canceled
-  - Edit\(quick) Search - popup panel of basewin below infopanel
+  - Edit\(quick) Search - popup panel of basewin above infopanel
   - Reports and Plugins - integrate to monolith application
   - View error log - ?
   - Send error log - canceled
-5. Scripts
-6. No extended notes
-7. FindAndReplace - excluded because it is unsafe if the found/modified record cannot be seen
-
-## Windows and dialogs
-
-1. LanguageSelectDlg (locales) - canceled, OptionsDlg only
-2. ProgressDlg - canceled, only popup progressbar at top of pages
-3. ScriptEditWin - canceled
-4. NoteEditDlgEx - canceled
-5. LanguageEditDlg (from FilePropertiesDlg) - canceled
-
+5. Scripts (ScriptEditWin) - canceled
+6. No extended notes (NoteEditDlgEx) - canceled
+7. FindAndReplace - excluded (?!) because it is unsafe if the found/modified record cannot be seen
+8. LanguageSelectDlg (locales) - canceled, OptionsDlg only
+9. ProgressDlg - canceled, only popup progressbar at bottom of pages
 
 # Experimental
 
