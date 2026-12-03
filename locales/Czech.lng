@@ -1098,3 +1098,6 @@
 1078=Data
 1079=Access to all files is required to use media archives stored near the database file. Open the system settings?
 1080=Include associations
+1081=Include groups
+1082=Include researches
+1083=Include locations

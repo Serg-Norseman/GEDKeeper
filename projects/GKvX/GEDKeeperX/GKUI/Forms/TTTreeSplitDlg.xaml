@@ -11,21 +11,41 @@
 
     <StackLayout Style="{StaticResource paddedDlg88}">
 
-        <Grid ColumnSpacing="4" RowSpacing="4" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" ColumnDefinitions="*, *" RowDefinitions="*">
-            <comcom:GKListView x:Name="ListSelected" Grid.Column="0" Grid.Row="0" />
-            <comcom:GKListView x:Name="ListSkipped" Grid.Column="1" Grid.Row="0" />
-        </Grid>
+        <comcom:GKTabControl VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand">
+            <comcom:GKTabControl.ItemSource>
+                <comcom:TabPage x:Name="pageTreeSplit">
+                    <StackLayout Orientation="Vertical" Spacing="8">
 
-        <Grid ColumnSpacing="8" VerticalOptions="End" HorizontalOptions="Fill" ColumnDefinitions="Auto, Auto, Auto, Auto, Auto, *, Auto, Auto">
-            <Button x:Name="btnSelectAll" Grid.Column="0" Style="{StaticResource dlgBtn}" Clicked="btnSelectAll_Click" />
-            <Button x:Name="btnSelectFamily" Grid.Column="1" Style="{StaticResource dlgBtn}" Clicked="btnSelectFamily_Click" />
-            <Button x:Name="btnSelectAncestors" Grid.Column="2" Style="{StaticResource dlgBtn}" Clicked="btnSelectAncestors_Click" />
-            <Button x:Name="btnSelectDescendants" Grid.Column="3" Style="{StaticResource dlgBtn}" Clicked="btnSelectDescendants_Click" />
-            <Button x:Name="btnSelectList" Grid.Column="4" Style="{StaticResource dlgBtn}" Clicked="btnSelectList_Click" />
-            <BoxView Grid.Column="5" VerticalOptions="Fill" />
-            <Button x:Name="btnSave" Grid.Column="6" Style="{StaticResource dlgBtn}" Clicked="btnSave_Click" />
-            <Button x:Name="btnDelete" Grid.Column="7" Style="{StaticResource dlgBtn}" Clicked="btnDelete_Click" />
-        </Grid>
+                        <Grid ColumnSpacing="4" RowSpacing="4" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" ColumnDefinitions="*, *" RowDefinitions="*">
+                            <comcom:GKListView x:Name="ListSelected" Grid.Column="0" Grid.Row="0" />
+                            <comcom:GKListView x:Name="ListSkipped" Grid.Column="1" Grid.Row="0" />
+                        </Grid>
+
+                        <Grid ColumnSpacing="8" VerticalOptions="End" HorizontalOptions="Fill" ColumnDefinitions="Auto, Auto, Auto, Auto, Auto, *, Auto, Auto">
+                            <Button x:Name="btnSelectAll" Grid.Column="0" Style="{StaticResource dlgBtn}" Clicked="btnSelectAll_Click" />
+                            <Button x:Name="btnSelectFamily" Grid.Column="1" Style="{StaticResource dlgBtn}" Clicked="btnSelectFamily_Click" />
+                            <Button x:Name="btnSelectAncestors" Grid.Column="2" Style="{StaticResource dlgBtn}" Clicked="btnSelectAncestors_Click" />
+                            <Button x:Name="btnSelectDescendants" Grid.Column="3" Style="{StaticResource dlgBtn}" Clicked="btnSelectDescendants_Click" />
+                            <Button x:Name="btnSelectList" Grid.Column="4" Style="{StaticResource dlgBtn}" Clicked="btnSelectList_Click" />
+                            <BoxView Grid.Column="5" VerticalOptions="Fill" />
+                            <Button x:Name="btnSave" Grid.Column="6" Style="{StaticResource dlgBtn}" Clicked="btnSave_Click" />
+                            <Button x:Name="btnDelete" Grid.Column="7" Style="{StaticResource dlgBtn}" Clicked="btnDelete_Click" />
+                        </Grid>
+
+                    </StackLayout>
+                </comcom:TabPage>
+
+                <comcom:TabPage x:Name="pageOptions">
+                    <Grid RowSpacing="8" RowDefinitions="Auto, Auto, Auto, *">
+                        <comcom:CheckBox x:Name="chkIncludeGroups" Grid.Row="0" />
+                        <comcom:CheckBox x:Name="chkIncludeResearches" Grid.Row="1" />
+                        <comcom:CheckBox x:Name="chkIncludeLocations" Grid.Row="2" />
+
+                        <BoxView Grid.Row="3" VerticalOptions="Fill" />
+                    </Grid>
+                </comcom:TabPage>
+            </comcom:GKTabControl.ItemSource>
+        </comcom:GKTabControl>
 
     </StackLayout>
 

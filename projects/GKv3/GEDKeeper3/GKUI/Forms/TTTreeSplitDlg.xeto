@@ -55,6 +55,15 @@
           </TableLayout>
 
         </TabPage>
+
+        <TabPage x:Name="pageOptions">
+          <StackLayout Style="vertListStack">
+            <CheckBox x:Name="chkIncludeGroups" />
+            <CheckBox x:Name="chkIncludeResearches" />
+            <CheckBox x:Name="chkIncludeLocations" />
+          </StackLayout>
+        </TabPage>
+
       </TabControl>
     </TableRow>
 

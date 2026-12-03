@@ -29,6 +29,7 @@ namespace GKCore.Controllers
         #region Design components
 #pragma warning disable CS0649, IDE0044
         private ITabPage _pageTreeSplit;
+        private ITabPage _pageOptions;
         private IButton _btnClose;
         private IListView _ListSelected;
         private IListView _ListSkipped;
@@ -39,24 +40,39 @@ namespace GKCore.Controllers
         private IButton _btnSelectList;
         private IButton _btnDelete;
         private IButton _btnSave;
+        private ICheckBox _chkIncludeGroups;
+        private ICheckBox _chkIncludeResearches;
+        private ICheckBox _chkIncludeLocations;
 #pragma warning restore CS0649, IDE0044
         #endregion
 
         private bool fIndiMode;
         private readonly List<GDMRecord> fSplitList;
+        private readonly TreeSplitOptions fOptions;
 
         private List<GDMRecord> fSelectedRecList;
         private List<GDMRecord> fSkippedRecList;
 
 
+        public TreeSplitOptions Options
+        {
+            get { return fOptions; }
+        }
+
+
         public TreeSplitController(ITreeSplitDlg view) : base(view)
         {
             fSplitList = new List<GDMRecord>();
+            fOptions = new TreeSplitOptions();
         }
 
         public override void InitView(IBaseWindow baseWin)
         {
             base.InitView(baseWin);
+
+            _chkIncludeGroups.Checked = fOptions.IncludeGroups;
+            _chkIncludeResearches.Checked = fOptions.IncludeResearches;
+            _chkIncludeLocations.Checked = fOptions.IncludeLocations;
 
             fSelectedRecList = new List<GDMRecord>();
             var listModel = new RecsListModel(baseWin.Context, LangMan.LS(LSID.Record));
@@ -159,13 +175,17 @@ namespace GKCore.Controllers
             string fileName = await AppHost.StdDialogs.GetSaveFile("", "", LangMan.LS(LSID.GEDCOMFilter), 1, GKData.GEDCOM_EXT, "");
             if (string.IsNullOrEmpty(fileName)) return;
 
-            TreeTools.CheckRelations(fBase.Context.Tree, fSplitList);
+            fOptions.IncludeGroups = _chkIncludeGroups.Checked;
+            fOptions.IncludeResearches = _chkIncludeResearches.Checked;
+            fOptions.IncludeLocations = _chkIncludeLocations.Checked;
+
+            TreeTools.CheckRelations(fBase.Context.Tree, fSplitList, fOptions);
 
             var tree = fBase.Context.Tree;
             GKUtils.PrepareHeader(tree, fileName, GlobalOptions.Instance.DefCharacterSet, true);
 
             using (StreamWriter fs = new StreamWriter(fileName, false, GEDCOMUtils.GetEncodingByCharacterSet(tree.Header.CharacterSet.Value))) {
-                var gedcomProvider = new GEDCOMProvider(tree);
+                var gedcomProvider = new GEDCOMProvider(tree, GlobalOptions.Instance.KeepRichNames, false);
                 gedcomProvider.SaveToStream(fs, fSplitList);
             }
         }
@@ -186,6 +206,11 @@ namespace GKCore.Controllers
             _btnSelectList.Text = LangMan.LS(LSID.SelList);
             _btnDelete.Text = LangMan.LS(LSID.DoDelete);
             _btnSave.Text = LangMan.LS(LSID.MIFileSaveAs);
+
+            _pageOptions.Text = LangMan.LS(LSID.MIOptions);
+            _chkIncludeGroups.Text = LangMan.LS(LSID.IncludeGroups);
+            _chkIncludeResearches.Text = LangMan.LS(LSID.IncludeResearches);
+            _chkIncludeLocations.Text = LangMan.LS(LSID.IncludeLocations);
         }
 
         public override void ApplyTheme()

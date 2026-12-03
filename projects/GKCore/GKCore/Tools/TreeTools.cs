@@ -33,6 +33,30 @@ namespace GKCore.Tools
 
 
     /// <summary>
+    /// Options for the tree split: auxiliary records, included in the exported part
+    /// of the database in addition to the selected persons and their families.
+    /// </summary>
+    public sealed class TreeSplitOptions
+    {
+        public bool IncludeGroups;
+        public bool IncludeResearches;
+        public bool IncludeLocations;
+
+        public TreeSplitOptions()
+        {
+            ResetDefaults();
+        }
+
+        public void ResetDefaults()
+        {
+            IncludeGroups = true;
+            IncludeResearches = false;
+            IncludeLocations = false;
+        }
+    }
+
+
+    /// <summary>
     ///
     /// </summary>
     public static class TreeTools
@@ -434,6 +458,17 @@ namespace GKCore.Tools
             CheckRelations_CheckMediaLink(tree, splitList, tag);
         }
 
+        private static void CheckRelations_CheckEvent(GDMTree tree, List<GDMRecord> splitList, GDMCustomEvent evt, TreeSplitOptions options)
+        {
+            if (evt == null) return;
+
+            CheckRelations_CheckSWL(tree, splitList, evt);
+
+            if (options.IncludeLocations && evt.HasPlace) {
+                CheckRelations_AddRel(splitList, tree.GetPtrValue<GDMLocationRecord>(evt.Place.Location));
+            }
+        }
+
         private static void CheckRelations_CheckRecord(GDMTree tree, List<GDMRecord> splitList, GDMRecord rec)
         {
             if (rec == null) return;
@@ -441,7 +476,7 @@ namespace GKCore.Tools
             CheckRelations_CheckSWL(tree, splitList, rec);
         }
 
-        private static void CheckRelations_CheckIndividual(GDMTree tree, List<GDMRecord> splitList, GDMIndividualRecord iRec)
+        private static void CheckRelations_CheckIndividual(GDMTree tree, List<GDMRecord> splitList, GDMIndividualRecord iRec, TreeSplitOptions options)
         {
             if (iRec == null) return;
 
@@ -461,7 +496,7 @@ namespace GKCore.Tools
 
             if (iRec.HasEvents) {
                 for (int i = 0, num = iRec.Events.Count; i < num; i++) {
-                    CheckRelations_CheckSWL(tree, splitList, iRec.Events[i]);
+                    CheckRelations_CheckEvent(tree, splitList, iRec.Events[i], options);
                 }
             }
 
@@ -474,14 +509,14 @@ namespace GKCore.Tools
                 }
             }
 
-            if (iRec.HasGroups) {
+            if (options.IncludeGroups && iRec.HasGroups) {
                 for (int i = 0, num = iRec.Groups.Count; i < num; i++) {
                     CheckRelations_AddRel(splitList, tree.GetPtrValue<GDMRecord>(iRec.Groups[i]));
                 }
             }
         }
 
-        private static void CheckRelations_CheckFamily(GDMTree tree, List<GDMRecord> splitList, GDMFamilyRecord fRec)
+        private static void CheckRelations_CheckFamily(GDMTree tree, List<GDMRecord> splitList, GDMFamilyRecord fRec, TreeSplitOptions options)
         {
             if (fRec == null) return;
 
@@ -496,7 +531,7 @@ namespace GKCore.Tools
 
             if (fRec.HasEvents) {
                 for (int i = 0, num = fRec.Events.Count; i < num; i++) {
-                    CheckRelations_CheckSWL(tree, splitList, fRec.Events[i]);
+                    CheckRelations_CheckEvent(tree, splitList, fRec.Events[i], options);
                 }
             }
         }
@@ -534,10 +569,84 @@ namespace GKCore.Tools
             }
         }
 
-        public static void CheckRelations(GDMTree tree, List<GDMRecord> splitList)
+        private static void CheckRelations_CheckResearches(GDMTree tree, List<GDMRecord> splitList)
+        {
+            // tasks and communications do not depend on research
+            int num = tree.RecordsCount;
+            for (int i = 0; i < num; i++) {
+                var rec = tree[i];
+
+                switch (rec.RecordType) {
+                    case GDMRecordType.rtTask: {
+                            var taskRec = rec as GDMTaskRecord;
+                            if (taskRec == null) continue;
+
+                            var goal = GKUtils.GetTaskGoal(tree, taskRec);
+                            if (goal.GoalType != GDMGoalType.gtOther && goal.GoalRec != null && splitList.IndexOf(goal.GoalRec) >= 0) {
+                                CheckRelations_AddRel(splitList, taskRec);
+                            }
+                        }
+                        break;
+
+                    case GDMRecordType.rtCommunication: {
+                            var commRec = tree[i] as GDMCommunicationRecord;
+                            if (commRec == null) continue;
+
+                            GDMRecord corrRec = tree.GetPtrValue<GDMRecord>(commRec.Corresponder);
+                            if (corrRec != null && splitList.IndexOf(corrRec) >= 0) {
+                                CheckRelations_AddRel(splitList, commRec);
+                            }
+                        }
+                        break;
+                }
+            }
+
+            // researches – dependent records, meaningless without their constituent parts
+            for (int i = 0; i < num; i++) {
+                var resRec = tree[i] as GDMResearchRecord;
+                if (resRec == null) continue;
+
+                bool hasTask = false;
+                for (int j = 0, num2 = resRec.Tasks.Count; j < num2; j++) {
+                    GDMRecord taskRec = tree.GetPtrValue<GDMRecord>(resRec.Tasks[j]);
+                    if (taskRec != null && splitList.IndexOf(taskRec) >= 0) {
+                        hasTask = true;
+                        break;
+                    }
+                }
+
+                bool hasComm = false;
+                for (int j = 0, num2 = resRec.Communications.Count; j < num2; j++) {
+                    GDMRecord commRec = tree.GetPtrValue<GDMRecord>(resRec.Communications[j]);
+                    if (commRec != null && splitList.IndexOf(commRec) >= 0) {
+                        hasComm = true;
+                        break;
+                    }
+                }
+
+                if (hasTask || hasComm) {
+                    CheckRelations_AddRel(splitList, resRec);
+                }
+            }
+        }
+
+        private static void CheckRelations_CheckLocation(GDMTree tree, List<GDMRecord> splitList, GDMLocationRecord locRec)
+        {
+            if (locRec == null) return;
+
+            CheckRelations_CheckRecord(tree, splitList, locRec);
+
+            // hierarchy of subordination?
+        }
+
+        public static void CheckRelations(GDMTree tree, List<GDMRecord> splitList, TreeSplitOptions options = null)
         {
             if (splitList == null)
                 throw new ArgumentNullException(nameof(splitList));
+
+            if (options == null) {
+                options = new TreeSplitOptions();
+            }
 
             // check relations betweeen individuals from list
             // put in the relationship queue only the families between the persons of the primary queue
@@ -557,6 +666,11 @@ namespace GKCore.Tools
                 }
             }
 
+            // collect auxiliary records, linked to the selected persons and their families
+            if (options.IncludeResearches) {
+                CheckRelations_CheckResearches(tree, splitList);
+            }
+
             // check all other relations
             int m = 0;
             while (m < splitList.Count) {
@@ -564,11 +678,11 @@ namespace GKCore.Tools
 
                 switch (rec.RecordType) {
                     case GDMRecordType.rtIndividual:
-                        CheckRelations_CheckIndividual(tree, splitList, rec as GDMIndividualRecord);
+                        CheckRelations_CheckIndividual(tree, splitList, rec as GDMIndividualRecord, options);
                         break;
 
                     case GDMRecordType.rtFamily:
-                        CheckRelations_CheckFamily(tree, splitList, rec as GDMFamilyRecord);
+                        CheckRelations_CheckFamily(tree, splitList, rec as GDMFamilyRecord, options);
                         break;
 
                     case GDMRecordType.rtNote:
@@ -585,6 +699,17 @@ namespace GKCore.Tools
 
                     case GDMRecordType.rtRepository:
                         CheckRelations_CheckRecord(tree, splitList, rec);
+                        break;
+
+                    case GDMRecordType.rtGroup:
+                    case GDMRecordType.rtResearch:
+                    case GDMRecordType.rtTask:
+                    case GDMRecordType.rtCommunication:
+                        CheckRelations_CheckRecord(tree, splitList, rec);
+                        break;
+
+                    case GDMRecordType.rtLocation:
+                        CheckRelations_CheckLocation(tree, splitList, rec as GDMLocationRecord);
                         break;
 
                     case GDMRecordType.rtSubmitter:

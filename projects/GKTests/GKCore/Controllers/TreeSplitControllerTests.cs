@@ -19,6 +19,7 @@ namespace GKCore.Controllers
     public class TreeSplitControllerTests : ControllerTest
     {
         private ITabPage _pageTreeSplit;
+        private ITabPage _pageOptions;
         private IButton _btnClose;
         private IListView _ListSelected;
         private IListView _ListSkipped;
@@ -29,6 +30,9 @@ namespace GKCore.Controllers
         private IButton _btnSelectList;
         private IButton _btnDelete;
         private IButton _btnSave;
+        private ICheckBox _chkIncludeGroups;
+        private ICheckBox _chkIncludeResearches;
+        private ICheckBox _chkIncludeLocations;
 
         [Test]
         public void Test_TreeSplitController()
@@ -69,6 +73,7 @@ namespace GKCore.Controllers
         {
             var view = Substitute.For<ITreeSplitDlg>();
             _pageTreeSplit = SubstCtl<ITabPage>(view, "pageTreeSplit");
+            _pageOptions = SubstCtl<ITabPage>(view, "pageOptions");
             _btnClose = SubstCtl<IButton>(view, "btnClose");
             _ListSelected = SubstCtl<IListView>(view, "ListSelected");
             _ListSkipped = SubstCtl<IListView>(view, "ListSkipped");
@@ -79,6 +84,9 @@ namespace GKCore.Controllers
             _btnSelectList = SubstCtl<IButton>(view, "btnSelectList");
             _btnDelete = SubstCtl<IButton>(view, "btnDelete");
             _btnSave = SubstCtl<IButton>(view, "btnSave");
+            _chkIncludeGroups = SubstCtl<ICheckBox>(view, "chkIncludeGroups");
+            _chkIncludeResearches = SubstCtl<ICheckBox>(view, "chkIncludeResearches");
+            _chkIncludeLocations = SubstCtl<ICheckBox>(view, "chkIncludeLocations");
             return view;
         }
     }

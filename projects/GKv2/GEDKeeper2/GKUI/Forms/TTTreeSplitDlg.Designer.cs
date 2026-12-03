@@ -5,6 +5,7 @@
         private GKUI.Components.GKTabControl tabsTools;
         private System.Windows.Forms.Button btnClose;
         private System.Windows.Forms.TabPage pageTreeSplit;
+        private System.Windows.Forms.TabPage pageOptions;
         private System.Windows.Forms.Button btnSelectAll;
         private GKUI.Components.GKListView ListSelected;
         private GKUI.Components.GKListView ListSkipped;
@@ -14,11 +15,15 @@
         private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnSelectList;
+        private System.Windows.Forms.CheckBox chkIncludeGroups;
+        private System.Windows.Forms.CheckBox chkIncludeResearches;
+        private System.Windows.Forms.CheckBox chkIncludeLocations;
 
         private void InitializeComponent()
         {
             this.tabsTools = new GKUI.Components.GKTabControl();
             this.pageTreeSplit = new System.Windows.Forms.TabPage();
+            this.pageOptions = new System.Windows.Forms.TabPage();
             this.btnSelectAll = new System.Windows.Forms.Button();
             this.ListSelected = new GKUI.Components.GKListView();
             this.ListSkipped = new GKUI.Components.GKListView();
@@ -29,13 +34,18 @@
             this.btnSave = new System.Windows.Forms.Button();
             this.btnClose = new System.Windows.Forms.Button();
             this.btnSelectList = new System.Windows.Forms.Button();
+            this.chkIncludeGroups = new System.Windows.Forms.CheckBox();
+            this.chkIncludeResearches = new System.Windows.Forms.CheckBox();
+            this.chkIncludeLocations = new System.Windows.Forms.CheckBox();
             this.tabsTools.SuspendLayout();
             this.pageTreeSplit.SuspendLayout();
+            this.pageOptions.SuspendLayout();
             this.SuspendLayout();
-            // 
+            //
             // tabsTools
-            // 
+            //
             this.tabsTools.Controls.Add(this.pageTreeSplit);
+            this.tabsTools.Controls.Add(this.pageOptions);
             this.tabsTools.Location = new System.Drawing.Point(11, 10);
             this.tabsTools.Name = "tabsTools";
             this.tabsTools.SelectedIndex = 0;
@@ -58,9 +68,47 @@
             this.pageTreeSplit.Size = new System.Drawing.Size(1002, 515);
             this.pageTreeSplit.TabIndex = 2;
             this.pageTreeSplit.Text = "pageTreeSplit";
-            // 
+            //
+            // pageOptions
+            //
+            this.pageOptions.Controls.Add(this.chkIncludeGroups);
+            this.pageOptions.Controls.Add(this.chkIncludeResearches);
+            this.pageOptions.Controls.Add(this.chkIncludeLocations);
+            this.pageOptions.Location = new System.Drawing.Point(4, 26);
+            this.pageOptions.Name = "pageOptions";
+            this.pageOptions.Size = new System.Drawing.Size(1002, 515);
+            this.pageOptions.TabIndex = 3;
+            this.pageOptions.Text = "pageOptions";
+            //
+            // chkIncludeGroups
+            //
+            this.chkIncludeGroups.Location = new System.Drawing.Point(10, 10);
+            this.chkIncludeGroups.Name = "chkIncludeGroups";
+            this.chkIncludeGroups.Size = new System.Drawing.Size(319, 24);
+            this.chkIncludeGroups.TabIndex = 0;
+            this.chkIncludeGroups.Text = "chkIncludeGroups";
+            this.chkIncludeGroups.UseVisualStyleBackColor = true;
+            //
+            // chkIncludeResearches
+            //
+            this.chkIncludeResearches.Location = new System.Drawing.Point(10, 41);
+            this.chkIncludeResearches.Name = "chkIncludeResearches";
+            this.chkIncludeResearches.Size = new System.Drawing.Size(319, 24);
+            this.chkIncludeResearches.TabIndex = 1;
+            this.chkIncludeResearches.Text = "chkIncludeResearches";
+            this.chkIncludeResearches.UseVisualStyleBackColor = true;
+            //
+            // chkIncludeLocations
+            //
+            this.chkIncludeLocations.Location = new System.Drawing.Point(10, 72);
+            this.chkIncludeLocations.Name = "chkIncludeLocations";
+            this.chkIncludeLocations.Size = new System.Drawing.Size(319, 24);
+            this.chkIncludeLocations.TabIndex = 2;
+            this.chkIncludeLocations.Text = "chkIncludeLocations";
+            this.chkIncludeLocations.UseVisualStyleBackColor = true;
+            //
             // btnSelectAll
-            // 
+            //
             this.btnSelectAll.Location = new System.Drawing.Point(11, 427);
             this.btnSelectAll.Name = "btnSelectAll";
             this.btnSelectAll.Size = new System.Drawing.Size(168, 31);
@@ -168,6 +216,7 @@
             this.Text = "TreeToolsWin";
             this.tabsTools.ResumeLayout(false);
             this.pageTreeSplit.ResumeLayout(false);
+            this.pageOptions.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }

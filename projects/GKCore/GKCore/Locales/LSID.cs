@@ -1148,6 +1148,10 @@ namespace GKCore.Locales
         /* 1079 */ AllFilesAccessNeeded,
         /* 1080 */ IncludeAssociations,
 
-        /* 0000 */ Last = IncludeAssociations
+        /* 1081 */ IncludeGroups,
+        /* 1082 */ IncludeResearches,
+        /* 1083 */ IncludeLocations,
+
+        /* 0000 */ Last = IncludeLocations
     }
 }
