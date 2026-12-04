@@ -40,10 +40,25 @@ namespace GKCore.Export.Formats
             fPageWidth = pageWidth;
         }
 
-        public void SetPageSize(ExtSize size)
+        public override void SetPageSize(ExtSize size)
         {
             fPageHeight = size.Height;
             fPageWidth = size.Width;
+        }
+
+        public override object CreateTemplate(float width, float height)
+        {
+            return fCanvas.CreateTemplate(width, height);
+        }
+
+        public override void DrawTemplate(object template, float x, float y, float width, float height)
+        {
+            if (!(template is PdfTemplate tpl)) return;
+
+            x = CheckVal(x, false);
+            y = CheckVal(y, true, height);
+
+            fCanvas.AddTemplate(tpl, x, y);
         }
 
         public override void SetTarget(object target)
@@ -212,48 +227,51 @@ namespace GKCore.Export.Formats
             }
         }
 
-        public override void DrawAnchor(string text, string anchor, IFont font, IBrush brush, float x, float y)
+        // (x, y) is the top-left corner of the text; the anchor is bound to its top edge
+        private void DrawLabel(string text, string anchor, IFont font, IBrush brush, float x, float y, bool link)
         {
             if (brush != null) {
                 SetFillColor(brush.Color);
+            } else if (font is PDFWriter.FontHandler fntHndler) {
+                BaseColor fntColor = fntHndler.Handle.Color;
+                if (fntColor != null) {
+                    fCanvas.SetColorFill(fntColor);
+                }
             }
 
-            var h = font.Height;
-            int w = GetTextWidth(text, font);
-
-            // FIXME: temp hack
-            h *= 2;
-            w *= 4;
+            BaseFont baseFont = GetBaseFont(font);
+            float size = font.Size;
+            float width = baseFont.GetWidthPoint(text, size);
+            float ascent = baseFont.GetAscentPoint(text, size);
+            float descent = baseFont.GetDescentPoint(text, size);
 
             x = CheckVal(x, false);
-            y = CheckVal(y, true, h);
+            y = CheckVal(y, true, ascent);
 
-            var ct = new ColumnText(fCanvas);
-            ct.SetSimpleColumn(x, y, x + w, y + h);
-            ct.AddElement(new Chunk(text, ((PDFWriter.FontHandler)font).Handle).SetLocalDestination(anchor));
-            ct.Go();
+            try {
+                fCanvas.SetFontAndSize(baseFont, size);
+                fCanvas.BeginText();
+                fCanvas.SetTextMatrix(x, y);
+                fCanvas.ShowText(text);
+            } finally {
+                fCanvas.EndText();
+            }
+
+            if (link) {
+                fCanvas.LocalGoto(anchor, x, y + descent, x + width, y + ascent);
+            } else {
+                fCanvas.LocalDestination(anchor, new PdfDestination(PdfDestination.XYZ, x, y + ascent, 0f));
+            }
+        }
+
+        public override void DrawAnchor(string text, string anchor, IFont font, IBrush brush, float x, float y)
+        {
+            DrawLabel(text, anchor, font, brush, x, y, false);
         }
 
         public override void DrawHyperlink(string text, string anchor, IFont font, IBrush brush, float x, float y)
         {
-            if (brush != null) {
-                SetFillColor(brush.Color);
-            }
-
-            var h = font.Height;
-            int w = GetTextWidth(text, font);
-
-            // FIXME: temp hack
-            h *= 2;
-            w *= 4;
-
-            x = CheckVal(x, false);
-            y = CheckVal(y, true, h);
-
-            var ct = new ColumnText(fCanvas);
-            ct.SetSimpleColumn(x, y, x + w, y + h);
-            ct.AddElement(new Chunk(text, ((PDFWriter.FontHandler)font).Handle).SetLocalGoto(anchor));
-            ct.Go();
+            DrawLabel(text, anchor, font, brush, x, y, true);
         }
 
         public override void DrawLine(IPen pen, float x1, float y1, float x2, float y2)
@@ -323,6 +341,12 @@ namespace GKCore.Export.Formats
 
         public override void TranslateTransform(float dx, float dy)
         {
+            // the screen Y-axis is directed down, the PDF Y-axis - up
+#if UNOFF_ITS
+            fCanvas.ConcatCtm(1f, 0f, 0f, 1f, dx, -dy);
+#else
+            fCanvas.ConcatCTM(1f, 0f, 0f, 1f, dx, -dy);
+#endif
         }
 
         public override void RotateTransform(float angle)
@@ -331,10 +355,12 @@ namespace GKCore.Export.Formats
 
         public override void RestoreTransform()
         {
+            fCanvas.RestoreState();
         }
 
         public override void SaveTransform()
         {
+            fCanvas.SaveState();
         }
 
         public override void SetTranslucent(float value)

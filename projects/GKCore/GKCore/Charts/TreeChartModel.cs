@@ -765,7 +765,7 @@ namespace GKCore.Charts
                     switch (indiRec.Sex) {
                         case GDMSex.svFemale: {
                                 GDMIndividualRecord sp = fTree.GetPtrValue(family.Husband);
-                                skipSpouse = withoutSpouses || (skipUnkSpouses && (sp == null));
+                                skipSpouse = withoutSpouses || (fOptions.HideChildSpouses && generation > 0) || (skipUnkSpouses && (sp == null));
 
                                 if (!skipSpouse) {
                                     resParent = AddDescPerson(null, sp, true, generation);
@@ -796,7 +796,7 @@ namespace GKCore.Charts
 
                         case GDMSex.svMale: {
                                 GDMIndividualRecord sp = fTree.GetPtrValue(family.Wife);
-                                skipSpouse = withoutSpouses || (skipUnkSpouses && (sp == null));
+                                skipSpouse = withoutSpouses || (fOptions.HideChildSpouses && generation > 0) || (skipUnkSpouses && (sp == null));
 
                                 if (!skipSpouse) {
                                     resParent = AddDescPerson(null, sp, true, generation);

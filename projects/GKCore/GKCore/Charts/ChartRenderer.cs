@@ -82,6 +82,25 @@ namespace GKCore.Charts
 
         public abstract void SetTarget(object target);
 
+        public virtual void SetPageSize(ExtSize size)
+        {
+        }
+
+        /// <summary>
+        /// Not applicable for most areas except exports.
+        /// </summary>
+        public virtual object CreateTemplate(float width, float height)
+        {
+            return null;
+        }
+
+        /// <summary>
+        /// Not applicable for most areas except exports.
+        /// </summary>
+        public virtual void DrawTemplate(object template, float x, float y, float width, float height)
+        {
+        }
+
 
         public static IColor GetColor(int argb)
         {

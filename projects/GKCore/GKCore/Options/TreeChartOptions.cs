@@ -63,6 +63,8 @@ namespace GKCore.Options
         public bool ShortenDates;
         public bool SameCardsWidth;
         public bool HideDescSpouses; // without option's load/save
+        public bool HideChildSpouses; // without option's load/save; hide the spouses of descendants, except the spouses of the root pair; used by TreesAlbumExporter only
+        public bool DescStaggeredLayout; // without option's load/save; the stub of the staggered ("chessboard") layout of descendants, not implemented yet
         public bool TrackSelectedLines;
         public bool TrackMatchedSources;
         public bool FullNameOnOneLine;
@@ -151,6 +153,8 @@ namespace GKCore.Options
             ShortenDates = false;
             SameCardsWidth = false;
             HideDescSpouses = false;
+            HideChildSpouses = false;
+            DescStaggeredLayout = false;
             TrackSelectedLines = true;
             TrackMatchedSources = false;
             FullNameOnOneLine = false;
@@ -244,6 +248,8 @@ namespace GKCore.Options
             ShortenDates = srcOptions.ShortenDates;
             SameCardsWidth = srcOptions.SameCardsWidth;
             HideDescSpouses = srcOptions.HideDescSpouses;
+            HideChildSpouses = srcOptions.HideChildSpouses;
+            DescStaggeredLayout = srcOptions.DescStaggeredLayout;
             TrackSelectedLines = srcOptions.TrackSelectedLines;
             TrackMatchedSources = srcOptions.TrackMatchedSources;
             FullNameOnOneLine = srcOptions.FullNameOnOneLine;

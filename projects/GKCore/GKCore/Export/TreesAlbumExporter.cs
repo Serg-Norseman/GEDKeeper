@@ -23,15 +23,82 @@ namespace GKCore.Export
 {
     public sealed class TreesAlbumExporter : ReportExporter
     {
+        private const float WidthOverflowTolerance = 1.0f;
+        private const float FitTolerance = 0.005f;
+        private const int LabelGap = 1;
+
+        // a text label related to a fragment; the coordinates are local to the fragment
+        private sealed class LabelDraw
+        {
+            public readonly string Text;
+            public readonly string Anchor;
+            public readonly IFont Font;
+            public readonly int X;
+            public readonly int Y;
+
+            public LabelDraw(string text, string anchor, IFont font, int x, int y)
+            {
+                Text = text;
+                Anchor = anchor;
+                Font = font;
+                X = x;
+                Y = y;
+            }
+        }
+
+        private sealed class FragmentInfo
+        {
+            public readonly object Template;
+            public readonly ExtSize Size;
+            public readonly List<LabelDraw> Anchors;
+            public readonly List<LabelDraw> Links;
+
+            public FragmentInfo(object template, ExtSize size)
+            {
+                Template = template;
+                Size = size;
+                Anchors = new List<LabelDraw>();
+                Links = new List<LabelDraw>();
+            }
+        }
+
+        private sealed class PlacedFragment
+        {
+            public readonly FragmentInfo Fragment;
+            // the position of the fragment on the page, screen coordinates
+            public readonly ExtRectF Place;
+
+            public PlacedFragment(FragmentInfo fragment, ExtRectF place)
+            {
+                Fragment = fragment;
+                Place = place;
+            }
+        }
+
+        private sealed class AlbumPage
+        {
+            public readonly List<ExtRectF> FreeRects;
+            public readonly List<PlacedFragment> Fragments;
+
+            public AlbumPage()
+            {
+                FreeRects = new List<ExtRectF>();
+                Fragments = new List<PlacedFragment>();
+            }
+        }
+
         private readonly Queue<IndiObj> fIndiQueue;
         private readonly HashSet<string> fProcessed;
         private readonly GKVarCache<GDMIndividualRecord, int> fIndiIndex;
+        private readonly List<AlbumPage> fPages;
 
         private IList<PatriarchObj> fPatList;
         private ExtRectF fPageSize;
         private ChartRenderer fRenderer;
+        private ChartRenderer fFragmentRenderer;
         private IFont fLinkFont;
         private IFont fTextFont;
+        private bool fPackFragments;
 
         public TreesAlbumExporter(IBaseWindow baseWin) : base(baseWin, true)
         {
@@ -39,7 +106,19 @@ namespace GKCore.Export
             fIndiQueue = new Queue<IndiObj>();
             fProcessed = new HashSet<string>();
             fIndiIndex = new GKVarCache<GDMIndividualRecord, int>();
+            fPages = new List<AlbumPage>();
+            fPackFragments = true;
             fTitle = LangMan.LS(LSID.TreesAlbum);
+        }
+
+        /// <summary>
+        /// Pack the fragments of trees, placing several of them on one page.
+        /// Runtime-only option for now.
+        /// </summary>
+        public bool PackFragments
+        {
+            get { return fPackFragments; }
+            set { fPackFragments = value; }
         }
 
         protected override void InternalGenerate()
@@ -58,6 +137,7 @@ namespace GKCore.Export
                     Logger.WriteError("TreesAlbumExporter.InternalGenerate(): renderer is null");
                     return;
                 }
+                fFragmentRenderer = fWriter.GetPageRenderer();
 
                 IFont titleFont = fWriter.CreateFont("", 30f, true, false, clrBlack);
                 fPageSize = fWriter.GetPageSize();
@@ -70,6 +150,7 @@ namespace GKCore.Export
                 var chartOptions = new TreeChartOptions();
                 chartOptions.Assign(GlobalOptions.Instance.TreeChartOptions);
                 chartOptions.DefaultPortraits = false;
+                chartOptions.HideChildSpouses = false;
                 chartOptions.HideUnknownSpouses = true;
                 chartOptions.InvertedTree = false;
                 chartOptions.Kinship = false;
@@ -91,6 +172,7 @@ namespace GKCore.Export
 
                 SortHelper.QuickSort(fPatList, PatriarchsCompare);
 
+                // phase A: rendering of fragments into the separate templates
                 for (int i = 0, num = fPatList.Count; i < num; i++) {
                     var patriarch = fPatList[i].IRec;
 
@@ -98,9 +180,14 @@ namespace GKCore.Export
                     fIndiQueue.Enqueue(new IndiObj(patriarch, TreeChartKind.ckDescendants));
 
                     while (fIndiQueue.Count > 0) {
-                        TryRenderTreeSlice(treeBox, treeModel, patriarch);
+                        TryRenderTreeSlice(treeBox, treeModel, chartOptions, patriarch);
                     }
                 }
+
+                // phase B: the packing of fragments into the pages is performed while rendering
+
+                // phase C: stamping of the templates and labels onto the pages
+                WritePages(treeBox);
             } catch (Exception ex) {
                 Logger.WriteError("TreesAlbumExporter.InternalGenerate()", ex);
                 throw;
@@ -121,71 +208,42 @@ namespace GKCore.Export
 
         private enum RenderStage { Normal, Grow, Shrink, Break }
 
-        private void TryRenderTreeSlice(ITreeChart treeBox, TreeChartModel treeModel, GDMIndividualRecord currentPatriarch)
+        private void TryRenderTreeSlice(ITreeChart treeBox, TreeChartModel treeModel, TreeChartOptions chartOptions, GDMIndividualRecord currentPatriarch)
         {
-            fWriter.NewPage();
             IndiObj indi = fIndiQueue.Dequeue();
             fProcessed.Add(indi.IRec.XRef);
 
-            int depthLimit = 3;
-            float scaleFactor = 1.0f;
-            int tries = 0;
-            RenderStage stage = RenderStage.Normal;
+            // the flag is reset for every fragment: the child spouses are hidden only on demand
+            chartOptions.HideChildSpouses = false;
 
-            while (stage != RenderStage.Break && tries <= 10) {
-                treeModel.DepthLimitAncestors = depthLimit;
-                treeModel.DepthLimitDescendants = depthLimit;
-                treeModel.Scale = scaleFactor;
-                treeBox.GenChart(indi.IRec, indi.TreeKind, false);
-                tries += 1;
+            ExtSize imageSize = FitTreeSlice(treeBox, treeModel, indi);
 
-                ExtSize imageSize = treeBox.GetImageSize();
-                var sf = GfxHelper.ZoomToFit(imageSize.Width, imageSize.Height, fPageSize.GetWidth(), fPageSize.GetHeight());
-
-                if (sf < 1.0f) {
-                    // need to reduce image's size
-                    switch (stage) {
-                        case RenderStage.Normal:
-                        case RenderStage.Shrink:
-                            if (depthLimit > 1) {
-                                depthLimit -= 1;
-                                stage = RenderStage.Shrink;
-                            } else {
-                                scaleFactor = sf;
-                                stage = RenderStage.Shrink;
-                            }
-                            break;
-
-                        case RenderStage.Grow:
-                            depthLimit -= 1;
-                            stage = RenderStage.Break;
-                            break;
-                    }
-                } else if (sf > 1.0f) {
-                    // need to increase image's size
-                    switch (stage) {
-                        case RenderStage.Normal:
-                        case RenderStage.Grow:
-                            depthLimit += 1;
-                            stage = RenderStage.Grow;
-                            break;
-
-                        case RenderStage.Shrink:
-                            stage = RenderStage.Break;
-                            break;
-                    }
-                }
+            if (imageSize.Width > fPageSize.GetWidth() + WidthOverflowTolerance) {
+                // the fragment is still too wide: refit without the spouses of descendants
+                chartOptions.HideChildSpouses = true;
+                imageSize = FitTreeSlice(treeBox, treeModel, indi);
             }
 
-            scaleFactor = Math.Min(1.0f, scaleFactor);
-            treeModel.DepthLimitAncestors = depthLimit;
-            treeModel.DepthLimitDescendants = depthLimit;
-            treeModel.Scale = scaleFactor;
-            treeBox.GenChart(indi.IRec, indi.TreeKind, false);
-            treeBox.RenderImage(RenderTarget.Printer, true);
+            // the buffer zone around the fragment keeps the labels of its nodes inside the template
+            int labelPad = (int)fTextFont.Height + LabelGap;
+            int templateHeight = imageSize.Height + labelPad * 2;
 
-            var offset = treeModel.GetOffsets();
+            // render the fragment into a separate template (form XObject)
+            object template = fRenderer.CreateTemplate(imageSize.Width, templateHeight);
+
+            fFragmentRenderer.SetPageSize(new ExtSize(imageSize.Width, templateHeight));
+            fFragmentRenderer.SetTarget(template);
+            fFragmentRenderer.SaveTransform();
+            fFragmentRenderer.TranslateTransform(0, labelPad);
+            treeBox.SetRenderer(fFragmentRenderer);
+            treeBox.RenderImage(RenderTarget.Printer, false);
+            fFragmentRenderer.RestoreTransform();
+
+            var fragment = new FragmentInfo(template, new ExtSize(imageSize.Width, templateHeight));
+
+            var offset = treeModel.GetOffsets(); // (0, 0) for dmStatic
             var treePersons = treeModel.Persons;
+            int textHeight = (int)fTextFont.Height;
             for (int i = 0; i < treePersons.Count; i++) {
                 TreeChartPerson person = treePersons[i];
                 GDMIndividualRecord indiRec = person.Rec;
@@ -193,9 +251,9 @@ namespace GKCore.Export
 
                 int iNum = fIndiIndex[indiRec];
                 int ix = offset.X + person.Rect.Left;
-                int iy = offset.Y + person.Rect.Top - (int)fTextFont.Size;
+                int iy = offset.Y + person.Rect.Top - textHeight - LabelGap + labelPad;
                 string iRef = indiRec.XRef + "#" + iNum;
-                fRenderer.DrawAnchor(iRef, iRef, fTextFont, null, ix, iy);
+                fragment.Anchors.Add(new LabelDraw(iRef, iRef, fTextFont, ix, iy));
 
                 iNum += 1;
                 fIndiIndex[indiRec] = iNum;
@@ -222,9 +280,186 @@ namespace GKCore.Export
 
                 if (hasNext) {
                     ix = offset.X + person.Rect.Left;
-                    iy = offset.Y + person.Rect.Bottom;
+                    iy = offset.Y + person.Rect.Bottom + (LabelGap * 2) + labelPad;
                     iRef = indiRec.XRef + "#" + iNum;
-                    fRenderer.DrawHyperlink(iRef, iRef, fLinkFont, null, ix, iy);
+                    fragment.Links.Add(new LabelDraw(iRef, iRef, fLinkFont, ix, iy));
+                }
+            }
+
+            PlaceFragment(fragment);
+        }
+
+        private ExtSize FitTreeSlice(ITreeChart treeBox, TreeChartModel treeModel, IndiObj indi)
+        {
+            int depthLimit = 3;
+            float scaleFactor = 1.0f;
+            int tries = 0;
+            RenderStage stage = RenderStage.Normal;
+
+            // the best fitting attempt, with the minimal overflow of the page;
+            // it protects against the oscillation of the scale factor
+            float bestOverflow = float.MaxValue;
+            int bestDepth = depthLimit;
+            float bestScale = scaleFactor;
+
+            while (stage != RenderStage.Break && tries <= 10) {
+                treeModel.DepthLimitAncestors = depthLimit;
+                treeModel.DepthLimitDescendants = depthLimit;
+                treeModel.Scale = scaleFactor;
+                treeBox.GenChart(indi.IRec, indi.TreeKind, false);
+                tries += 1;
+
+                ExtSize imageSize = treeBox.GetImageSize();
+                float sf = GfxHelper.ZoomToFit(imageSize.Width, imageSize.Height, fPageSize.GetWidth(), fPageSize.GetHeight());
+
+                float overflow = Math.Max(imageSize.Width / fPageSize.GetWidth(), imageSize.Height / fPageSize.GetHeight());
+                if (overflow < bestOverflow) {
+                    bestOverflow = overflow;
+                    bestDepth = depthLimit;
+                    bestScale = scaleFactor;
+                }
+
+                if (sf < 1.0f - FitTolerance) {
+                    // need to reduce image's size
+                    switch (stage) {
+                        case RenderStage.Normal:
+                        case RenderStage.Shrink:
+                            if (depthLimit > 1) {
+                                depthLimit -= 1;
+                                stage = RenderStage.Shrink;
+                            } else {
+                                // multiplicative reduction of the scale, prevents oscillation
+                                scaleFactor = scaleFactor * sf;
+                            }
+                            break;
+
+                        case RenderStage.Grow:
+                            depthLimit -= 1;
+                            stage = RenderStage.Break;
+                            break;
+                    }
+                } else {
+                    // the image fits into the page
+                    if (stage == RenderStage.Shrink) {
+                        stage = RenderStage.Break;
+                    } else {
+                        // Normal or Grow: there is spare room, try one more generation level
+                        depthLimit += 1;
+                        stage = RenderStage.Grow;
+                    }
+                }
+            }
+
+            // the final generation with the best found configuration
+            bestScale = Math.Min(1.0f, bestScale);
+            treeModel.DepthLimitAncestors = bestDepth;
+            treeModel.DepthLimitDescendants = bestDepth;
+            treeModel.Scale = bestScale;
+            treeBox.GenChart(indi.IRec, indi.TreeKind, false);
+
+            return treeBox.GetImageSize();
+        }
+
+        private void PlaceFragment(FragmentInfo fragment)
+        {
+            float fragWidth = fragment.Size.Width;
+            float fragHeight = fragment.Size.Height;
+
+            if (!fPackFragments) {
+                // a separate page for each fragment, in the center of the page
+                var newPage = new AlbumPage();
+                float px = Math.Max(0f, (fPageSize.GetWidth() - fragWidth) / 2f);
+                float py = Math.Max(0f, (fPageSize.GetHeight() - fragHeight) / 2f);
+                newPage.Fragments.Add(new PlacedFragment(fragment, ExtRectF.CreateBounds(px, py, fragWidth, fragHeight)));
+                fPages.Add(newPage);
+                return;
+            }
+
+            AlbumPage page = null;
+            ExtRectF rect = default(ExtRectF);
+            int rectIndex = -1;
+
+            for (int i = 0; i < fPages.Count && page == null; i++) {
+                AlbumPage candidate = fPages[i];
+                for (int j = 0; j < candidate.FreeRects.Count; j++) {
+                    ExtRectF freeRect = candidate.FreeRects[j];
+                    if (freeRect.GetWidth() >= fragWidth && freeRect.GetHeight() >= fragHeight) {
+                        page = candidate;
+                        rect = freeRect;
+                        rectIndex = j;
+                        break;
+                    }
+                }
+            }
+
+            if (page == null) {
+                // a new page with one full free area
+                page = new AlbumPage();
+                fPages.Add(page);
+                rect = ExtRectF.CreateBounds(0f, 0f, fPageSize.GetWidth(), fPageSize.GetHeight());
+                rectIndex = 0;
+                page.FreeRects.Add(rect);
+            }
+
+            var place = ExtRectF.CreateBounds(rect.Left, rect.Top, fragWidth, fragHeight);
+            SplitFreeRect(page, rectIndex, rect, fragWidth, fragHeight);
+            page.Fragments.Add(new PlacedFragment(fragment, place));
+        }
+
+        private static void SplitFreeRect(AlbumPage page, int index, ExtRectF rect, float fragWidth, float fragHeight)
+        {
+            page.FreeRects.RemoveAt(index);
+
+            float rectWidth = rect.GetWidth();
+            float rectHeight = rect.GetHeight();
+            float restWidth = rectWidth - fragWidth;
+            float restHeight = rectHeight - fragHeight;
+
+            if (fragHeight <= rectHeight / 2f) {
+                // a wide low fragment: the remaining space below spans the full width of the page
+                if (restHeight > 0) {
+                    page.FreeRects.Add(ExtRectF.CreateBounds(rect.Left, rect.Top + fragHeight, rectWidth, restHeight));
+                }
+                if (restWidth > 0) {
+                    page.FreeRects.Add(ExtRectF.CreateBounds(rect.Left + fragWidth, rect.Top, restWidth, fragHeight));
+                }
+            } else {
+                // a tall narrow fragment: the remaining space to the right spans the full height of the page
+                if (restWidth > 0) {
+                    page.FreeRects.Add(ExtRectF.CreateBounds(rect.Left + fragWidth, rect.Top, restWidth, rectHeight));
+                }
+                if (restHeight > 0) {
+                    page.FreeRects.Add(ExtRectF.CreateBounds(rect.Left, rect.Top + fragHeight, fragWidth, restHeight));
+                }
+            }
+        }
+
+        private void WritePages(ITreeChart treeBox)
+        {
+            // restore the page renderer after the rendering of fragments
+            treeBox.SetRenderer(fRenderer);
+
+            for (int i = 0; i < fPages.Count; i++) {
+                AlbumPage page = fPages[i];
+                fWriter.NewPage();
+
+                for (int j = 0; j < page.Fragments.Count; j++) {
+                    PlacedFragment placed = page.Fragments[j];
+                    FragmentInfo fragment = placed.Fragment;
+                    float px = placed.Place.Left;
+                    float py = placed.Place.Top;
+
+                    fRenderer.DrawTemplate(fragment.Template, px, py, fragment.Size.Width, fragment.Size.Height);
+
+                    for (int k = 0; k < fragment.Anchors.Count; k++) {
+                        LabelDraw anchor = fragment.Anchors[k];
+                        fRenderer.DrawAnchor(anchor.Text, anchor.Anchor, anchor.Font, null, px + anchor.X, py + anchor.Y);
+                    }
+
+                    for (int k = 0; k < fragment.Links.Count; k++) {
+                        LabelDraw link = fragment.Links[k];
+                        fRenderer.DrawHyperlink(link.Text, link.Anchor, link.Font, null, px + link.X, py + link.Y);
+                    }
                 }
             }
         }

@@ -8,8 +8,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
+using BSLib;
 using GDModel;
 using GDModel.Providers.GEDCOM;
+using GKCore;
+using GKCore.Charts;
 using GKCore.Design.Graphics;
 using GKCore.Export.Formats;
 using GKCore.Options;
@@ -167,6 +171,59 @@ namespace GKCore.Export
 
             }
         }
+
+#if !CI_MODE
+        [Test]
+        public void Test_PDFRenderer_AnchorsAndTemplates()
+        {
+            string pdfPath = TestUtils.GetTempFilePath("test_pdf_anchors.pdf", out bool isLocked);
+            if (isLocked) Assert.Ignore("The test file is locked");
+
+            using (var writer = new PDFWriter(PDFPageSize.None, true)) {
+                writer.SetFileName(pdfPath);
+                writer.SetDocumentTitle("Test");
+                writer.BeginWrite();
+                try {
+                    ChartRenderer renderer = writer.GetPageRenderer();
+
+                    IColor clrBlack = AppHost.GfxProvider.CreateColor(0x000000);
+                    IColor clrBlue = AppHost.GfxProvider.CreateColor(0x0000FF);
+                    IFont textFont = writer.CreateFont("", 8f, false, false, clrBlack);
+                    IFont linkFont = writer.CreateFont("", 8f, false, true, clrBlue);
+
+                    // rendering of a fragment into a separate template (form XObject)
+                    const int fragWidth = 200;
+                    const int fragHeight = 100;
+                    const int labelPad = 14;
+
+                    object template = renderer.CreateTemplate(fragWidth, fragHeight + labelPad * 2);
+                    ChartRenderer fragRenderer = writer.GetPageRenderer();
+                    fragRenderer.SetPageSize(new ExtSize(fragWidth, fragHeight + labelPad * 2));
+                    fragRenderer.SetTarget(template);
+                    fragRenderer.SaveTransform();
+                    fragRenderer.TranslateTransform(0, labelPad);
+                    fragRenderer.DrawLine(renderer.CreatePen(clrBlack, 1.0f), 10, 10, 190, 90);
+                    fragRenderer.DrawString("Fragment", textFont, null, 10, 10);
+                    fragRenderer.RestoreTransform();
+
+                    // stamping the template and labels onto the page
+                    writer.NewPage();
+
+                    renderer.DrawTemplate(template, 50, 50, fragWidth, fragHeight + labelPad * 2);
+                    renderer.DrawAnchor("I1#0", "I1#0", textFont, null, 60, 50);
+                    renderer.DrawHyperlink("I1#1", "I1#1", linkFont, null, 60, 50 + labelPad + fragHeight);
+
+                    // the target of the local goto on the same page
+                    renderer.DrawAnchor("I1#1", "I1#1", textFont, null, 250, 400);
+                } finally {
+                    writer.EndWrite();
+                }
+            }
+
+            Assert.That(File.Exists(pdfPath), Is.True);
+            Assert.That(new FileInfo(pdfPath).Length, Is.GreaterThan(0));
+        }
+#endif
 
         private void EWriter_Test(CustomWriter writer)
         {
