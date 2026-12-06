@@ -6,18 +6,20 @@
  *  See LICENSE file in the project root for full license information.
  */
 
-using GKCore.Locales;
+using GKCore.Design.Graphics;
 
 namespace GKCore.Options
 {
     /// <summary>
-    /// 
+    /// TODO: refactor or remove it.
     /// </summary>
-    public interface IOptionsControl : ILocalizable
+    public interface IOptionsSection
     {
-        IOptions Options { get; set; }
-        
-        void AcceptChanges();
-        void UpdateControls();
+        void Accept();
+        void Cancel();
+        bool HasValidationErrors();
+        string DisplayName { get; }
+        string TreePosition { get; }
+        IImage MenuIcon { get; }
     }
 }

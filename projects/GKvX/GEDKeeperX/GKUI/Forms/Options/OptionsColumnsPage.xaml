@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    xmlns:plat="clr-namespace:GKUI.Platform"
+    x:Class="GKUI.Forms.Options.OptionsColumnsPage">
+
+    <StackLayout Orientation="Horizontal" Spacing="8">
+
+        <comcom:GKListView x:Name="lstPersonColumns" HorizontalOptions="StartAndExpand" VerticalOptions="FillAndExpand" />
+
+        <Grid RowSpacing="4" RowDefinitions="Auto, Auto, *" HorizontalOptions="End" VerticalOptions="Fill">
+            <Button x:Name="btnColumnUp" Grid.Row="0" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_up.gif}" Clicked="btnColumnUp_Click" />
+            <Button x:Name="btnColumnDown" Grid.Row="1" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_down.gif}" Clicked="btnColumnDown_Click" />
+            <BoxView Grid.Row="2" VerticalOptions="Fill" />
+        </Grid>
+
+    </StackLayout>
+
+</opt:OptionsBasePage>

@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsEventTypesPage">
+
+    <comcom:GKSheetList x:Name="slEventTypes" />
+
+</opt:OptionsBasePage>

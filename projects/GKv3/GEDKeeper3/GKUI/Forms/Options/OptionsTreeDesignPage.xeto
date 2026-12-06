@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comcom:WizardPage xmlns="http://schema.picoe.ca/eto.forms" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:comcom="clr-namespace:GKUI.Components;assembly=GKComponents"
+  x:Class="GKUI.Forms.Options.OptionsTreeDesignPage" Padding="4">
+
+  <TableLayout Style="paddedTable">
+
+    <TableRow>
+
+      <StackLayout Spacing="4">
+
+        <GroupBox x:Name="grpTreeDecor">
+          <TableLayout Style="paddedTable">
+
+            <TableRow>
+              <StackLayout Orientation="Horizontal" Spacing="4">
+                <StackLayoutItem HorizontalAlignment="Left">
+                  <comcom:GKSwatchPanel x:Name="panMaleColor" LabelName="lblMaleColor" Size="100, 26" Click="PanColor_Click" />
+                </StackLayoutItem>
+                <StackLayoutItem Expand="True" />
+                <StackLayoutItem HorizontalAlignment="Right">
+                  <comcom:GKSwatchPanel x:Name="panFemaleColor" LabelName="lblFemaleColor" Size="100, 26" Click="PanColor_Click" />
+                </StackLayoutItem>
+              </StackLayout>
+            </TableRow>
+
+            <TableRow>
+              <comcom:GKSwatchPanel x:Name="panUnkSexColor" LabelName="lblUnkSexColor" Size="210, 26" Click="PanColor_Click" />
+            </TableRow>
+
+            <TableRow>
+              <comcom:GKSwatchPanel x:Name="panUnHusbandColor" LabelName="lblUnHusbandColor" Size="210, 26" Click="PanColor_Click" />
+            </TableRow>
+
+            <TableRow>
+              <comcom:GKSwatchPanel x:Name="panUnWifeColor" LabelName="lblUnWifeColor" Size="210, 26" Click="PanColor_Click" />
+            </TableRow>
+
+            <TableRow>
+              <StackLayout Orientation="Vertical">
+                <Label x:Name="lblChartFontTitle" />
+                <comcom:GKSwatchPanel x:Name="panChartFont" LabelName="lblChartFont" Size="210, 26" Click="panChartFont_Click" />
+              </StackLayout>
+            </TableRow>
+
+            <TableRow ScaleHeight="True" />
+
+          </TableLayout>
+        </GroupBox>
+
+      </StackLayout>
+
+      <GroupBox x:Name="grpSpacings">
+        <TableLayout Style="paddedTable">
+
+          <TableRow>
+            <Label x:Name="lblMargins" />
+            <NumericStepper x:Name="numMargins" MaxValue="120" MinValue="1" Width="60" Value="1" />
+          </TableRow>
+
+          <TableRow>
+            <Label x:Name="lblBranchDist" />
+            <NumericStepper x:Name="numBranchDist" MaxValue="120" MinValue="1" Width="60" Value="1" />
+          </TableRow>
+
+          <TableRow>
+            <Label x:Name="lblGenDist" />
+            <NumericStepper x:Name="numGenDist" MaxValue="120" MinValue="1" Width="60" Value="1" />
+          </TableRow>
+
+          <TableRow>
+            <Label x:Name="lblSpouseDist" />
+            <NumericStepper x:Name="numSpouseDist" MaxValue="120" MinValue="1" Width="60" Value="1" />
+          </TableRow>
+
+          <TableRow>
+            <Label x:Name="lblPadding" />
+            <NumericStepper x:Name="numPadding" MaxValue="20" MinValue="1" Width="60" Value="1" />
+          </TableRow>
+
+          <TableRow ScaleHeight="True" />
+
+        </TableLayout>
+      </GroupBox>
+
+    </TableRow>
+
+    <TableRow>
+      <StackLayout Spacing="4">
+        <CheckBox x:Name="chkUseExtraControls" />
+
+        <StackLayout Orientation="Horizontal" Spacing="4">
+          <Label x:Name="lblTextEffect" />
+          <ComboBox x:Name="cmbTextEffect" Width="200" ReadOnly="True" />
+        </StackLayout>
+      </StackLayout>
+
+      <StackLayout Spacing="4">
+        <TableLayout Style="paddedTable">
+
+          <TableRow>
+            <CheckBox x:Name="chkSeparateDepth" CheckedChanged="chkSeparateDepth_CheckedChanged" />
+          </TableRow>
+
+          <TableRow>
+            <Label x:Name="lblDefaultDepth" />
+            <NumericStepper x:Name="numDefaultDepth" MaxValue="9" MinValue="-1" Width="60" Value="-1" />
+          </TableRow>
+
+          <TableRow>
+            <Label x:Name="lblDefaultDepthAncestors" />
+            <NumericStepper x:Name="numDefaultDepthAncestors" MaxValue="9" MinValue="-1" Width="60" Value="-1" />
+          </TableRow>
+
+          <TableRow>
+            <Label x:Name="lblDefaultDepthDescendants" />
+            <NumericStepper x:Name="numDefaultDepthDescendants" MaxValue="9" MinValue="-1" Width="60" Value="-1" />
+          </TableRow>
+
+          <TableRow ScaleHeight="True" />
+
+        </TableLayout>
+
+      </StackLayout>
+    </TableRow>
+
+  </TableLayout>
+
+</comcom:WizardPage>

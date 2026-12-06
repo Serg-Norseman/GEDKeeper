@@ -7,18 +7,16 @@
  */
 
 using System;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using GKCore;
 using GKCore.Controllers;
 using GKCore.Design.Controls;
-using GKCore.Design.Graphics;
 using GKCore.Design.Views;
 using GKCore.Lists;
 using GKCore.Locales;
 using GKCore.Options;
 using GKUI.Components;
-using GKUI.Platform.Handlers;
+using GKUI.Forms.Options;
 
 namespace GKUI.Forms
 {
@@ -28,7 +26,7 @@ namespace GKUI.Forms
 
         ISheetList IOptionsDlg.EventTypesList
         {
-            get { return slEventTypes; }
+            get { return (ISheetList)GetControl("slEventTypes"); }
         }
 
         #endregion
@@ -41,18 +39,13 @@ namespace GKUI.Forms
             PageControl1.SelectedIndexChanged += PageControl_SelectedIndexChanged;
             accCategories.SelectedIndexChanged += AccCategories_SelectedIndexChanged;
 
-            lstPersonColumns.CheckBoxes = true;
-            numDefaultDepth.Minimum = -1;
-            numDefaultDepthAncestors.Minimum = -1;
-            numDefaultDepthDescendants.Minimum = -1;
-
             fController = new OptionsDlgController(this);
             fController.InitView(null);
             fController.UpdateView();
 
             BuildAccordion();
 
-            chkSeparateDepth_CheckedChanged(null, null);
+            fController.TreeDesignPage.ChangeSeparateDepth();
         }
 
         private void BuildAccordion()
@@ -108,86 +101,61 @@ namespace GKUI.Forms
 
         void IOptionsDlg.UpdateCircleChartsOptions()
         {
-            ancOptionsControl1.Options = fController.Options.CircleChartOptions;
-            ancOptionsControl1.UpdateControls();
+            pageAncCircle.Options = fController.Options.CircleChartOptions;
+            pageAncCircle.UpdateControls();
         }
 
         void IOptionsDlg.AcceptCircleChartsOptions()
         {
-            ancOptionsControl1.AcceptChanges();
-        }
-
-        private void chkExtendWomanSurnames_CheckedChanged(object sender, EventArgs e)
-        {
-            fController.ChangeExtendWomanSurnames();
-        }
-
-        private void PanColor_Click(object sender, EventArgs e)
-        {
-            fController.SelectLabColor(fController.GetControlHandler<ILabel>(sender as Label));
-        }
-
-        private async void panChartFont_Click(object sender, EventArgs e)
-        {
-            await ChangeFont(fController.Options.TreeChartOptions);
-            fController.UpdateTreeChartFont();
-        }
-
-        private async void panUIFont_Click(object sender, EventArgs e)
-        {
-            await ChangeFont(fController.Options);
-            fController.UpdateUIFont();
-        }
-
-        private async Task ChangeFont(IFontOptions opts)
-        {
-            var sdFont = new System.Drawing.Font(opts.DefFontName, opts.DefFontSize);
-            IFont font = new FontHandler(sdFont);
-            font = await AppHost.StdDialogs.SelectFont(font);
-            if (font != null) {
-                opts.DefFontName = font.Name;
-                opts.DefFontSize = (int)(Math.Round(font.Size));
-            }
-        }
-
-        private void btnColumnUp_Click(object sender, EventArgs e)
-        {
-            fController.MoveColumnUp();
-        }
-
-        private void btnColumnDown_Click(object sender, EventArgs e)
-        {
-            fController.MoveColumnDown();
+            pageAncCircle.AcceptChanges();
         }
 
         private void btnResetDefaults_Click(object sender, EventArgs e)
         {
             var page = PageControl1.SelectedTab;
 
-            if (page == pageComOther || page == pageComBackup) {
-                // common, backup
-                fController.ResetCommonOptions();
-            } else if (page == pageGEDCOM || page == pageSpecials) {
-                // gedcom, specials
-                fController.ResetSpecialsOptions();
+            if (page == pageComOther) {
+                // common
+                fController.CommonPage.ResetDefaults();
+            } else if (page == pageComBackup) {
+                // backup
+                fController.BackupPage.ResetDefaults();
+            } else if (page == pageGEDCOM) {
+                // gedcom
+                fController.GEDCOMPage.ResetDefaults();
             } else if (page == pageMultimedia) {
                 // multimedia
-                fController.ResetMediaOptions();
-            } else if (page == pageTreePersons || page == pageTreeDesign) {
-                // tree charts
-                fController.ResetTreeChartsOptions();
+                fController.MediaPage.ResetDefaults();
+            } else if (page == pageTreePersons) {
+                // tree persons
+                fController.TreePersonsPage.ResetDefaults();
+            } else if (page == pageTreeDesign) {
+                // tree design
+                fController.TreeDesignPage.ResetDefaults();
             } else if (page == pageAncCircle) {
                 // circle
                 fController.ResetCircleChartsOptions();
-            } else if (page == pageViewCommon || page == pageNames || page == pageNavigation || page == pageGeo) {
-                // interface
-                fController.ResetInterfaceOptions();
+            } else if (page == pageViewCommon) {
+                // common view
+                fController.ViewCommonPage.ResetDefaults();
+            } else if (page == pageNames) {
+                // names
+                fController.NamesPage.ResetDefaults();
+            } else if (page == pageNavigation) {
+                // navigation
+                fController.NavigationPage.ResetDefaults();
+            } else if (page == pageGeo) {
+                // geo
+                fController.GeoPage.ResetDefaults();
             } else if (page == pageViewPersons) {
                 // individuals
-                fController.ResetColumnsList();
+                fController.ColumnsPage.ResetDefaults();
             } else if (page == pagePedigree) {
                 // pedigrees
-                fController.ResetPedigreesOptions();
+                fController.PedigreePage.ResetDefaults();
+            } else if (page == pageSpecials) {
+                // specials
+                fController.SpecialsPage.ResetDefaults();
             }
         }
 
@@ -236,54 +204,32 @@ namespace GKUI.Forms
             fController.SetLocale();
         }
 
-        private void chkTreeChartOption_CheckedChanged(object sender, EventArgs e)
-        {
-            fController.ChangeTreeChartOption();
-        }
-
-        private void chkSeparateDepth_CheckedChanged(object sender, EventArgs e)
-        {
-            fController.ChangeSeparateDepth();
-        }
-
-        private void rgFNPFormat_CheckedChanged(object sender, EventArgs e)
-        {
-            // prevent triggering on incomplete initialization
-            if (fController != null) {
-                fController.ChangeFNPFormat();
-            }
-        }
-
         public override bool SkipTheme(IDisposable component)
         {
-            if (component == panMaleColor || component == panFemaleColor || component == panUnkSexColor || component == panUnHusbandColor || component == panUnWifeColor) {
-                return true;
-            }
-
-            // FIXME: temporariry hack for AncCircleOptions control
+            // color swatches carry runtime-assigned colors (tree design, ancestors circle pages)
             if (component is Control control) {
-                string compName = control.Name;
-                if (compName == "acbLine" || compName == "acbBack" || compName == "acbText" || compName == "acb7" || compName == "acb6" ||
-                    compName == "acb5" || compName == "acb4" || compName == "acb3" || compName == "acb2" || compName == "acb1" ||
-                    compName == "acb0") {
-                    return true;
+                switch (control.Name) {
+                    case "panMaleColor":
+                    case "panFemaleColor":
+                    case "panUnkSexColor":
+                    case "panUnHusbandColor":
+                    case "panUnWifeColor":
+                    case "acb0":
+                    case "acb1":
+                    case "acb2":
+                    case "acb3":
+                    case "acb4":
+                    case "acb5":
+                    case "acb6":
+                    case "acb7":
+                    case "acbText":
+                    case "acbBack":
+                    case "acbLine":
+                        return true;
                 }
             }
 
             return false;
-        }
-
-        private void chkExtBackupEnabled_CheckedChanged(object sender, EventArgs e)
-        {
-            // prevent triggering on incomplete initialization
-            if (fController != null) {
-                fController.CheckExtBackup();
-            }
-        }
-
-        private void btnExtBackupFolderChoose_Click(object sender, EventArgs e)
-        {
-            fController.SelectExtBackupFolder();
         }
     }
 }

@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsNamesPage">
+
+    <ScrollView>
+        <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
+
+            <comcom:GroupBox x:Name="rgFNPFormat">
+                <comcom:RadioButtonGroupView Spacing="4">
+                    <comcom:RadioButton x:Name="radS_N_P" Checked="rgFNPFormat_CheckedChanged" />
+                    <comcom:RadioButton x:Name="radS_NP" Checked="rgFNPFormat_CheckedChanged" />
+                    <comcom:RadioButton x:Name="radSNP" Checked="rgFNPFormat_CheckedChanged" />
+                    <comcom:CheckBox x:Name="chkSurnameFirstInOrder" />
+                    <comcom:CheckBox x:Name="chkFirstCapitalLetterInNames" />
+                    <comcom:CheckBox x:Name="chkSurnameInCapitals" />
+                </comcom:RadioButtonGroupView>
+            </comcom:GroupBox>
+
+            <comcom:GroupBox x:Name="grpAdvancedNames">
+                <comcom:RadioButtonGroupView Spacing="4">
+                    <comcom:CheckBox x:Name="chkExtendWomanSurnames" CheckChanged="chkExtendWomanSurnames_CheckedChanged" />
+                    <comcom:RadioButton x:Name="radMaiden_Married" />
+                    <comcom:RadioButton x:Name="radMarried_Maiden" />
+                    <comcom:RadioButton x:Name="radMaiden" />
+                    <comcom:RadioButton x:Name="radMarried" />
+                    <comcom:CheckBox x:Name="chkSimpleSingleSurnames" />
+                </comcom:RadioButtonGroupView>
+            </comcom:GroupBox>
+
+        </StackLayout>
+    </ScrollView>
+
+</opt:OptionsBasePage>

@@ -29,6 +29,7 @@
 		}
 	],
 	"settings": {
-		"dotnet.preferCSharpExtension": true
+		"dotnet.preferCSharpExtension": true,
+		"dotnet.defaultSolution": "GKv3/GEDKeeper3exp.sln"
 	}
 }

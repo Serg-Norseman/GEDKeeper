@@ -7,20 +7,16 @@
  */
 
 using System;
-using System.Threading.Tasks;
-using Eto.Drawing;
 using Eto.Forms;
 using Eto.Serialization.Xaml;
 using GKCore;
 using GKCore.Controllers;
-using GKCore.Design.Controls;
-using GKCore.Design.Graphics;
 using GKCore.Design.Views;
 using GKCore.Lists;
 using GKCore.Locales;
 using GKCore.Options;
 using GKUI.Components;
-using GKUI.Platform.Handlers;
+using GKUI.Forms.Options;
 
 namespace GKUI.Forms
 {
@@ -31,35 +27,24 @@ namespace GKUI.Forms
 
         private GKAccordion accCategories;
         private WizardPages wizPages;
-        private WizardPage pageComOther;
-        private WizardPage pageComBackup;
-        private WizardPage pageGEDCOM;
-        private WizardPage pageMultimedia;
-        private WizardPage pageTreePersons;
-        private WizardPage pageTreeDesign;
-        private WizardPage pageAncCircle;
-        private WizardPage pageViewCommon;
-        private WizardPage pageNames;
-        private WizardPage pageViewPersons;
-        private WizardPage pageNavigation;
-        private WizardPage pageGeo;
-        private WizardPage pagePedigree;
-        private WizardPage pageFamilyBook;
-        private WizardPage pageSpecials;
-        private WizardPage pageEventTypes;
-        private WizardPage pagePlugins;
-        private GKSwatchPanel panMaleColor;
-        private GKSwatchPanel panFemaleColor;
-        private GKSwatchPanel panUnkSexColor;
-        private GKSwatchPanel panUnHusbandColor;
-        private GKSwatchPanel panUnWifeColor;
+        private OptionsCommonPage pageComOther;
+        private OptionsBackupPage pageComBackup;
+        private OptionsGEDCOMPage pageGEDCOM;
+        private OptionsMediaPage pageMultimedia;
+        private OptionsTreePersonsPage pageTreePersons;
+        private OptionsTreeDesignPage pageTreeDesign;
+        private OptionsAncCirclePage pageAncCircle;
+        private OptionsViewCommonPage pageViewCommon;
+        private OptionsNamesPage pageNames;
+        private OptionsColumnsPage pageViewPersons;
+        private OptionsNavigationPage pageNavigation;
+        private OptionsGeoPage pageGeo;
+        private OptionsPedigreePage pagePedigree;
+        private OptionsFamilyBookPage pageFamilyBook;
+        private OptionsSpecialsPage pageSpecials;
+        private OptionsEventTypesPage pageEventTypes;
+        private OptionsPluginsPage pagePlugins;
         private Button btnResetDefaults;
-        private GroupBox rgFNPFormat;
-        private GroupBox grpDateFormat;
-        private GroupBox grpPedigreeFormat;
-        private GroupBox grpFileBackup;
-        private GroupBox grpAdvancedNames;
-        private GKUI.Components.ACOptionsControl ancOptionsControl1;
         private GKSheetList slEventTypes;
 
 #pragma warning restore CS0169, CS0649, IDE0044, IDE0051
@@ -80,12 +65,6 @@ namespace GKUI.Forms
         {
             XamlReader.Load(this);
 
-            UIHelper.FixRadioButtons(this, grpFileBackup);
-            UIHelper.FixRadioButtons(this, rgFNPFormat);
-            UIHelper.FixRadioButtons(this, grpDateFormat);
-            UIHelper.FixRadioButtons(this, grpAdvancedNames);
-            UIHelper.FixRadioButtons(this, grpPedigreeFormat);
-
             wizPages.SelectedIndexChanged += PageControl_SelectedIndexChanged;
             accCategories.SelectedItemChanged += AccCategories_SelectedItemChanged;
 
@@ -95,7 +74,7 @@ namespace GKUI.Forms
 
             BuildAccordion();
 
-            chkSeparateDepth_CheckedChanged(null, null);
+            fController.TreeDesignPage.ChangeSeparateDepth();
         }
 
         private void BuildAccordion()
@@ -154,90 +133,64 @@ namespace GKUI.Forms
 
         void IOptionsDlg.UpdateCircleChartsOptions()
         {
-            ancOptionsControl1.Options = fController.Options.CircleChartOptions;
-            ancOptionsControl1.UpdateControls();
+            pageAncCircle.Options = fController.Options.CircleChartOptions;
+            pageAncCircle.UpdateControls();
         }
 
         void IOptionsDlg.AcceptCircleChartsOptions()
         {
-            ancOptionsControl1.AcceptChanges();
-        }
-
-        private void chkExtendWomanSurnames_CheckedChanged(object sender, EventArgs e)
-        {
-            fController.ChangeExtendWomanSurnames();
-        }
-
-        private void PanColor_Click(object sender, EventArgs e)
-        {
-            var swatch = (GKSwatchPanel)sender;
-            fController.SelectLabColor(fController.GetControlHandler<ILabel>(swatch.Label));
-        }
-
-        private async void panChartFont_Click(object sender, EventArgs e)
-        {
-            await ChangeFont(fController.Options.TreeChartOptions);
-            fController.UpdateTreeChartFont();
-        }
-
-        private async void panUIFont_Click(object sender, EventArgs e)
-        {
-            await ChangeFont(fController.Options);
-            fController.UpdateUIFont();
-        }
-
-        private async Task ChangeFont(IFontOptions opts)
-        {
-            var sdFont = new Font(opts.DefFontName, opts.DefFontSize);
-            IFont font = new FontHandler(sdFont);
-            font = await AppHost.StdDialogs.SelectFont(font);
-            if (font != null) {
-                opts.DefFontName = font.Name;
-                opts.DefFontSize = (int)(Math.Round(font.Size));
-            }
-        }
-
-        private void btnColumnUp_Click(object sender, EventArgs e)
-        {
-            fController.MoveColumnUp();
-        }
-
-        private void btnColumnDown_Click(object sender, EventArgs e)
-        {
-            fController.MoveColumnDown();
+            pageAncCircle.AcceptChanges();
         }
 
         private void btnResetDefaults_Click(object sender, EventArgs e)
         {
             var page = wizPages.SelectedPage;
 
-            if (page == pageComOther || page == pageComBackup) {
-                // common, backup
-                fController.ResetCommonOptions();
-            } else if (page == pageGEDCOM || page == pageSpecials) {
-                // gedcom, specials
-                fController.ResetSpecialsOptions();
+            if (page == pageComOther) {
+                // common
+                fController.CommonPage.ResetDefaults();
+            } else if (page == pageComBackup) {
+                // backup
+                fController.BackupPage.ResetDefaults();
+            } else if (page == pageGEDCOM) {
+                // gedcom
+                fController.GEDCOMPage.ResetDefaults();
             } else if (page == pageMultimedia) {
                 // multimedia
-                fController.ResetMediaOptions();
-            } else if (page == pageTreePersons || page == pageTreeDesign) {
-                // tree charts
-                fController.ResetTreeChartsOptions();
+                fController.MediaPage.ResetDefaults();
+            } else if (page == pageTreePersons) {
+                // tree persons
+                fController.TreePersonsPage.ResetDefaults();
+            } else if (page == pageTreeDesign) {
+                // tree design
+                fController.TreeDesignPage.ResetDefaults();
             } else if (page == pageAncCircle) {
                 // circle
                 fController.ResetCircleChartsOptions();
-            } else if (page == pageViewCommon || page == pageNames || page == pageNavigation || page == pageGeo) {
-                // interface
-                fController.ResetInterfaceOptions();
+            } else if (page == pageViewCommon) {
+                // common view
+                fController.ViewCommonPage.ResetDefaults();
+            } else if (page == pageNames) {
+                // names
+                fController.NamesPage.ResetDefaults();
+            } else if (page == pageNavigation) {
+                // navigation
+                fController.NavigationPage.ResetDefaults();
+            } else if (page == pageGeo) {
+                // geo
+                fController.GeoPage.ResetDefaults();
             } else if (page == pageViewPersons) {
                 // individuals
-                fController.ResetColumnsList();
+                fController.ColumnsPage.ResetDefaults();
             } else if (page == pagePedigree) {
                 // pedigrees
-                fController.ResetPedigreesOptions();
+                fController.PedigreePage.ResetDefaults();
             } else if (page == pageFamilyBook) {
                 // family book
-                fController.ResetFamilyBookOptions();
+                fController.FamilyBookPage.ResetDefaults();
+            } else if (page == pageSpecials) {
+                // specials
+                fController.SpecialsPage.ResetDefaults();
             }
         }
 
@@ -286,63 +239,19 @@ namespace GKUI.Forms
             fController.SetLocale();
         }
 
-        private void chkOtherOption_CheckedChanged(object sender, EventArgs e)
-        {
-            fController.ChangeOtherOption();
-        }
-
-        private void chkTreeChartOption_CheckedChanged(object sender, EventArgs e)
-        {
-            fController.ChangeTreeChartOption();
-        }
-
-        private void chkSeparateDepth_CheckedChanged(object sender, EventArgs e)
-        {
-            fController.ChangeSeparateDepth();
-        }
-
-        private void rgFNPFormat_CheckedChanged(object sender, EventArgs e)
-        {
-            // prevent triggering on incomplete initialization
-            if (fController != null) {
-                fController.ChangeFNPFormat();
-            }
-        }
-
         public override bool SkipTheme(IDisposable component)
         {
             if (component == accCategories) {
                 return true;
             }
 
-            if (component == panMaleColor || component == panFemaleColor || component == panUnkSexColor || component == panUnHusbandColor || component == panUnWifeColor) {
+            // swatches carry runtime-assigned colors (tree design, ancestors circle, font pages);
+            // the early return also protects their inner caption labels from ThemeLabelHandler
+            if (component is GKSwatchPanel) {
                 return true;
             }
 
-            // FIXME: temporariry hack for AncCircleOptions control
-            if (component is Control control) {
-                string compName = control.ID; // FIXME: change x:Name to ID for ACOptionsControl.xeto
-                if (compName == "acbLine" || compName == "acbBack" || compName == "acbText" || compName == "acb7" || compName == "acb6" ||
-                    compName == "acb5" || compName == "acb4" || compName == "acb3" || compName == "acb2" || compName == "acb1" ||
-                    compName == "acb0") {
-                    return true;
-                }
-            }
-
             return false;
-        }
-
-        private void chkExtBackupEnabled_CheckedChanged(object sender, EventArgs e)
-        {
-            // prevent triggering on incomplete initialization
-            if (fController != null) {
-                fController.CheckExtBackup();
-            }
-        }
-
-        private void btnExtBackupFolderChoose_Click(object sender, EventArgs e)
-        {
-            fController.SelectExtBackupFolder();
         }
     }
 }

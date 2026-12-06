@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comcom:WizardPage xmlns="http://schema.picoe.ca/eto.forms" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:comcom="clr-namespace:GKUI.Components;assembly=GKComponents"
+  x:Class="GKUI.Forms.Options.OptionsViewCommonPage" Padding="4">
+
+  <StackLayout Style="vertListStack">
+    <GroupBox x:Name="grpDateFormat">
+      <StackLayout Style="vertListStack">
+
+        <RadioButton x:Name="radDMY">DD.MM.YYYY</RadioButton>
+        <RadioButton x:Name="radYMD">YYYY.MM.DD</RadioButton>
+        <StackLayoutItem />
+        <CheckBox x:Name="chkShowDatesSigns" />
+        <CheckBox x:Name="chkShowDatesCalendar" />
+        <CheckBox x:Name="chkLocalizedCalendarSignatures" />
+        <CheckBox x:Name="chkShortenDateRanges" />
+
+      </StackLayout>
+    </GroupBox>
+
+    <StackLayout Style="vertListStack">
+
+      <CheckBox x:Name="chkPlacesWithAddress" />
+      <StackLayoutItem />
+      <CheckBox x:Name="chkHighlightUnparented" />
+      <CheckBox x:Name="chkHighlightUnmarried" />
+      <StackLayoutItem />
+      <CheckBox x:Name="chkAutoSortChildren" />
+      <CheckBox x:Name="chkAutoSortSpouses" />
+      <CheckBox x:Name="chkAutoSortEvents" />
+      <StackLayoutItem />
+      <CheckBox x:Name="chkShowNumberOfSubstructures" />
+
+      <StackLayout Orientation="Vertical">
+        <Label x:Name="lblUIFontTitle" />
+        <comcom:GKSwatchPanel x:Name="panUIFont" LabelName="lblUIFont" Size="210, 26" Click="panUIFont_Click" />
+        <CheckBox x:Name="chkOverrideThemesFont" />
+      </StackLayout>
+
+    </StackLayout>
+
+    <StackLayoutItem Expand="True" />
+  </StackLayout>
+
+</comcom:WizardPage>

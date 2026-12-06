@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsGeoPage">
+
+    <StackLayout Orientation="Vertical" Padding="4" Spacing="8">
+
+        <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto">
+            <Label x:Name="lblGeocoder" Grid.Column="0" Grid.Row="1" />
+            <comcom:GKComboBox x:Name="cmbGeocoder" Grid.Column="1" Grid.Row="1" />
+
+            <Label x:Name="lblGeoSearchCountry" Grid.Column="0" Grid.Row="2" />
+            <comcom:GKComboBox x:Name="cmbGeoSearchCountry" Grid.Column="1" Grid.Row="2" />
+        </Grid>
+
+        <comcom:CheckBox x:Name="chkExtendedLocations" />
+        <comcom:CheckBox x:Name="chkELAbbreviatedNames" Margin="20,0,0,0" />
+        <comcom:CheckBox x:Name="chkReversePlacesOrder" />
+        <comcom:CheckBox x:Name="chkSearchPlacesWithoutCoords" />
+
+    </StackLayout>
+
+</opt:OptionsBasePage>

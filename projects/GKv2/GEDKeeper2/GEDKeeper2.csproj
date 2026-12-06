@@ -53,12 +53,6 @@
       <Link>GlobalSuppressions.cs</Link>
     </Compile>
     <Compile Include="GKProgram.cs" />
-    <Compile Include="GKUI\Components\ACOptionsControl.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="GKUI\Components\ACOptionsControl.Designer.cs">
-      <DependentUpon>ACOptionsControl.cs</DependentUpon>
-    </Compile>
     <Compile Include="GKUI\Forms\AboutDlg.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -226,6 +220,105 @@
     </Compile>
     <Compile Include="GKUI\Forms\NoteEditDlgEx.Designer.cs">
       <DependentUpon>NoteEditDlgEx.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsAncCirclePage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsAncCirclePage.Designer.cs">
+      <DependentUpon>OptionsAncCirclePage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsBackupPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsBackupPage.Designer.cs">
+      <DependentUpon>OptionsBackupPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsBasePage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsColumnsPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsColumnsPage.Designer.cs">
+      <DependentUpon>OptionsColumnsPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsCommonPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsCommonPage.Designer.cs">
+      <DependentUpon>OptionsCommonPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsEventTypesPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsEventTypesPage.Designer.cs">
+      <DependentUpon>OptionsEventTypesPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsGEDCOMPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsGEDCOMPage.Designer.cs">
+      <DependentUpon>OptionsGEDCOMPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsGeoPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsGeoPage.Designer.cs">
+      <DependentUpon>OptionsGeoPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsMediaPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsMediaPage.Designer.cs">
+      <DependentUpon>OptionsMediaPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsNamesPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsNamesPage.Designer.cs">
+      <DependentUpon>OptionsNamesPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsNavigationPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsNavigationPage.Designer.cs">
+      <DependentUpon>OptionsNavigationPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsPedigreePage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsPedigreePage.Designer.cs">
+      <DependentUpon>OptionsPedigreePage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsPluginsPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsPluginsPage.Designer.cs">
+      <DependentUpon>OptionsPluginsPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsSpecialsPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsSpecialsPage.Designer.cs">
+      <DependentUpon>OptionsSpecialsPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsTreeDesignPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsTreeDesignPage.Designer.cs">
+      <DependentUpon>OptionsTreeDesignPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsTreePersonsPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsTreePersonsPage.Designer.cs">
+      <DependentUpon>OptionsTreePersonsPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsViewCommonPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsViewCommonPage.Designer.cs">
+      <DependentUpon>OptionsViewCommonPage.cs</DependentUpon>
     </Compile>
     <Compile Include="GKUI\Forms\OptionsDlg.cs">
       <SubType>Form</SubType>

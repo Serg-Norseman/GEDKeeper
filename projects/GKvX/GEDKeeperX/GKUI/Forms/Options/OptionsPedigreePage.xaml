@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsPedigreePage">
+
+    <ScrollView>
+        <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
+
+            <comcom:GroupBox x:Name="grpPedigree">
+                <StackLayout Orientation="Vertical" Spacing="4">
+
+                    <comcom:GroupBox x:Name="grpPedigreeFormat">
+                        <comcom:RadioButtonGroupView Spacing="4">
+                            <comcom:RadioButton x:Name="radExcess" />
+                            <comcom:RadioButton x:Name="radCompact" />
+                        </comcom:RadioButtonGroupView>
+                    </comcom:GroupBox>
+
+                    <comcom:CheckBox x:Name="chkAttributes" />
+                    <comcom:CheckBox x:Name="chkNotes" />
+                    <comcom:CheckBox x:Name="chkSources" />
+                    <comcom:CheckBox x:Name="chkSourcePages" Margin="20,0,0,0" />
+                    <comcom:CheckBox x:Name="chkSourceCitations" Margin="20,0,0,0" />
+                    <comcom:CheckBox x:Name="chkGenerations" />
+                    <comcom:CheckBox x:Name="chkPortraits" />
+                    <comcom:CheckBox x:Name="chkAssociations" />
+
+                    <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto">
+                        <Label x:Name="lblAscendNumbering" Grid.Column="0" Grid.Row="0" />
+                        <comcom:GKComboBox x:Name="cmbAscendNumbering" Grid.Column="1" Grid.Row="0" />
+
+                        <Label x:Name="lblDescendNumbering" Grid.Column="0" Grid.Row="1" />
+                        <comcom:GKComboBox x:Name="cmbDescendNumbering" Grid.Column="1" Grid.Row="1" />
+                    </Grid>
+
+                </StackLayout>
+            </comcom:GroupBox>
+
+        </StackLayout>
+    </ScrollView>
+
+</opt:OptionsBasePage>

@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsBackupPage">
+
+    <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
+
+        <comcom:GroupBox x:Name="groupBox1">
+            <StackLayout Orientation="Vertical" Spacing="4">
+
+                <comcom:GroupBox x:Name="grpFileBackup">
+                    <comcom:RadioButtonGroupView Spacing="4">
+                        <comcom:RadioButton x:Name="radFBNone" />
+                        <comcom:RadioButton x:Name="radFBOnlyPrev" />
+                        <comcom:RadioButton x:Name="radFBEachRevision" />
+                    </comcom:RadioButtonGroupView>
+                </comcom:GroupBox>
+
+                <StackLayout Orientation="Horizontal" Spacing="4">
+                    <comcom:CheckBox x:Name="chkAutosave" />
+                    <comcom:NumericStepper x:Name="numASMin" MaxValue="120" MinValue="1" WidthRequest="60" Value="1" />
+                    <Label x:Name="lblMinutes" />
+                </StackLayout>
+
+                <StackLayout Orientation="Horizontal" Spacing="4">
+                    <Label x:Name="lblBackupRevisionsMaxCount" />
+                    <comcom:NumericStepper x:Name="numBackupRevisionsMaxCount" MaxValue="1000" MinValue="0" WidthRequest="80" Value="0" />
+                </StackLayout>
+
+            </StackLayout>
+        </comcom:GroupBox>
+
+    </StackLayout>
+
+</opt:OptionsBasePage>

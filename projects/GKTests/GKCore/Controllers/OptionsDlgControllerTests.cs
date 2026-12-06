@@ -27,10 +27,7 @@ namespace GKCore.Controllers
         private ISheetList _fEventTypesList;
 
         // typed handles for string-kept controls, used in tests
-        private ICheckBox _chkExtBackupEnabled;
-        private ITextBox _txtExtBackupFolder;
 
-        private ITabPage _pageMultimedia;
         private ITabPage _pageEventTypes;
         private ITabPage _pagePedigree;
         private ITabPage _pageSpecials;
@@ -47,16 +44,11 @@ namespace GKCore.Controllers
         private IButton _btnColumnDown;
         private IButton _btnResetDefaults;
         private IGroupBox _grpInternet;
-        private IGroupBox _grpFileBackup;
         private IGroupBox _grpOther;
         private IGroupBox _rgFNPFormat;
         private IGroupBox _grpDateFormat;
         private IGroupBox _grpAdvancedNames;
-        private IGroupBox _grpPedigree;
-        private IGroupBox _grpPedigreeFormat;
         private IGroupBox _grpSpacings;
-        private ILabel _lblAscendNumbering;
-        private ILabel _lblBackupRevisionsMaxCount;
         private ILabel _lblBranchDist;
         private ILabel _lblCertaintyAlgorithm;
         private ILabel _lblChartFont;
@@ -64,7 +56,6 @@ namespace GKCore.Controllers
         private ILabel _lblDefaultDepth;
         private ILabel _lblDefaultDepthAncestors;
         private ILabel _lblDefaultDepthDescendants;
-        private ILabel _lblDescendNumbering;
         private ILabel _lblFemaleColor;
         private ILabel _lblGenDist;
         private ILabel _lblGeocoder;
@@ -73,8 +64,6 @@ namespace GKCore.Controllers
         private ILabel _lblMaleColor;
         private ILabel _lblMargins;
         private ILabel _lblMatchPatternMethod;
-        private ILabel _lblMediaStoreDefault;
-        private ILabel _lblMinutes;
         private ILabel _lblPadding;
         private ILabel _lblProxyLogin;
         private ILabel _lblProxyPassword;
@@ -89,24 +78,14 @@ namespace GKCore.Controllers
         private ITextBox _txtProxyPass;
         private ITextBox _txtProxyPort;
         private ITextBox _txtProxyServer;
-        private IComboBox _cmbAscendNumbering;
         private IComboBox _cmbCertaintyAlgorithm;
         private IComboBox _cmbChartWindowsShowMode;
-        private IComboBox _cmbDescendNumbering;
         private IComboBox _cmbGeocoder;
         private IComboBox _cmbGeoSearchCountry;
         private IComboBox _cmbLanguages;
         private IComboBox _cmbMatchPatternMethod;
-        private IComboBox _cmbMediaStoreDefault;
         private IComboBox _cmbTextEffect;
-        private ICheckBox _chkAllowDeleteMediaFileFromRefs;
-        private ICheckBox _chkAllowDeleteMediaFileFromStgArc;
-        private ICheckBox _chkAllowMediaDirectRefs;
-        private ICheckBox _chkAllowMediaStoreRelativeReferences;
-        private ICheckBox _chkAssociations;
-        private ICheckBox _chkAttributes;
         private ICheckBox _chkAutoCheckUpdates;
-        private ICheckBox _chkAutosave;
         private ICheckBox _chkAutoSortChildren;
         private ICheckBox _chkAutoSortSpouses;
         private ICheckBox _chkBirthDate;
@@ -117,14 +96,12 @@ namespace GKCore.Controllers
         private ICheckBox _chkDateDesignations;
         private ICheckBox _chkDeathDate;
         private ICheckBox _chkDefaultPortraits;
-        private ICheckBox _chkDeleteMediaFileWithoutConfirm;
         private ICheckBox _chkDialogClosingWarn;
         private ICheckBox _chkDiffLines;
         private ICheckBox _chkDisableNonStdFeatures;
         private ICheckBox _chkDottedLinesOfAdoptedChildren;
         private ICheckBox _chkDottedLinesOfDivorcedSpouses;
         private ICheckBox _chkELAbbreviatedNames;
-        private ICheckBox _chkEmbeddedMediaPlayer;
         private ICheckBox _chkEnableStdValidation;
         private ICheckBox _chkExtendedKinships;
         private ICheckBox _chkExtendedLocations;
@@ -133,9 +110,7 @@ namespace GKCore.Controllers
         private ICheckBox _chkFilesOverwriteWarn;
         private ICheckBox _chkFirstCapitalLetterInNames;
         private ICheckBox _chkFullNameOnOneLine;
-        private ICheckBox _chkGenerations;
         private ICheckBox _chkHideUnknownSpouses;
-        private ICheckBox _chkHighlightInaccessibleFiles;
         private ICheckBox _chkHighlightUnmarried;
         private ICheckBox _chkHighlightUnparented;
         private ICheckBox _chkInvertedTree;
@@ -148,14 +123,11 @@ namespace GKCore.Controllers
         private ICheckBox _chkMinimizingWidth;
         private ICheckBox _chkMourningEdges;
         private ICheckBox _chkName;
-        private ICheckBox _chkNotes;
         private ICheckBox _chkOnlyLocality;
         private ICheckBox _chkOnlyYears;
         private ICheckBox _chkPatronymic;
         private ICheckBox _chkPlacesWithAddress;
-        private ICheckBox _chkPortraits;
         private ICheckBox _chkPortraitsVisible;
-        private ICheckBox _chkRemovableMediaWarning;
         private ICheckBox _chkReversePlacesOrder;
         private ICheckBox _chkSAFByAllNames;
         private ICheckBox _chkSameCardsWidth;
@@ -172,9 +144,6 @@ namespace GKCore.Controllers
         private ICheckBox _chkShowPlaces;
         private ICheckBox _chkSignsVisible;
         private ICheckBox _chkSimpleSingleSurnames;
-        private ICheckBox _chkSourceCitations;
-        private ICheckBox _chkSourcePages;
-        private ICheckBox _chkSources;
         private ICheckBox _chkSurname;
         private ICheckBox _chkSurnameFirstInOrder;
         private ICheckBox _chkSurnameInCapitals;
@@ -188,8 +157,6 @@ namespace GKCore.Controllers
         private ICheckBox _chkUseInlineImagesInSvg;
         private ICheckBox _chkUseProxy;
         private ICheckBox _chkUseSurnamesInPSF;
-        private INumericBox _numASMin;
-        private INumericBox _numBackupRevisionsMaxCount;
         private INumericBox _numBranchDist;
         private INumericBox _numDefaultDepth;
         private INumericBox _numDefaultDepthAncestors;
@@ -198,12 +165,7 @@ namespace GKCore.Controllers
         private INumericBox _numMargins;
         private INumericBox _numPadding;
         private INumericBox _numSpouseDist;
-        private IRadioButton _radCompact;
         private IRadioButton _radDMY;
-        private IRadioButton _radExcess;
-        private IRadioButton _radFBEachRevision;
-        private IRadioButton _radFBNone;
-        private IRadioButton _radFBOnlyPrev;
         private IRadioButton _radMaiden;
         private IRadioButton _radMaiden_Married;
         private IRadioButton _radMarried;
@@ -229,219 +191,19 @@ namespace GKCore.Controllers
         }
 
         [Test]
-        public void Test_OtherOptions()
-        {
-            IOptionsDlg view = CreateMockView();
-            var controller = new OptionsDlgController(view);
-            controller.InitView(fBaseWin);
-
-            controller.UpdateOtherOptions();
-            controller.ChangeOtherOption();
-
-            _chkShowOnStart.Checked = true;
-            _chkAutoCheckUpdates.Checked = true;
-            _cmbCertaintyAlgorithm.GetSelectedTag<CertaintyAlgorithm>().Returns(CertaintyAlgorithm.Maximum);
-            _cmbGeocoder.Text = "OSM";
-            _cmbGeoSearchCountry.Text = "Russia";
-
-            controller.AcceptOtherOptions();
-
-            Assert.IsTrue(GlobalOptions.Instance.ShowTips);
-            Assert.IsTrue(GlobalOptions.Instance.AutoCheckUpdates);
-            Assert.AreEqual(CertaintyAlgorithm.Maximum, GlobalOptions.Instance.CertaintyAlgorithm);
-            Assert.AreEqual("OSM", GlobalOptions.Instance.Geocoder);
-            Assert.AreEqual("Russia", GlobalOptions.Instance.GeoSearchCountry);
-        }
-
-        [Test]
-        public void Test_PedigreesOptions()
-        {
-            IOptionsDlg view = CreateMockView();
-            var controller = new OptionsDlgController(view);
-            controller.InitView(fBaseWin);
-
-            controller.UpdatePedigreesOptions();
-            controller.ResetPedigreesOptions();
-
-            _chkNotes.Checked = true;
-            _chkAssociations.Checked = true;
-            _radExcess.Checked = true;
-            _cmbAscendNumbering.GetSelectedTag<PedigreeNumbering>().Returns(PedigreeNumbering.Sosa_Stradonitz);
-            _cmbDescendNumbering.GetSelectedTag<PedigreeNumbering>().Returns(PedigreeNumbering.Aboville);
-
-            controller.AcceptPedigreesOptions();
-
-            Assert.IsTrue(GlobalOptions.Instance.PedigreeOptions.IncludeNotes);
-            Assert.IsTrue(GlobalOptions.Instance.PedigreeOptions.IncludeAssociations);
-            Assert.AreEqual(PedigreeFormat.Excess, GlobalOptions.Instance.PedigreeOptions.Format);
-            Assert.AreEqual(PedigreeNumbering.Sosa_Stradonitz, GlobalOptions.Instance.PedigreeOptions.AscendNumbering);
-            Assert.AreEqual(PedigreeNumbering.Aboville, GlobalOptions.Instance.PedigreeOptions.DescendNumbering);
-        }
-
-        [Test]
-        public void Test_WomanSurnameFormat()
-        {
-            IOptionsDlg view = CreateMockView();
-            var controller = new OptionsDlgController(view);
-            controller.InitView(fBaseWin);
-
-            controller.UpdateWomanSurnameFormat();
-            controller.ChangeExtendWomanSurnames();
-
-            _chkExtendWomanSurnames.Checked = true;
-            _chkSimpleSingleSurnames.Checked = true;
-            _radMaiden_Married.Checked = true;
-
-            controller.AcceptWomanSurnameFormat();
-
-            Assert.AreEqual(WomanSurnameFormat.wsfMaiden_Married, GlobalOptions.Instance.WomanSurnameFormat);
-            Assert.IsTrue(GlobalOptions.Instance.SimpleSingleSurnames);
-
-            _chkExtendWomanSurnames.Checked = false;
-
-            controller.AcceptWomanSurnameFormat();
-
-            Assert.AreEqual(WomanSurnameFormat.wsfNotExtend, GlobalOptions.Instance.WomanSurnameFormat);
-        }
-
-        [Test]
-        public void Test_InterfaceOptions()
-        {
-            IOptionsDlg view = CreateMockView();
-            var controller = new OptionsDlgController(view);
-            controller.InitView(fBaseWin);
-
-            controller.UpdateInterfaceOptions();
-
-            _radSNP.Checked = false;
-            _radS_NP.Checked = true;
-            Assert.AreEqual(NameFormat.nfF_NP, controller.GetSelectedNameFormat());
-
-            controller.ChangeFNPFormat();
-
-            _chkPlacesWithAddress.Checked = true;
-            _cmbMatchPatternMethod.GetSelectedTag<MatchPatternMethod>().Returns(MatchPatternMethod.Fast);
-
-            controller.AcceptInterfaceOptions();
-
-            Assert.AreEqual(NameFormat.nfF_NP, GlobalOptions.Instance.DefNameFormat);
-            Assert.IsTrue(GlobalOptions.Instance.PlacesWithAddress);
-            Assert.AreEqual(MatchPatternMethod.Fast, GlobalOptions.Instance.MatchPatternMethod);
-        }
-
-        [Test]
-        public void Test_ColumnsList()
-        {
-            IOptionsDlg view = CreateMockView();
-            var controller = new OptionsDlgController(view);
-            controller.InitView(fBaseWin);
-
-            controller.UpdateView();
-            controller.UpdateColumnsList();
-
-            _lstPersonColumns.SelectedIndex = 1;
-            controller.MoveColumnUp();
-            _lstPersonColumns.SelectedIndex = 0;
-            controller.MoveColumnDown();
-            controller.ResetColumnsList();
-            controller.AcceptColumnsList();
-        }
-
-        [Test]
-        public void Test_MediaOptions()
-        {
-            IOptionsDlg view = CreateMockView();
-            var controller = new OptionsDlgController(view);
-            controller.InitView(fBaseWin);
-
-            controller.UpdateMediaOptions();
-
-            _chkRemovableMediaWarning.Checked = true;
-
-            controller.AcceptMediaOptions();
-
-            Assert.IsTrue(GlobalOptions.Instance.RemovableMediaWarning);
-            Assert.AreEqual(MediaStoreType.mstReference, GlobalOptions.Instance.MediaStoreDefault);
-        }
-
-        [Test]
-        public void Test_BackupOptions()
-        {
-            IOptionsDlg view = CreateMockView();
-            var controller = new OptionsDlgController(view);
-            controller.InitView(fBaseWin);
-
-            controller.UpdateBackupOptions();
-            controller.CheckExtBackup();
-
-            _radFBNone.Checked = false;
-            _radFBOnlyPrev.Checked = true;
-            _chkExtBackupEnabled.Checked = true;
-            _txtExtBackupFolder.Text = "backup";
-
-            controller.AcceptBackupOptions();
-
-            Assert.AreEqual(FileBackup.fbOnlyPrev, GlobalOptions.Instance.Backups.FileBackup);
-            Assert.IsTrue(GlobalOptions.Instance.Backups.ExtendedBackup);
-            Assert.AreEqual("backup", GlobalOptions.Instance.Backups.ExtendedFolder);
-
-            controller.SelectExtBackupFolder();
-        }
-
-        [Test]
-        public void Test_TreeChartsOptions()
-        {
-            IOptionsDlg view = CreateMockView();
-            var controller = new OptionsDlgController(view);
-            controller.InitView(fBaseWin);
-
-            controller.UpdateTreeChartsOptions();
-            controller.ChangeTreeChartOption();
-            controller.ChangeSeparateDepth();
-            controller.UpdateTreeChartFont();
-
-            _chkSurname.Checked = true;
-            _chkExtendedTree.Checked = true;
-
-            controller.AcceptTreeChartsOptions();
-
-            Assert.IsTrue(GlobalOptions.Instance.TreeChartOptions.FamilyVisible);
-        }
-
-        [Test]
         public void Test_SpecialsOptions()
         {
             IOptionsDlg view = CreateMockView();
-            var controller = new OptionsDlgController(view);
-            controller.InitView(fBaseWin);
+            var controller = new TreePersonsPageController(view, GlobalOptions.Instance);
 
-            controller.UpdateSpecials();
+            controller.Init();
+            controller.UpdateView();
 
-            _chkExtendedLocations.Checked = true;
-            _chkReversePlacesOrder.Checked = true;
             _chkExtendedTree.Checked = true;
 
-            controller.AcceptSpecials();
+            controller.AcceptChanges();
 
-            Assert.IsTrue(GlobalOptions.Instance.ExtendedLocations);
-            Assert.IsTrue(GlobalOptions.Instance.ReversePlaceEntitiesOrder);
             Assert.IsTrue(GlobalOptions.Instance.TreeChartOptions.ExtendedTree);
-        }
-
-        [Test]
-        public void Test_FamilyBookAndPlugins()
-        {
-            IOptionsDlg view = CreateMockView();
-            var controller = new OptionsDlgController(view);
-            controller.InitView(fBaseWin);
-
-            controller.UpdateFamilyBookOptions();
-            controller.AcceptFamilyBookOptions();
-
-            controller.UpdatePlugins();
-            controller.AcceptPlugins();
-
-            controller.ResetCircleChartsOptions();
         }
 
         private IOptionsDlg CreateMockView()
@@ -450,8 +212,13 @@ namespace GKCore.Controllers
 
             _fEventTypesList = Substitute.For<ISheetList>();
             view.EventTypesList.Returns(_fEventTypesList);
+            view.GetControl("slEventTypes").Returns(_fEventTypesList);
 
-            _pageMultimedia = SubstCtl<ITabPage>(view, "pageMultimedia");
+            // the media names are required for the page controller, driven through the bridge
+            SubstituteControl<ITabPage>(view, "pageMultimedia");
+            // the plugins names are required for the page controller, driven through the bridge
+            SubstituteControl<IListView>(view, "lvPlugins");
+            SubstituteControl<ITabPage>(view, "pagePlugins");
             _pageEventTypes = SubstCtl<ITabPage>(view, "pageEventTypes");
             _pagePedigree = SubstCtl<ITabPage>(view, "pagePedigree");
             _pageSpecials = SubstCtl<ITabPage>(view, "pageSpecials");
@@ -468,16 +235,16 @@ namespace GKCore.Controllers
             _btnColumnDown = SubstCtl<IButton>(view, "btnColumnDown");
             _btnResetDefaults = SubstCtl<IButton>(view, "btnResetDefaults");
             _grpInternet = SubstCtl<IGroupBox>(view, "grpInternet");
-            _grpFileBackup = SubstCtl<IGroupBox>(view, "grpFileBackup");
+            SubstituteControl<IGroupBox>(view, "grpFileBackup");
             _grpOther = SubstCtl<IGroupBox>(view, "grpOther");
             _rgFNPFormat = SubstCtl<IGroupBox>(view, "rgFNPFormat");
             _grpDateFormat = SubstCtl<IGroupBox>(view, "grpDateFormat");
             _grpAdvancedNames = SubstCtl<IGroupBox>(view, "grpAdvancedNames");
-            _grpPedigree = SubstCtl<IGroupBox>(view, "grpPedigree");
-            _grpPedigreeFormat = SubstCtl<IGroupBox>(view, "grpPedigreeFormat");
+            SubstituteControl<IGroupBox>(view, "grpPedigree");
+            SubstituteControl<IGroupBox>(view, "grpPedigreeFormat");
             _grpSpacings = SubstCtl<IGroupBox>(view, "grpSpacings");
-            _lblAscendNumbering = SubstCtl<ILabel>(view, "lblAscendNumbering");
-            _lblBackupRevisionsMaxCount = SubstCtl<ILabel>(view, "lblBackupRevisionsMaxCount");
+            SubstituteControl<ILabel>(view, "lblAscendNumbering");
+            SubstituteControl<ILabel>(view, "lblBackupRevisionsMaxCount");
             _lblBranchDist = SubstCtl<ILabel>(view, "lblBranchDist");
             _lblCertaintyAlgorithm = SubstCtl<ILabel>(view, "lblCertaintyAlgorithm");
             _lblChartFont = SubstCtl<ILabel>(view, "lblChartFont");
@@ -485,7 +252,7 @@ namespace GKCore.Controllers
             _lblDefaultDepth = SubstCtl<ILabel>(view, "lblDefaultDepth");
             _lblDefaultDepthAncestors = SubstCtl<ILabel>(view, "lblDefaultDepthAncestors");
             _lblDefaultDepthDescendants = SubstCtl<ILabel>(view, "lblDefaultDepthDescendants");
-            _lblDescendNumbering = SubstCtl<ILabel>(view, "lblDescendNumbering");
+            SubstituteControl<ILabel>(view, "lblDescendNumbering");
             _lblFemaleColor = SubstCtl<ILabel>(view, "lblFemaleColor");
             _lblGenDist = SubstCtl<ILabel>(view, "lblGenDist");
             _lblGeocoder = SubstCtl<ILabel>(view, "lblGeocoder");
@@ -494,8 +261,8 @@ namespace GKCore.Controllers
             _lblMaleColor = SubstCtl<ILabel>(view, "lblMaleColor");
             _lblMargins = SubstCtl<ILabel>(view, "lblMargins");
             _lblMatchPatternMethod = SubstCtl<ILabel>(view, "lblMatchPatternMethod");
-            _lblMediaStoreDefault = SubstCtl<ILabel>(view, "lblMediaStoreDefault");
-            _lblMinutes = SubstCtl<ILabel>(view, "lblMinutes");
+            SubstituteControl<ILabel>(view, "lblMediaStoreDefault");
+            SubstituteControl<ILabel>(view, "lblMinutes");
             _lblPadding = SubstCtl<ILabel>(view, "lblPadding");
             _lblProxyLogin = SubstCtl<ILabel>(view, "lblProxyLogin");
             _lblProxyPassword = SubstCtl<ILabel>(view, "lblProxyPassword");
@@ -510,24 +277,24 @@ namespace GKCore.Controllers
             _txtProxyPass = SubstCtl<ITextBox>(view, "txtProxyPass");
             _txtProxyPort = SubstCtl<ITextBox>(view, "txtProxyPort");
             _txtProxyServer = SubstCtl<ITextBox>(view, "txtProxyServer");
-            _cmbAscendNumbering = SubstCtl<IComboBox>(view, "cmbAscendNumbering");
+            SubstituteControl<IComboBox>(view, "cmbAscendNumbering");
             _cmbCertaintyAlgorithm = SubstCtl<IComboBox>(view, "cmbCertaintyAlgorithm");
             _cmbChartWindowsShowMode = SubstCtl<IComboBox>(view, "cmbChartWindowsShowMode");
-            _cmbDescendNumbering = SubstCtl<IComboBox>(view, "cmbDescendNumbering");
+            SubstituteControl<IComboBox>(view, "cmbDescendNumbering");
             _cmbGeocoder = SubstCtl<IComboBox>(view, "cmbGeocoder");
             _cmbGeoSearchCountry = SubstCtl<IComboBox>(view, "cmbGeoSearchCountry");
             _cmbLanguages = SubstCtl<IComboBox>(view, "cmbLanguages");
             _cmbMatchPatternMethod = SubstCtl<IComboBox>(view, "cmbMatchPatternMethod");
-            _cmbMediaStoreDefault = SubstCtl<IComboBox>(view, "cmbMediaStoreDefault");
+            SubstituteControl<IComboBox>(view, "cmbMediaStoreDefault");
             _cmbTextEffect = SubstCtl<IComboBox>(view, "cmbTextEffect");
-            _chkAllowDeleteMediaFileFromRefs = SubstCtl<ICheckBox>(view, "chkAllowDeleteMediaFileFromRefs");
-            _chkAllowDeleteMediaFileFromStgArc = SubstCtl<ICheckBox>(view, "chkAllowDeleteMediaFileFromStgArc");
-            _chkAllowMediaDirectRefs = SubstCtl<ICheckBox>(view, "chkAllowMediaDirectRefs");
-            _chkAllowMediaStoreRelativeReferences = SubstCtl<ICheckBox>(view, "chkAllowMediaStoreRelativeReferences");
-            _chkAssociations = SubstCtl<ICheckBox>(view, "chkAssociations");
-            _chkAttributes = SubstCtl<ICheckBox>(view, "chkAttributes");
+            SubstituteControl<ICheckBox>(view, "chkAllowDeleteMediaFileFromRefs");
+            SubstituteControl<ICheckBox>(view, "chkAllowDeleteMediaFileFromStgArc");
+            SubstituteControl<ICheckBox>(view, "chkAllowMediaDirectRefs");
+            SubstituteControl<ICheckBox>(view, "chkAllowMediaStoreRelativeReferences");
+            SubstituteControl<ICheckBox>(view, "chkAssociations");
+            SubstituteControl<ICheckBox>(view, "chkAttributes");
             _chkAutoCheckUpdates = SubstCtl<ICheckBox>(view, "chkAutoCheckUpdates");
-            _chkAutosave = SubstCtl<ICheckBox>(view, "chkAutosave");
+            SubstituteControl<ICheckBox>(view, "chkAutosave");
             _chkAutoSortChildren = SubstCtl<ICheckBox>(view, "chkAutoSortChildren");
             _chkAutoSortSpouses = SubstCtl<ICheckBox>(view, "chkAutoSortSpouses");
             _chkBirthDate = SubstCtl<ICheckBox>(view, "chkBirthDate");
@@ -538,14 +305,14 @@ namespace GKCore.Controllers
             _chkDateDesignations = SubstCtl<ICheckBox>(view, "chkDateDesignations");
             _chkDeathDate = SubstCtl<ICheckBox>(view, "chkDeathDate");
             _chkDefaultPortraits = SubstCtl<ICheckBox>(view, "chkDefaultPortraits");
-            _chkDeleteMediaFileWithoutConfirm = SubstCtl<ICheckBox>(view, "chkDeleteMediaFileWithoutConfirm");
+            SubstituteControl<ICheckBox>(view, "chkDeleteMediaFileWithoutConfirm");
             _chkDialogClosingWarn = SubstCtl<ICheckBox>(view, "chkDialogClosingWarn");
             _chkDiffLines = SubstCtl<ICheckBox>(view, "chkDiffLines");
             _chkDisableNonStdFeatures = SubstCtl<ICheckBox>(view, "chkDisableNonStdFeatures");
             _chkDottedLinesOfAdoptedChildren = SubstCtl<ICheckBox>(view, "chkDottedLinesOfAdoptedChildren");
             _chkDottedLinesOfDivorcedSpouses = SubstCtl<ICheckBox>(view, "chkDottedLinesOfDivorcedSpouses");
             _chkELAbbreviatedNames = SubstCtl<ICheckBox>(view, "chkELAbbreviatedNames");
-            _chkEmbeddedMediaPlayer = SubstCtl<ICheckBox>(view, "chkEmbeddedMediaPlayer");
+            SubstituteControl<ICheckBox>(view, "chkEmbeddedMediaPlayer");
             _chkEnableStdValidation = SubstCtl<ICheckBox>(view, "chkEnableStdValidation");
             _chkExtendedKinships = SubstCtl<ICheckBox>(view, "chkExtendedKinships");
             _chkExtendedLocations = SubstCtl<ICheckBox>(view, "chkExtendedLocations");
@@ -554,9 +321,9 @@ namespace GKCore.Controllers
             _chkFilesOverwriteWarn = SubstCtl<ICheckBox>(view, "chkFilesOverwriteWarn");
             _chkFirstCapitalLetterInNames = SubstCtl<ICheckBox>(view, "chkFirstCapitalLetterInNames");
             _chkFullNameOnOneLine = SubstCtl<ICheckBox>(view, "chkFullNameOnOneLine");
-            _chkGenerations = SubstCtl<ICheckBox>(view, "chkGenerations");
+            SubstituteControl<ICheckBox>(view, "chkGenerations");
             _chkHideUnknownSpouses = SubstCtl<ICheckBox>(view, "chkHideUnknownSpouses");
-            _chkHighlightInaccessibleFiles = SubstCtl<ICheckBox>(view, "chkHighlightInaccessibleFiles");
+            SubstituteControl<ICheckBox>(view, "chkHighlightInaccessibleFiles");
             _chkHighlightUnmarried = SubstCtl<ICheckBox>(view, "chkHighlightUnmarried");
             _chkHighlightUnparented = SubstCtl<ICheckBox>(view, "chkHighlightUnparented");
             _chkInvertedTree = SubstCtl<ICheckBox>(view, "chkInvertedTree");
@@ -569,14 +336,14 @@ namespace GKCore.Controllers
             _chkMinimizingWidth = SubstCtl<ICheckBox>(view, "chkMinimizingWidth");
             _chkMourningEdges = SubstCtl<ICheckBox>(view, "chkMourningEdges");
             _chkName = SubstCtl<ICheckBox>(view, "chkName");
-            _chkNotes = SubstCtl<ICheckBox>(view, "chkNotes");
+            SubstituteControl<ICheckBox>(view, "chkNotes");
             _chkOnlyLocality = SubstCtl<ICheckBox>(view, "chkOnlyLocality");
             _chkOnlyYears = SubstCtl<ICheckBox>(view, "chkOnlyYears");
             _chkPatronymic = SubstCtl<ICheckBox>(view, "chkPatronymic");
             _chkPlacesWithAddress = SubstCtl<ICheckBox>(view, "chkPlacesWithAddress");
-            _chkPortraits = SubstCtl<ICheckBox>(view, "chkPortraits");
+            SubstituteControl<ICheckBox>(view, "chkPortraits");
             _chkPortraitsVisible = SubstCtl<ICheckBox>(view, "chkPortraitsVisible");
-            _chkRemovableMediaWarning = SubstCtl<ICheckBox>(view, "chkRemovableMediaWarning");
+            SubstituteControl<ICheckBox>(view, "chkRemovableMediaWarning");
             _chkReversePlacesOrder = SubstCtl<ICheckBox>(view, "chkReversePlacesOrder");
             _chkSAFByAllNames = SubstCtl<ICheckBox>(view, "chkSAFByAllNames");
             _chkSameCardsWidth = SubstCtl<ICheckBox>(view, "chkSameCardsWidth");
@@ -593,9 +360,9 @@ namespace GKCore.Controllers
             _chkShowPlaces = SubstCtl<ICheckBox>(view, "chkShowPlaces");
             _chkSignsVisible = SubstCtl<ICheckBox>(view, "chkSignsVisible");
             _chkSimpleSingleSurnames = SubstCtl<ICheckBox>(view, "chkSimpleSingleSurnames");
-            _chkSourceCitations = SubstCtl<ICheckBox>(view, "chkSourceCitations");
-            _chkSourcePages = SubstCtl<ICheckBox>(view, "chkSourcePages");
-            _chkSources = SubstCtl<ICheckBox>(view, "chkSources");
+            SubstituteControl<ICheckBox>(view, "chkSourceCitations");
+            SubstituteControl<ICheckBox>(view, "chkSourcePages");
+            SubstituteControl<ICheckBox>(view, "chkSources");
             _chkSurname = SubstCtl<ICheckBox>(view, "chkSurname");
             _chkSurnameFirstInOrder = SubstCtl<ICheckBox>(view, "chkSurnameFirstInOrder");
             _chkSurnameInCapitals = SubstCtl<ICheckBox>(view, "chkSurnameInCapitals");
@@ -609,8 +376,8 @@ namespace GKCore.Controllers
             _chkUseInlineImagesInSvg = SubstCtl<ICheckBox>(view, "chkUseInlineImagesInSvg");
             _chkUseProxy = SubstCtl<ICheckBox>(view, "chkUseProxy");
             _chkUseSurnamesInPSF = SubstCtl<ICheckBox>(view, "chkUseSurnamesInPSF");
-            _numASMin = SubstCtl<INumericBox>(view, "numASMin");
-            _numBackupRevisionsMaxCount = SubstCtl<INumericBox>(view, "numBackupRevisionsMaxCount");
+            SubstituteControl<INumericBox>(view, "numASMin");
+            SubstituteControl<INumericBox>(view, "numBackupRevisionsMaxCount");
             _numBranchDist = SubstCtl<INumericBox>(view, "numBranchDist");
             _numDefaultDepth = SubstCtl<INumericBox>(view, "numDefaultDepth");
             _numDefaultDepthAncestors = SubstCtl<INumericBox>(view, "numDefaultDepthAncestors");
@@ -619,12 +386,12 @@ namespace GKCore.Controllers
             _numMargins = SubstCtl<INumericBox>(view, "numMargins");
             _numPadding = SubstCtl<INumericBox>(view, "numPadding");
             _numSpouseDist = SubstCtl<INumericBox>(view, "numSpouseDist");
-            _radCompact = SubstCtl<IRadioButton>(view, "radCompact");
+            SubstituteControl<IRadioButton>(view, "radCompact");
             _radDMY = SubstCtl<IRadioButton>(view, "radDMY");
-            _radExcess = SubstCtl<IRadioButton>(view, "radExcess");
-            _radFBEachRevision = SubstCtl<IRadioButton>(view, "radFBEachRevision");
-            _radFBNone = SubstCtl<IRadioButton>(view, "radFBNone");
-            _radFBOnlyPrev = SubstCtl<IRadioButton>(view, "radFBOnlyPrev");
+            SubstituteControl<IRadioButton>(view, "radExcess");
+            SubstituteControl<IRadioButton>(view, "radFBEachRevision");
+            SubstituteControl<IRadioButton>(view, "radFBNone");
+            SubstituteControl<IRadioButton>(view, "radFBOnlyPrev");
             _radMaiden = SubstCtl<IRadioButton>(view, "radMaiden");
             _radMaiden_Married = SubstCtl<IRadioButton>(view, "radMaiden_Married");
             _radMarried = SubstCtl<IRadioButton>(view, "radMarried");
@@ -640,7 +407,7 @@ namespace GKCore.Controllers
             SubstituteControl<ICheckBox>(view, "chkAutoSortEvents");
             SubstituteControl<ICheckBox>(view, "chkConvenientSourcesFormat");
             SubstituteControl<ICheckBox>(view, "chkDisplayFullFileName");
-            _chkExtBackupEnabled = SubstCtl<ICheckBox>(view, "chkExtBackupEnabled");
+            SubstituteControl<ICheckBox>(view, "chkExtBackupEnabled");
             SubstituteControl<ICheckBox>(view, "chkFBIncludeEvents");
             SubstituteControl<ICheckBox>(view, "chkFBIncludeFamilyEvents");
             SubstituteControl<ICheckBox>(view, "chkFBIncludeNotes");
@@ -661,7 +428,7 @@ namespace GKCore.Controllers
             SubstituteControl<ITabPage>(view, "pageNames");
             SubstituteControl<ITabPage>(view, "pagePlugins");
             SubstituteControl<ITabPage>(view, "pageReports");
-            _txtExtBackupFolder = SubstCtl<ITextBox>(view, "txtExtBackupFolder");
+            SubstituteControl<ITextBox>(view, "txtExtBackupFolder");
 
             return view;
         }

@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsTreePersonsPage">
+
+    <comcom:GroupBox x:Name="grpTreePersons">
+        <ScrollView>
+            <StackLayout Orientation="Vertical" Spacing="4">
+
+                <comcom:CheckBox x:Name="chkSurname" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkTreeSurnameFirst" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkName" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkPatronymic" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkDiffLines" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkBirthDate" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkDeathDate" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkOnlyYears" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkShowAge" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkMarriagesDates" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkKinship" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkSignsVisible" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkTreeDecorative" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkPortraitsVisible" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkDefaultPortraits" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkInvertedTree" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkChildlessExclude" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkShowPlaces" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkSeparateDAPLines" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkOnlyLocality" Margin="20,0,0,0" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkHideUnknownSpouses" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkCheckTreeSize" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkDottedLinesOfAdoptedChildren" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkDottedLinesOfDivorcedSpouses" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkBoldNames" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkMinimizingWidth" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkURNotesVisible" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkSameCardsWidth" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkUseInlineImagesInSvg" />
+                <comcom:CheckBox x:Name="chkExtendedTree" />
+                <comcom:CheckBox x:Name="chkFullNameOnOneLine" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkDateDesignations" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkMourningEdges" CheckChanged="chkTreeChartOption_CheckedChanged" />
+                <comcom:CheckBox x:Name="chkUseAdditionalDates" CheckChanged="chkTreeChartOption_CheckedChanged" />
+
+            </StackLayout>
+        </ScrollView>
+    </comcom:GroupBox>
+
+</opt:OptionsBasePage>

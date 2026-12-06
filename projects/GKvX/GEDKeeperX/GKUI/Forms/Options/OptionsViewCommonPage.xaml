@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsViewCommonPage">
+
+    <ScrollView>
+        <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
+
+            <comcom:GroupBox x:Name="grpDateFormat">
+                <comcom:RadioButtonGroupView Spacing="4">
+                    <comcom:RadioButton x:Name="radDMY" Text="DD.MM.YYYY" />
+                    <comcom:RadioButton x:Name="radYMD" Text="YYYY.MM.DD" />
+                    <comcom:CheckBox x:Name="chkShowDatesSigns" />
+                    <comcom:CheckBox x:Name="chkShowDatesCalendar" />
+                    <comcom:CheckBox x:Name="chkLocalizedCalendarSignatures" />
+                    <comcom:CheckBox x:Name="chkShortenDateRanges" />
+                </comcom:RadioButtonGroupView>
+            </comcom:GroupBox>
+
+            <comcom:CheckBox x:Name="chkPlacesWithAddress" />
+            <comcom:CheckBox x:Name="chkHighlightUnparented" />
+            <comcom:CheckBox x:Name="chkHighlightUnmarried" />
+            <comcom:CheckBox x:Name="chkAutoSortChildren" />
+            <comcom:CheckBox x:Name="chkAutoSortSpouses" />
+            <comcom:CheckBox x:Name="chkShowNumberOfSubstructures" />
+
+        </StackLayout>
+    </ScrollView>
+
+</opt:OptionsBasePage>

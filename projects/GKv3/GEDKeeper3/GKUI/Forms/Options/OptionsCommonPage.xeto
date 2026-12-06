@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comcom:WizardPage xmlns="http://schema.picoe.ca/eto.forms" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:comcom="clr-namespace:GKUI.Components;assembly=GKComponents"
+  x:Class="GKUI.Forms.Options.OptionsCommonPage" Padding="4">
+
+  <StackLayout Style="vertListStack">
+
+    <GroupBox x:Name="grpOther">
+      <StackLayout Style="vertListStack">
+
+        <CheckBox x:Name="chkLoadRecentFiles" />
+
+        <CheckBox x:Name="chkShowOnStart" CheckedChanged="chkOtherOption_CheckedChanged" />
+        <StackLayout Style="chkIndent"><CheckBox x:Name="chkShowEventsOnlyAlive" /></StackLayout>
+
+        <CheckBox x:Name="chkAutoCheckUpdates" />
+        <CheckBox x:Name="chkDialogClosingWarn" />
+        <CheckBox x:Name="chkDisplayFullFileName" />
+
+        <StackLayoutItem />
+        <StackLayout Orientation="Horizontal" Spacing="4">
+          <Label x:Name="lblChartWindowsShowMode" />
+          <ComboBox x:Name="cmbChartWindowsShowMode" ReadOnly="True" Width="160" />
+        </StackLayout>
+        <CheckBox x:Name="chkKeepInfoPansOverallSize" />
+
+        <StackLayoutItem />
+        <StackLayout Orientation="Horizontal" Spacing="4">
+          <Label x:Name="lblLanguage" />
+          <ComboBox x:Name="cmbLanguages" ReadOnly="True" />
+        </StackLayout>
+
+        <StackLayout Orientation="Horizontal" Spacing="4">
+          <Label x:Name="lblCertaintyAlgorithm" />
+          <ComboBox x:Name="cmbCertaintyAlgorithm" ReadOnly="True" />
+        </StackLayout>
+
+        <StackLayoutItem Expand="True" />
+
+      </StackLayout>
+    </GroupBox>
+
+    <GroupBox x:Name="grpInternet">
+
+      <StackLayout Style="vertListStack">
+        <CheckBox x:Name="chkUseProxy" />
+
+        <TableLayout Style="paddedTable">
+
+          <TableRow>
+            <Label x:Name="lblProxyServer" />
+            <TextBox x:Name="txtProxyServer" />
+          </TableRow>
+
+          <TableRow>
+            <Label x:Name="lblProxyPort" />
+            <TextBox x:Name="txtProxyPort" />
+          </TableRow>
+
+          <TableRow>
+            <Label x:Name="lblProxyLogin" />
+            <TextBox x:Name="txtProxyLogin" />
+          </TableRow>
+
+          <TableRow>
+            <Label x:Name="lblProxyPassword" />
+            <PasswordBox x:Name="txtProxyPass" PasswordChar="*" />
+          </TableRow>
+
+          <TableRow ScaleHeight="True" />
+
+        </TableLayout>
+      </StackLayout>
+
+    </GroupBox>
+
+  </StackLayout>
+
+</comcom:WizardPage>

@@ -1,0 +1,61 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsCommonPage">
+
+    <ScrollView>
+        <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
+
+            <comcom:GroupBox x:Name="grpOther">
+                <StackLayout Orientation="Vertical" Spacing="4">
+
+                    <comcom:CheckBox x:Name="chkLoadRecentFiles" />
+                    <comcom:CheckBox x:Name="chkShowOnStart" />
+                    <comcom:CheckBox x:Name="chkAutoCheckUpdates" />
+                    <comcom:CheckBox x:Name="chkDialogClosingWarn" />
+
+                    <StackLayout Orientation="Horizontal" Spacing="4">
+                        <Label x:Name="lblChartWindowsShowMode" />
+                        <comcom:GKComboBox x:Name="cmbChartWindowsShowMode" WidthRequest="200" />
+                    </StackLayout>
+
+                    <comcom:CheckBox x:Name="chkKeepInfoPansOverallSize" />
+
+                    <StackLayout Orientation="Horizontal" Spacing="4">
+                        <Label x:Name="lblLanguage" />
+                        <comcom:GKComboBox x:Name="cmbLanguages" HorizontalOptions="FillAndExpand" />
+                    </StackLayout>
+
+                    <StackLayout Orientation="Horizontal" Spacing="4">
+                        <Label x:Name="lblCertaintyAlgorithm" />
+                        <comcom:GKComboBox x:Name="cmbCertaintyAlgorithm" HorizontalOptions="FillAndExpand" />
+                    </StackLayout>
+
+                </StackLayout>
+            </comcom:GroupBox>
+
+            <comcom:GroupBox x:Name="grpInternet">
+                <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto">
+                    <comcom:CheckBox x:Name="chkUseProxy" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" />
+
+                    <Label x:Name="lblProxyServer" Grid.Column="0" Grid.Row="1" />
+                    <Entry x:Name="txtProxyServer" Grid.Column="1" Grid.Row="1" />
+
+                    <Label x:Name="lblProxyPort" Grid.Column="0" Grid.Row="2" />
+                    <Entry x:Name="txtProxyPort" Grid.Column="1" Grid.Row="2" />
+
+                    <Label x:Name="lblProxyLogin" Grid.Column="0" Grid.Row="3" />
+                    <Entry x:Name="txtProxyLogin" Grid.Column="1" Grid.Row="3" />
+
+                    <Label x:Name="lblProxyPassword" Grid.Column="0" Grid.Row="4" />
+                    <Entry x:Name="txtProxyPass" Grid.Column="1" Grid.Row="4" />
+                </Grid>
+            </comcom:GroupBox>
+
+        </StackLayout>
+    </ScrollView>
+
+</opt:OptionsBasePage>

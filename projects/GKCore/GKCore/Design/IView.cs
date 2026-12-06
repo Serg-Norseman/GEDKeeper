@@ -17,12 +17,17 @@ namespace GKCore.Design
     }
 
 
-    public interface IView : IBaseControl, IDisposable
+    public interface IControlHost : IControl
+    {
+        object GetControl(string controlName);
+    }
+
+
+    public interface IView : IBaseControl, IControlHost, IDisposable
     {
         IViewController Controller { get; }
 
         void Close();
-        object GetControl(string controlName);
         void SetTitle(string value);
         void SetToolTip(object component, string toolTip);
     }

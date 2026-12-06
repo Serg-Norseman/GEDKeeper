@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsTreeDesignPage">
+
+    <ScrollView>
+        <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
+
+            <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="*, *" RowDefinitions="Auto, Auto">
+
+                <comcom:GroupBox x:Name="grpTreeDecor" Grid.Column="0" Grid.Row="0">
+                    <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto">
+
+                        <Border Style="{StaticResource ColorBox}" x:Name="panMaleColor" Grid.Column="0" Grid.Row="0">
+                            <Label x:Name="lblMaleColor" Style="{StaticResource ColorLbl}" />
+                        </Border>
+                        <Border Style="{StaticResource ColorBox}" x:Name="panFemaleColor" Grid.Column="1" Grid.Row="0">
+                            <Label x:Name="lblFemaleColor" Style="{StaticResource ColorLbl}" />
+                        </Border>
+
+                        <Border Style="{StaticResource ColorBox}" x:Name="panUnkSexColor" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2">
+                            <Label x:Name="lblUnkSexColor" Style="{StaticResource ColorLbl}" />
+                        </Border>
+
+                        <Border Style="{StaticResource ColorBox}" x:Name="panUnHusbandColor" Grid.Column="0" Grid.Row="2" Grid.ColumnSpan="2">
+                            <Label x:Name="lblUnHusbandColor" Style="{StaticResource ColorLbl}" />
+                        </Border>
+
+                        <Border Style="{StaticResource ColorBox}" x:Name="panUnWifeColor" Grid.Column="0" Grid.Row="3" Grid.ColumnSpan="2">
+                            <Label x:Name="lblUnWifeColor" Style="{StaticResource ColorLbl}" />
+                        </Border>
+
+                        <Border Style="{StaticResource ColorBox}" x:Name="panDefFont" Grid.Column="0" Grid.Row="4" Grid.ColumnSpan="2">
+                            <Label x:Name="lblChartFont" Style="{StaticResource ColorLbl}" />
+                        </Border>
+
+                    </Grid>
+                </comcom:GroupBox>
+
+                <comcom:GroupBox x:Name="grpSpacings" Grid.Column="1" Grid.Row="0">
+                    <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto">
+
+                        <Label x:Name="lblMargins" Grid.Column="0" Grid.Row="0" />
+                        <comcom:NumericStepper x:Name="numMargins" MaxValue="120" MinValue="1" WidthRequest="60" Value="1" Grid.Column="1" Grid.Row="0" />
+
+                        <Label x:Name="lblBranchDist" Grid.Column="0" Grid.Row="1" />
+                        <comcom:NumericStepper x:Name="numBranchDist" MaxValue="120" MinValue="1" WidthRequest="60" Value="1" Grid.Column="1" Grid.Row="1" />
+
+                        <Label x:Name="lblGenDist" Grid.Column="0" Grid.Row="2" />
+                        <comcom:NumericStepper x:Name="numGenDist" MaxValue="120" MinValue="1" WidthRequest="60" Value="1" Grid.Column="1" Grid.Row="2" />
+
+                        <Label x:Name="lblSpouseDist" Grid.Column="0" Grid.Row="3" />
+                        <comcom:NumericStepper x:Name="numSpouseDist" MaxValue="120" MinValue="1" WidthRequest="60" Value="1" Grid.Column="1" Grid.Row="3" />
+
+                        <Label x:Name="lblPadding" Grid.Column="0" Grid.Row="4" />
+                        <comcom:NumericStepper x:Name="numPadding" MaxValue="20" MinValue="1" WidthRequest="60" Value="1" Grid.Column="1" Grid.Row="4" />
+
+                    </Grid>
+                </comcom:GroupBox>
+
+                <Grid RowSpacing="4" Grid.Column="0" Grid.Row="1" RowDefinitions="Auto, Auto">
+                    <comcom:CheckBox x:Name="chkUseExtraControls" Grid.Row="0" />
+
+                    <StackLayout Grid.Row="1" Orientation="Horizontal" Spacing="4">
+                        <Label x:Name="lblTextEffect" />
+                        <comcom:GKComboBox x:Name="cmbTextEffect" WidthRequest="200" />
+                    </StackLayout>
+
+                </Grid>
+
+                <Grid ColumnSpacing="4" RowSpacing="4" Grid.Column="1" Grid.Row="1" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto, Auto">
+
+                    <comcom:CheckBox x:Name="chkSeparateDepth" CheckChanged="chkSeparateDepth_CheckedChanged" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" />
+
+                    <Label x:Name="lblDefaultDepth" Grid.Column="0" Grid.Row="1" />
+                    <comcom:NumericStepper x:Name="numDefaultDepth" MaxValue="9" MinValue="-1" WidthRequest="60" Value="-1" Grid.Column="1" Grid.Row="1" />
+
+                    <Label x:Name="lblDefaultDepthAncestors" Grid.Column="0" Grid.Row="2" />
+                    <comcom:NumericStepper x:Name="numDefaultDepthAncestors" MaxValue="9" MinValue="-1" WidthRequest="60" Value="-1" Grid.Column="1" Grid.Row="2" />
+
+                    <Label x:Name="lblDefaultDepthDescendants" Grid.Column="0" Grid.Row="3" />
+                    <comcom:NumericStepper x:Name="numDefaultDepthDescendants" MaxValue="9" MinValue="-1" WidthRequest="60" Value="-1" Grid.Column="1" Grid.Row="3" />
+
+                </Grid>
+
+            </Grid>
+
+        </StackLayout>
+    </ScrollView>
+
+</opt:OptionsBasePage>

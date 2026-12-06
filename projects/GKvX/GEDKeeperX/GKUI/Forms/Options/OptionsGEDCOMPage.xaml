@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsGEDCOMPage"
+    HeaderText="GEDCOM">
+
+    <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
+        <comcom:CheckBox x:Name="chkCharsetDetection" />
+        <comcom:CheckBox x:Name="chkDisableNonStdFeatures" />
+        <comcom:CheckBox x:Name="chkEnableStdValidation" />
+        <comcom:CheckBox x:Name="chkUseExtendedNotes" />
+        <comcom:CheckBox x:Name="chkKeepRichNames" />
+        <comcom:CheckBox x:Name="chkFilesOverwriteWarn" />
+    </StackLayout>
+
+</opt:OptionsBasePage>

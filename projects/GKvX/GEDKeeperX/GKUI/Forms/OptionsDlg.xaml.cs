@@ -13,7 +13,6 @@ using GKCore.Design.Views;
 using GKCore.Lists;
 using GKCore.Locales;
 using GKCore.Options;
-using Microsoft.Maui.Controls;
 
 namespace GKUI.Forms
 {
@@ -23,7 +22,7 @@ namespace GKUI.Forms
 
         ISheetList IOptionsDlg.EventTypesList
         {
-            get { return slEventTypes; }
+            get { return (ISheetList)pageEventTypes.GetControl("slEventTypes"); }
         }
 
         #endregion
@@ -35,78 +34,22 @@ namespace GKUI.Forms
 
             PageControl1.PositionChanged += PageControl1_PositionChanged;
 
-            SetLabelClickEvent(lblMaleColor);
-            SetLabelClickEvent(lblFemaleColor);
-            SetLabelClickEvent(lblUnkSexColor);
-            SetLabelClickEvent(lblUnHusbandColor);
-            SetLabelClickEvent(lblUnWifeColor);
-            // lblChartFont <- panDefFont_Click
-
-            cmbGeocoder.AddItem("Google");
-            cmbGeocoder.AddItem("Yandex");
-            cmbGeocoder.AddItem("OSM");
-
             fController = new OptionsDlgController(this);
             fController.InitView(null);
             fController.UpdateView();
 
-            chkSeparateDepth_CheckedChanged(null, null);
-        }
-
-        private void SetLabelClickEvent(Label label)
-        {
-            var tapRecognizer = new TapGestureRecognizer();
-            tapRecognizer.Tapped += (s, e) => {
-                PanColor_Click(s, e);
-            };
-            label.GestureRecognizers.Add(tapRecognizer);
+            fController.TreeDesignPage.ChangeSeparateDepth();
         }
 
         void IOptionsDlg.UpdateCircleChartsOptions()
         {
-            ancOptionsControl1.Options = fController.Options.CircleChartOptions;
-            ancOptionsControl1.UpdateControls();
+            pageAncCircle.Options = fController.Options.CircleChartOptions;
+            pageAncCircle.UpdateControls();
         }
 
         void IOptionsDlg.AcceptCircleChartsOptions()
         {
-            ancOptionsControl1.AcceptChanges();
-        }
-
-        private void chkExtendWomanSurnames_CheckedChanged(object sender, EventArgs e)
-        {
-            fController.ChangeExtendWomanSurnames();
-        }
-
-        private void PanColor_Click(object sender, EventArgs e)
-        {
-            //fController.SelectLabColor(GetControlHandler<ILabel>(sender as Label));
-        }
-
-        private void panDefFont_Click(object sender, EventArgs e)
-        {
-            /*TreeChartOptions chartOptions = fController.Options.TreeChartOptions;
-
-            var sdFont = new Font(chartOptions.DefFontName, chartOptions.DefFontSize);
-            IFont font = new FontHandler(sdFont);
-            font = AppHost.StdDialogs.SelectFont(font);
-            if (font != null)
-            {
-                chartOptions.DefFontName = font.Name;
-                chartOptions.DefFontSize = (int)(Math.Round(font.Size));
-            }
-
-            fController.UpdateTreeChartFont();*/
-        }
-
-        private void btnColumnUp_Click(object sender, EventArgs e)
-        {
-            fController.MoveColumnUp();
-        }
-
-        private void btnColumnDown_Click(object sender, EventArgs e)
-        {
-            fController.MoveColumnDown();
+            pageAncCircle.AcceptChanges();
         }
 
         private void PageControl1_PositionChanged(object sender, EventArgs e)
@@ -115,21 +58,20 @@ namespace GKUI.Forms
 
             switch (PageControl1.SelectedTabIndex) {
                 case 0: // common
-                case 1: // multimedia
-                    break;
-
-                case 2: // charts
+                case 1: // backup
+                case 2: // multimedia
+                case 3: // charts
                     //UIHelper.ResetTabViewLayout(tabsCharts); // did not help
                     break;
 
-                case 3: // interface
+                case 4: // interface
                     //UIHelper.ResetTabViewLayout(PageControl2); // did not help
                     break;
 
-                case 4: // pedigrees
-                case 5: // specials
-                case 6: // gedcom
-                case 7: // event types
+                case 5: // pedigrees
+                case 6: // specials
+                case 7: // gedcom
+                case 8: // event types
                     break;
             }
         }
@@ -139,20 +81,25 @@ namespace GKUI.Forms
             switch (PageControl1.SelectedTabIndex) {
                 case 0:
                     // common
-                    fController.ResetCommonOptions();
+                    fController.CommonPage.ResetDefaults();
                     break;
 
                 case 1:
-                    // multimedia
-                    fController.ResetMediaOptions();
+                    // backup
+                    fController.BackupPage.ResetDefaults();
                     break;
 
                 case 2:
+                    // multimedia
+                    fController.MediaPage.ResetDefaults();
+                    break;
+
+                case 3:
                     // charts
                     switch (tabsCharts.SelectedTabIndex) {
                         case 0:
                             // tree
-                            fController.ResetTreeChartsOptions();
+                            fController.TreePersonsPage.ResetDefaults();
                             break;
                         case 1:
                             // circle
@@ -161,35 +108,48 @@ namespace GKUI.Forms
                     }
                     break;
 
-                case 3:
+                case 4:
                     // interface
                     switch (PageControl2.SelectedTabIndex) {
                         case 0:
-                            // all lists
-                            fController.ResetInterfaceOptions();
+                            // common view
+                            fController.ViewCommonPage.ResetDefaults();
                             break;
                         case 1:
+                            // names
+                            fController.NamesPage.ResetDefaults();
+                            break;
+                        case 2:
                             // individuals
-                            fController.ResetColumnsList();
+                            fController.ColumnsPage.ResetDefaults();
+                            break;
+                        case 3:
+                            // navigation
+                            fController.NavigationPage.ResetDefaults();
+                            break;
+                        case 4:
+                            // geo
+                            fController.GeoPage.ResetDefaults();
                             break;
                     }
                     break;
 
-                case 4:
-                    // pedigrees
-                    fController.ResetPedigreesOptions();
-                    break;
-
                 case 5:
-                    // specials
-                    fController.ResetSpecialsOptions();
+                    // pedigrees
+                    fController.PedigreePage.ResetDefaults();
                     break;
 
                 case 6:
-                    // gedcom
+                    // specials
+                    fController.SpecialsPage.ResetDefaults();
                     break;
 
                 case 7:
+                    // gedcom
+                    fController.GEDCOMPage.ResetDefaults();
+                    break;
+
+                case 8:
                     // event types
                     break;
             }
@@ -203,25 +163,25 @@ namespace GKUI.Forms
                     break;
 
                 case OptionsPage.opTreeChart:
-                    PageControl1.SelectedTabIndex = 2;
+                    PageControl1.SelectedTabIndex = 3;
                     tabsCharts.SelectedTabIndex = 0;
                     break;
 
                 case OptionsPage.opCircleChart:
-                    PageControl1.SelectedTabIndex = 2;
+                    PageControl1.SelectedTabIndex = 3;
                     tabsCharts.SelectedTabIndex = 1;
                     break;
 
                 case OptionsPage.opInterface:
-                    PageControl1.SelectedTabIndex = 3;
-                    break;
-
-                case OptionsPage.opPedigree:
                     PageControl1.SelectedTabIndex = 4;
                     break;
 
+                case OptionsPage.opPedigree:
+                    PageControl1.SelectedTabIndex = 5;
+                    break;
+
                 case OptionsPage.opMultimedia:
-                    PageControl1.SelectedTabIndex = 1;
+                    PageControl1.SelectedTabIndex = 2;
                     break;
             }
         }
@@ -229,24 +189,6 @@ namespace GKUI.Forms
         public void SetLocale()
         {
             fController.SetLocale();
-        }
-
-        private void chkTreeChartOption_CheckedChanged(object sender, EventArgs e)
-        {
-            fController.ChangeTreeChartOption();
-        }
-
-        private void chkSeparateDepth_CheckedChanged(object sender, EventArgs e)
-        {
-            fController.ChangeSeparateDepth();
-        }
-
-        private void rgFNPFormat_CheckedChanged(object sender, EventArgs e)
-        {
-            // prevent triggering on incomplete initialization
-            if (fController != null) {
-                fController.ChangeFNPFormat();
-            }
         }
     }
 }

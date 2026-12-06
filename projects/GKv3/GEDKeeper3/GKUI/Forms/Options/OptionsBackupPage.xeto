@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comcom:WizardPage xmlns="http://schema.picoe.ca/eto.forms" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:comcom="clr-namespace:GKUI.Components;assembly=GKComponents"
+  x:Class="GKUI.Forms.Options.OptionsBackupPage" Padding="4">
+
+  <TableLayout Style="paddedTable">
+    <TableRow>
+      <GroupBox x:Name="groupBox1">
+        <StackLayout Style="vertListStack">
+
+          <GroupBox x:Name="grpFileBackup">
+            <StackLayout Style="vertListStack">
+              <RadioButton x:Name="radFBNone" />
+              <RadioButton x:Name="radFBOnlyPrev" />
+              <RadioButton x:Name="radFBEachRevision" />
+            </StackLayout>
+          </GroupBox>
+
+          <StackLayout Orientation="Horizontal" Spacing="4">
+            <CheckBox x:Name="chkAutosave" />
+            <NumericStepper x:Name="numASMin" MaxValue="120" MinValue="1" Width="60" Value="1" />
+            <Label x:Name="lblMinutes" />
+          </StackLayout>
+
+          <StackLayout Orientation="Horizontal" Spacing="4">
+            <Label x:Name="lblBackupRevisionsMaxCount" />
+            <NumericStepper x:Name="numBackupRevisionsMaxCount" MaxValue="1000" MinValue="0" Width="80" Value="0" />
+          </StackLayout>
+
+          <StackLayout Orientation="Vertical" Padding="8" Spacing="8">
+            <CheckBox x:Name="chkExtBackupEnabled" CheckedChanged="chkExtBackupEnabled_CheckedChanged" />
+
+            <StackLayout Orientation="Horizontal" Spacing="8">
+              <Label x:Name="lblExtBackupFolder" />
+              <TextBox x:Name="txtExtBackupFolder" ReadOnly="true" Width="344" />
+              <Button x:Name="btnExtBackupFolderChoose" Enabled="false" Click="btnExtBackupFolderChoose_Click" />
+            </StackLayout>
+
+          </StackLayout>
+
+        </StackLayout>
+      </GroupBox>
+    </TableRow>
+
+    <TableRow ScaleHeight="True" />
+  </TableLayout>
+
+</comcom:WizardPage>

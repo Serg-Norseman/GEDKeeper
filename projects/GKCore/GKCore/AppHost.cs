@@ -1246,6 +1246,10 @@ namespace GKCore
 
                     if (await AppHost.Instance.ShowModalAsync(dlg, owner)) {
                         AppHost.Instance.ApplyOptions();
+
+                        // save immediately on OK: DoneSettings() writes the INI only on exit,
+                        // so unsaved options would be lost on an abnormal termination
+                        SaveSettings();
                     }
                 }
             } catch (Exception ex) {
@@ -1546,14 +1550,19 @@ namespace GKCore
 
             DoneEventDefs();
 
-            var options = GlobalOptions.Instance;
-            options.SaveToFile(GetAppDataPathStatic() + "GEDKeeper2.ini");
+            SaveSettings();
 
             // In a mobile app, closing the app causes sleep rather than exit. No objects dispose is required.
             if (!AppHost.Instance.HasFeatureSupport(Feature.Mobile)) {
-                options.Dispose();
+                GlobalOptions.Instance.Dispose();
                 Plugins.Unload();
             }
+        }
+
+        private static void SaveSettings()
+        {
+            var options = GlobalOptions.Instance;
+            options.SaveToFile(GetAppDataPathStatic() + "GEDKeeper2.ini");
         }
 
         private static void InitEventDefs()

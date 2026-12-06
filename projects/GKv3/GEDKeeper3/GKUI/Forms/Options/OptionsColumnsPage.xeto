@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comcom:WizardPage xmlns="http://schema.picoe.ca/eto.forms" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:comcom="clr-namespace:GKUI.Components;assembly=GKComponents"
+  x:Class="GKUI.Forms.Options.OptionsColumnsPage" Padding="4">
+
+  <TableLayout Style="paddedTable8">
+    <TableRow>
+
+      <TableCell ScaleWidth="True">
+        <comcom:GKListView x:Name="lstPersonColumns" />
+      </TableCell>
+
+      <TableCell>
+        <StackLayout Spacing="4" Orientation="Vertical">
+          <Button x:Name="btnColumnUp" Size="26, 26" Image="{Resource Resources.btn_up.gif, GKCore}" Click="btnColumnUp_Click" />
+          <Button x:Name="btnColumnDown" Size="26, 26" Image="{Resource Resources.btn_down.gif, GKCore}" Click="btnColumnDown_Click" />
+          <StackLayoutItem Expand="True" />
+        </StackLayout>
+      </TableCell>
+
+    </TableRow>
+  </TableLayout>
+
+</comcom:WizardPage>

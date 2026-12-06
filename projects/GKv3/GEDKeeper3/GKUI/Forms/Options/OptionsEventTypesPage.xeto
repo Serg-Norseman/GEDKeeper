@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comcom:WizardPage xmlns="http://schema.picoe.ca/eto.forms" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:comcom="clr-namespace:GKUI.Components;assembly=GKComponents"
+  x:Class="GKUI.Forms.Options.OptionsEventTypesPage" Padding="8">
+
+  <comcom:GKSheetList x:Name="slEventTypes" />
+
+</comcom:WizardPage>

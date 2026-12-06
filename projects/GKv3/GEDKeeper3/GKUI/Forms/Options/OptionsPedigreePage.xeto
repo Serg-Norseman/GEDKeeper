@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comcom:WizardPage xmlns="http://schema.picoe.ca/eto.forms" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:comcom="clr-namespace:GKUI.Components;assembly=GKComponents"
+  x:Class="GKUI.Forms.Options.OptionsPedigreePage" Padding="8">
+
+  <GroupBox x:Name="grpPedigree">
+    <StackLayout Style="vertListStack">
+      <GroupBox x:Name="grpPedigreeFormat">
+        <StackLayout Style="vertListStack">
+          <RadioButton x:Name="radExcess" />
+          <RadioButton x:Name="radCompact" />
+        </StackLayout>
+      </GroupBox>
+
+      <CheckBox x:Name="chkAttributes" />
+      <CheckBox x:Name="chkNotes" />
+      <CheckBox x:Name="chkSources" />
+      <StackLayout Style="chkIndent"><CheckBox x:Name="chkSourcePages" /></StackLayout>
+      <StackLayout Style="chkIndent"><CheckBox x:Name="chkSourceCitations" /></StackLayout>
+      <CheckBox x:Name="chkGenerations" />
+      <CheckBox x:Name="chkPortraits" />
+      <CheckBox x:Name="chkAssociations" />
+      <CheckBox x:Name="chkSortEvents" />
+
+      <TableLayout Style="paddedTable8">
+        <TableRow>
+          <Label x:Name="lblAscendNumbering" />
+          <ComboBox x:Name="cmbAscendNumbering" ReadOnly="True" Width="160" />
+        </TableRow>
+        <TableRow>
+          <Label x:Name="lblDescendNumbering" />
+          <ComboBox x:Name="cmbDescendNumbering" ReadOnly="True" Width="160" />
+        </TableRow>
+      </TableLayout>
+    </StackLayout>
+  </GroupBox>
+
+</comcom:WizardPage>

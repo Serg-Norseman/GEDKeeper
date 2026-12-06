@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsNavigationPage">
+
+    <StackLayout Orientation="Vertical" Padding="4" Spacing="8">
+
+        <comcom:CheckBox x:Name="chkUseSurnamesInPSF" />
+        <comcom:CheckBox x:Name="chkUseBirthDatesInPSF" />
+
+        <StackLayout Orientation="Horizontal" Spacing="8">
+            <Label x:Name="lblMatchPatternMethod" />
+            <comcom:GKComboBox x:Name="cmbMatchPatternMethod" />
+        </StackLayout>
+
+        <comcom:CheckBox x:Name="chkSAFByAllNames" />
+
+    </StackLayout>
+
+</opt:OptionsBasePage>

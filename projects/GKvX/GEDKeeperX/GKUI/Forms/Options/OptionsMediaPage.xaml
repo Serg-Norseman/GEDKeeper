@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsMediaPage">
+
+    <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
+
+        <comcom:CheckBox x:Name="chkRemovableMediaWarning" />
+        <comcom:CheckBox x:Name="chkEmbeddedMediaPlayer" />
+        <comcom:CheckBox x:Name="chkAllowMediaDirectRefs" />
+        <comcom:CheckBox x:Name="chkAllowMediaStoreRelativeReferences" />
+
+        <StackLayout Orientation="Horizontal" Spacing="4">
+            <Label x:Name="lblMediaStoreDefault" />
+            <comcom:GKComboBox x:Name="cmbMediaStoreDefault" WidthRequest="200" />
+        </StackLayout>
+
+        <comcom:CheckBox x:Name="chkAllowDeleteMediaFileFromStgArc" />
+        <comcom:CheckBox x:Name="chkAllowDeleteMediaFileFromRefs" />
+        <comcom:CheckBox x:Name="chkDeleteMediaFileWithoutConfirm" />
+        <comcom:CheckBox x:Name="chkHighlightInaccessibleFiles" />
+
+    </StackLayout>
+
+</opt:OptionsBasePage>

@@ -1,0 +1,23 @@
+/*
+ *  GEDKeeper, the personal genealogical database editor.
+ *  Copyright (C) 2009-2026 by Sergey V. Zhdanovskih.
+ *
+ *  Licensed under the GNU General Public License (GPL) v3.
+ *  See LICENSE file in the project root for full license information.
+ */
+
+using Eto.Serialization.Xaml;
+
+namespace GKUI.Forms.Options
+{
+    /// <summary>
+    /// The self-contained page component of the options dialog (plugins).
+    /// </summary>
+    public sealed class OptionsPluginsPage : OptionsBasePage
+    {
+        public OptionsPluginsPage()
+        {
+            XamlReader.Load(this);
+        }
+    }
+}
