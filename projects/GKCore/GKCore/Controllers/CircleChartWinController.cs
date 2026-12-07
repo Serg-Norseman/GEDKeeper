@@ -35,7 +35,10 @@ namespace GKCore.Controllers
         public override void InitView(IBaseWindow baseWin)
         {
             base.InitView(baseWin);
-            GetControl<IToolItem>("tbDocPreview").Enabled = AppHost.Instance.HasFeatureSupport(Feature.PrintPreview);
+
+            if (!AppHost.Instance.HasFeatureSupport(Feature.Mobile)) {
+                GetControl<IToolItem>("tbDocPreview").Enabled = AppHost.Instance.HasFeatureSupport(Feature.PrintPreview);
+            }
         }
 
         public override void UpdateView()

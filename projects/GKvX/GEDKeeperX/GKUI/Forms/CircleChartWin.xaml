@@ -9,12 +9,12 @@
     x:Class="GKUI.Forms.CircleChartWin"
     x:TypeArguments="mvp:ICircleChartWin, contr:CircleChartWinController">
 
-    <forms:PrintableForm.ToolbarItems>
+    <ContentPage.ToolbarItems>
         <ToolbarItem x:Name="tbImageSave" Order="Primary" Priority="0" IconImageSource="{plat:ImageResourceExt Resources.btn_save_image.gif}" Clicked="tbImageSave_Click" />
         <ToolbarItem x:Name="tbPrev" Order="Primary" Priority="2" IconImageSource="{plat:ImageResourceExt Resources.btn_left.gif}" Clicked="ToolBar1_ButtonClick" />
         <ToolbarItem x:Name="tbNext" Order="Primary" Priority="3" IconImageSource="{plat:ImageResourceExt Resources.btn_right.gif}" Clicked="ToolBar1_ButtonClick" />
         <ToolbarItem x:Name="tbOptions" Order="Primary" Priority="4" IconImageSource="{plat:ImageResourceExt Resources.btn_tools.gif}" Clicked="tbOptions_Click" />
-    </forms:PrintableForm.ToolbarItems>
+    </ContentPage.ToolbarItems>
 
     <!--Form.ToolBar>
     <ToolBar TextAlign="Right" Style="tbsi">

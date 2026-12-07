@@ -479,8 +479,10 @@ namespace GKCore.Controllers
             } else {
                 GetControl<IToolItem>("tbGensCommon").Text = LangMan.LS(LSID.Generations);
                 GetControl<IToolItem>("tbBorders").Text = LangMan.LS(LSID.Borders);
-                GetControl<IToolItem>("tbDocPreview").Enabled = AppHost.Instance.HasFeatureSupport(Feature.PrintPreview);
-                GetControl<IMenuItem>("miFillImage").Text = LangMan.LS(LSID.FillImage);
+                if (!AppHost.Instance.HasFeatureSupport(Feature.Mobile)) {
+                    GetControl<IToolItem>("tbDocPreview").Enabled = AppHost.Instance.HasFeatureSupport(Feature.PrintPreview);
+                    GetControl<IMenuItem>("miFillImage").Text = LangMan.LS(LSID.FillImage);
+                }
             }
 
             if (AppHost.Instance.HasFeatureSupport(Feature.Mobile)) return;

@@ -9,7 +9,7 @@
     x:Class="GKUI.Forms.TreeChartWin"
     x:TypeArguments="mvp:ITreeChartWin, contr:TreeChartWinController">
 
-    <forms:PrintableForm.ToolbarItems>
+    <ContentPage.ToolbarItems>
         <ToolbarItem x:Name="tbImageSave" Order="Primary" Priority="0" IconImageSource="{plat:ImageResourceExt Resources.btn_save_image.gif}" Clicked="tbImageSave_Click" />
         <ToolbarItem x:Name="tbFilter" Order="Primary" Priority="1" IconImageSource="{plat:ImageResourceExt Resources.btn_filter.gif}" Clicked="ToolBar1_ButtonClick" />
         <ToolbarItem x:Name="tbPrev" Order="Primary" Priority="2" IconImageSource="{plat:ImageResourceExt Resources.btn_left.gif}" Clicked="ToolBar1_ButtonClick" />
@@ -40,6 +40,6 @@
         <ToolbarItem x:Name="miRebuildTree" Text="miRebuildTree" Order="Secondary" Priority="13" Clicked="miRebuildTree_Click" />
         <ToolbarItem x:Name="miRebuildKinships" Text="miRebuildKinships" Order="Secondary" Priority="14" Clicked="miRebuildKinships_Click" />
         <ToolbarItem x:Name="miSelectColor" Text="miSelectColor" Order="Secondary" Priority="15" Clicked="miSelectColor_Click" />
-    </forms:PrintableForm.ToolbarItems>
+    </ContentPage.ToolbarItems>
 
 </forms:PrintableForm>

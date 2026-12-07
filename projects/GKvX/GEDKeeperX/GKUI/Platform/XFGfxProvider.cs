@@ -110,6 +110,8 @@ namespace GKUI.Platform
 
         public void SaveImage(IImage image, string fileName)
         {
+            // TODO: fix it!
+
             /*if (image == null)
                 throw new ArgumentNullException(nameof(image));
 
@@ -117,7 +119,6 @@ namespace GKUI.Platform
                 throw new ArgumentNullException(nameof(fileName));
 
             ((ImageHandler)image).Handle.Save(fileName, ImageFormat.Bmp);*/
-            throw new NotImplementedException();
         }
 
         public IFont CreateFont(string fontName, float size, bool bold)
