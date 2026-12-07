@@ -15,7 +15,6 @@ using GKCore.Design;
 using GKCore.Options;
 using GKUI.Platform;
 using Microsoft.Maui.Graphics;
-using SkiaSharp.Views.Maui;
 
 namespace GKUI.Components
 {
@@ -40,6 +39,9 @@ namespace GKUI.Components
         //private float fOffsetY;
         /* Zoom factors */
         private float fZoom = 1.0f;
+        /* The layout is deferred until the first draw pass (the text
+         * measurement requires the live canvas, see XFGfxRenderer). */
+        private bool fPendingLayout;
         /* Mouse capturing. */
         private MouseCaptured fMouseCaptured;
         private int fMouseCaptureX;
@@ -161,10 +163,18 @@ namespace GKUI.Components
                     break;
             }
 
-            fModel.AdjustBounds();
+            if (RendererHasCanvas) {
+                // the measurement (AdjustBounds) requires the live canvas
+                fModel.AdjustBounds();
 
-            ExtSize boundary = GetImageSize();
-            SetImageSize(boundary, false);
+                ExtSize boundary = GetImageSize();
+                SetImageSize(boundary, false);
+                fPendingLayout = false;
+            } else {
+                // the canvas is not available yet (the first open before the
+                // first draw pass): defer the layout until OnDraw
+                fPendingLayout = true;
+            }
 
             InvalidateContent();
         }
@@ -172,6 +182,18 @@ namespace GKUI.Components
         private void DoRootChanged(GDMIndividualRecord person)
         {
             RootChanged?.Invoke(this, person);
+        }
+
+        /// <summary>
+        /// True when the renderer already has the drawing canvas (the text
+        /// measurement is usable).
+        /// </summary>
+        private bool RendererHasCanvas
+        {
+            get {
+                var xfgRenderer = fRenderer as XFGfxRenderer;
+                return (xfgRenderer != null) && xfgRenderer.HasTarget;
+            }
         }
 
         private void DoZoomChanged()
@@ -216,9 +238,12 @@ namespace GKUI.Components
 
         private CircleSegment FindSegment(Point imPt)
         {
-            ExtSize imSize = GetImageSize();
-            float dX = ((float)imPt.X - imSize.Width / 2.0f) / fZoom;
-            float dY = ((float)imPt.Y - imSize.Height / 2.0f) / fZoom;
+            // the hit-test center must match the drawn center
+            // (GetCenter -> ImageRect.Center); GetImageSize()/2 would be correct
+            // only for a non-centered placement of a chart smaller than the viewport
+            Point imgCenter = ImageRect.Center;
+            float dX = ((float)imPt.X - (float)imgCenter.X) / fZoom;
+            float dY = ((float)imPt.Y - (float)imgCenter.Y) / fZoom;
             return fModel.FindSegment(dX, dY);
         }
 
@@ -239,12 +264,21 @@ namespace GKUI.Components
             base.OnMouseDoubleClick(e);
         }
 
-        protected override void OnPaint(SKPaintSurfaceEventArgs e)
+        protected override void OnDraw(ICanvas canvas, RectF dirtyRect)
         {
-            fRenderer.SetTarget(e.Surface);
+            fRenderer.SetTarget(canvas);
+            fRenderer.SetSmoothing(true);
+
+            if (fPendingLayout) {
+                // the canvas became available: run the deferred layout (it may
+                // resize the inner canvas, the next draw pass paints the final
+                // view)
+                Changed();
+            }
+
             RenderImage(RenderTarget.Screen);
 
-            base.OnPaint(e);
+            base.OnDraw(canvas, dirtyRect);
         }
 
         protected override void OnSizeAllocated(double width, double height)
@@ -255,9 +289,9 @@ namespace GKUI.Components
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
-            Point irPt = GetImageRelativeLocation(e.Location, e.Buttons != SKMouseButton.Unknown);
+            Point irPt = GetImageRelativeLocation(e.Location, e.Buttons != GKMouseButton.Unknown);
 
-            if (e.Buttons == SKMouseButton.Left) {
+            if (e.Buttons == GKMouseButton.Left) {
                 CircleSegment selected = FindSegment(irPt);
                 if (selected != null && selected.IRec != null) {
                     RootPerson = selected.IRec;

@@ -49,8 +49,7 @@ namespace GKUI.Forms
 
         public void SetImage(IImage image)
         {
-            var img = (image == null) ? null : ((SKImageHandler)image).Handle;
-            fImageCtl.Image = img;
+            fImageCtl.Image = image;
             fImageCtl.ZoomToFit();
         }
 

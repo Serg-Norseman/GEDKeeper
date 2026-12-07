@@ -8,30 +8,22 @@
 
 using BSLib;
 using GKCore.Design.Graphics;
-using SkiaSharp;
+using Microsoft.Maui.Graphics;
 
 namespace GKUI.Components
 {
     /// <summary>
     /// 
     /// </summary>
-    public class GfxPathHandler: TypeHandler<SKPath>, IGfxPath
+    public class GfxPathHandler : TypeHandler<PathF>, IGfxPath
     {
-        public GfxPathHandler(SKPath handle) : base(handle)
+        public GfxPathHandler(PathF handle) : base(handle)
         {
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing) {
-                Handle.Dispose();
-            }
-            base.Dispose(disposing);
         }
 
         public void AddEllipse(float x, float y, float width, float height)
         {
-            Handle.AddOval(new SKRect(x, y, x + width - 1, y + height - 1));
+            Handle.AppendEllipse(x, y, width - 1, height - 1);
         }
 
         public void CloseFigure()
@@ -41,7 +33,7 @@ namespace GKUI.Components
 
         public void StartFigure()
         {
-            Handle.Reset();
+            // no-op: PathF has no reset; all paths are built fresh by the renderer
         }
 
         public ExtRectF GetBounds()
@@ -55,14 +47,14 @@ namespace GKUI.Components
     /// <summary>
     /// 
     /// </summary>
-    public class GfxCirclePathHandler: GfxPathHandler, IGfxCirclePath
+    public class GfxCirclePathHandler : GfxPathHandler, IGfxCirclePath
     {
         public float X { get; set; }
         public float Y { get; set; }
         public float Width { get; set; }
         public float Height { get; set; }
 
-        public GfxCirclePathHandler(SKPath handle) : base(handle)
+        public GfxCirclePathHandler(PathF handle) : base(handle)
         {
         }
     }
@@ -71,7 +63,7 @@ namespace GKUI.Components
     /// <summary>
     /// 
     /// </summary>
-    public class GfxCircleSegmentPathHandler: GfxPathHandler, IGfxCircleSegmentPath
+    public class GfxCircleSegmentPathHandler : GfxPathHandler, IGfxCircleSegmentPath
     {
         public float InRad { get; set; }
         public float ExtRad { get; set; }
@@ -79,7 +71,7 @@ namespace GKUI.Components
         public float Ang1 { get; set; }
         public float Ang2 { get; set; }
 
-        public GfxCircleSegmentPathHandler(SKPath handle) : base(handle)
+        public GfxCircleSegmentPathHandler(PathF handle) : base(handle)
         {
         }
     }

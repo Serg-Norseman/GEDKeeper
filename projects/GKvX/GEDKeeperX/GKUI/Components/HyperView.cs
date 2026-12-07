@@ -23,13 +23,13 @@ namespace GKUI.Components
     public delegate void LinkEventHandler(object sender, string linkName);
 
     /// <summary>
-    /// Scrolling hypertext view on the native MAUI canvas
-    /// (ScrollableCanvasView); the drawing logic is ported from the GKv3
-    /// component: BB-markup text with links and simple formatting, word
-    /// wrap, link hit-testing. The layout is measured and built on the first
-    /// draw pass, when the viewport width is known.
+    /// Scrolling hypertext view on the native MAUI canvas (the unified
+    /// ScrollablePanel on GraphicsView/ICanvas); the drawing logic is ported
+    /// from the GKv3 component: BB-markup text with links and simple
+    /// formatting, word wrap, link hit-testing. The layout is measured and
+    /// built on the first draw pass, when the viewport width is known.
     /// </summary>
-    public partial class HyperView : ScrollableCanvasView, IHyperView, ITextDrawer
+    public partial class HyperView : ScrollablePanel, IHyperView, ITextDrawer
     {
         private const float DefFontSize = 14.0f;
         private const float TapSlop = 12.0f;
@@ -113,6 +113,8 @@ namespace GKUI.Components
 
             CanvasView.StartInteraction += OnStartInteraction;
             CanvasView.EndInteraction += OnEndInteraction;
+
+            SizeChanged += OnOwnSizeChanged;
         }
 
         public void Activate()
@@ -168,7 +170,7 @@ namespace GKUI.Components
         private bool ArrangeText(ICanvas canvas)
         {
             if (fLines.Count == 0) {
-                SetImageSize(0, 0);
+                SetImageSize(ExtSize.Empty);
                 return true;
             }
 
@@ -189,7 +191,7 @@ namespace GKUI.Components
                     fTextSize = textSize;
                     return true;
                 } finally {
-                    SetImageSize(fTextSize.Width, fTextSize.Height);
+                    SetImageSize(fTextSize);
                 }
             } catch (Exception ex) {
                 Logger.WriteError("HyperView.ArrangeText()", ex);
@@ -197,7 +199,7 @@ namespace GKUI.Components
             }
         }
 
-        public override void Draw(ICanvas canvas, RectF dirtyRect)
+        protected override void OnDraw(ICanvas canvas, RectF dirtyRect)
         {
             try {
                 if (fLayoutDirty && ArrangeText(canvas)) {
@@ -267,12 +269,11 @@ namespace GKUI.Components
         private void MarkLayoutDirty()
         {
             fLayoutDirty = true;
-            Invalidate();
+            InvalidateContent();
         }
 
-        protected override void OnSizeChanged(object sender, EventArgs e)
+        private void OnOwnSizeChanged(object sender, EventArgs e)
         {
-            base.OnSizeChanged(sender, e);
             MarkLayoutDirty();
         }
 

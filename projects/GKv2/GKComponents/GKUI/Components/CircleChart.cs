@@ -91,7 +91,7 @@ namespace GKUI.Components
 
                 ExtSize boundary = GetImageSize();
                 SetImageSize(boundary, true);
-                Invalidate();
+                InvalidateContent();
 
                 DoZoomChanged();
             }
@@ -251,7 +251,7 @@ namespace GKUI.Components
         {
             if (fChartType == CircleChartType.Ancestors) {
                 fModel.GroupsMode = !fModel.GroupsMode;
-                Invalidate();
+                InvalidateContent();
             }
 
             base.OnDoubleClick(e);
@@ -362,7 +362,7 @@ namespace GKUI.Components
                                 hint = /*selected.Gen.ToString() + ", " + */name;
                             }
 
-                            Invalidate();
+                            InvalidateContent();
                         }
 
                         if (!Equals(fHint, hint)) {

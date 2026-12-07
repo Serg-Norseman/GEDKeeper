@@ -76,7 +76,7 @@ namespace GKUI.Components
             }
             set {
                 fModel.CertaintyIndex = value;
-                Invalidate();
+                InvalidateContent();
             }
         }
 
@@ -149,7 +149,7 @@ namespace GKUI.Components
             }
             set {
                 fModel.XRefVisible = value;
-                Invalidate();
+                InvalidateContent();
             }
         }
 
@@ -722,7 +722,7 @@ namespace GKUI.Components
             fSelected = value;
             if (fSelected != null) fSelected.Selected = true;
 
-            Invalidate();
+            InvalidateContent();
         }
 
         private void SetHighlight(TreeChartPerson person)
@@ -737,7 +737,7 @@ namespace GKUI.Components
                 //fPersonControl.SetPerson(person);
             }*/
 
-            Invalidate();
+            InvalidateContent();
         }
 
         public void SelectBy(TreeChartPerson person, bool needCenter)

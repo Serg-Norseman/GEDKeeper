@@ -71,6 +71,8 @@ namespace GKUI.Forms
             fCircleChart.RootChanged += CircleChartWin_RootChanged;
             fCircleChart.RootPerson = startPerson;
             fCircleChart.Options.Assign(GlobalOptions.Instance.CircleChartOptions);
+            fCircleChart.Width = 1120;
+            fCircleChart.Height = 860;
             Content = fCircleChart;
 
             fController = new CircleChartWinController(this);

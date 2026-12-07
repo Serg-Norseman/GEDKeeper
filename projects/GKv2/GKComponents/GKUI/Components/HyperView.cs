@@ -47,7 +47,7 @@ namespace GKUI.Components
             set {
                 if (fBorderWidth != value) {
                     fBorderWidth = value;
-                    Invalidate();
+                    InvalidateContent();
                 }
             }
         }
@@ -63,7 +63,7 @@ namespace GKUI.Components
             set {
                 if (fLinkColor != value) {
                     fLinkColor = value;
-                    Invalidate();
+                    InvalidateContent();
                 }
             }
         }
@@ -334,7 +334,7 @@ namespace GKUI.Components
         {
             base.OnMouseMove(e);
 
-            Point mpt = GetImageRelativeLocation(e.Location);
+            Point mpt = GetImageRelativeLocation(e.Location, e.Button != MouseButtons.None);
             mpt.Offset(-fBorderWidth, -fBorderWidth);
             fCurrentLink = null;
 

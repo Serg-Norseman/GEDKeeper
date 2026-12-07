@@ -12,15 +12,17 @@ using BSLib;
 using GKCore.Media;
 using Microsoft.Maui;
 using Microsoft.Maui.Graphics;
-using SkiaSharp;
-using SkiaSharp.Views.Maui;
-using SkiaSharp.Views.Maui.Controls;
-using Graphics = SkiaSharp.SKCanvas;
+using IImage = GKCore.Design.Graphics.IImage;
 
 namespace GKUI.Components
 {
     /// <summary>
     ///   Component for displaying images with support for scrolling and zooming.
+    ///   MAUI implementation on the native GraphicsView/ICanvas basis of the
+    ///   ScrollablePanel; the touch scrolling is left to the native ScrollView,
+    ///   the selection processing has no "Handled" - the selection rectangle is
+    ///   anchored to the content coordinates, so the native panning does not
+    ///   distort it.
     /// </summary>
     public sealed class ImageBox : ScrollablePanel
     {
@@ -30,8 +32,11 @@ namespace GKUI.Components
         private bool fAllowZoom;
         private bool fAutoPan;
         private int fDropShadowSize;
-        private SKImageImageSource fImage;
+        private IImage fImage;
         private Color fImageBorderColor;
+        private bool fIsPanning;
+        private bool fIsSelecting;
+        private bool fPendingZoomToFit;
         private int fScaledImageHeight;
         private int fScaledImageWidth;
         private Color fSelectionColor;
@@ -39,6 +44,7 @@ namespace GKUI.Components
         private Rect fSelectionRegion;
         private bool fShowNamedRegionTips;
         private bool fSizeToFit;
+        private Point fStartMousePosition;
         private int fUpdateCount;
         private int fZoom;
         private Size fImageSize;
@@ -50,6 +56,11 @@ namespace GKUI.Components
         ///   Occurs when the Image property is changed.
         /// </summary>
         public event EventHandler ImageChanged;
+
+        /// <summary>
+        ///   Occurs when the SelectionRegion property is changed.
+        /// </summary>
+        public event EventHandler SelectionRegionChanged;
 
         /// <summary>
         ///   Occurs when the Zoom property is changed.
@@ -82,9 +93,9 @@ namespace GKUI.Components
         }
 
         /// <summary>
-        ///   Gets or sets the image.
+        ///   Gets or sets the image (the GKCore handler over the platform image).
         /// </summary>
-        public SKImageImageSource Image
+        public IImage Image
         {
             get { return fImage; }
             set {
@@ -120,6 +131,7 @@ namespace GKUI.Components
                 if (fSelectionRegion != value) {
                     fSelectionRegion = value;
                     InvalidateContent();
+                    OnSelectionRegionChanged(EventArgs.Empty);
                 }
             }
         }
@@ -152,7 +164,7 @@ namespace GKUI.Components
         /// <summary>
         ///   Gets or sets the zoom.
         /// </summary>
-        public new int Zoom
+        public int Zoom
         {
             get { return fZoom; }
             set {
@@ -183,6 +195,7 @@ namespace GKUI.Components
         {
             BackgroundColor = Colors.Gray;
             Padding = new Thickness(0);
+            CenteredImage = true;
 
             fNamedRegions = new List<NamedRegion>();
             fZoomLevels = new List<int>(new[] { 7, 10, 15, 20, 25, 30, 50, 70, 100, 150, 200, 300, 400, 500, 600, 700, 800, 1200, 1600 });
@@ -194,6 +207,8 @@ namespace GKUI.Components
             fImagePadding = new Thickness(10);
             fSelectionColor = Colors.LightBlue;
             fZoom = 100;
+
+            SizeChanged += OnSizeChanged;
         }
 
         private bool AllowPainting()
@@ -229,7 +244,7 @@ namespace GKUI.Components
                 fUpdateCount--;
 
             if (AllowPainting())
-                Invalidate();
+                InvalidateContent();
         }
 
         /// <summary>
@@ -239,6 +254,10 @@ namespace GKUI.Components
         /// <param name="relativeDisplayPoint">The relative display point to offset scrolling by.</param>
         public void ScrollTo(Point imageLocation, Point relativeDisplayPoint)
         {
+            int x = (int)((imageLocation.X * fZoomFactor) - relativeDisplayPoint.X);
+            int y = (int)((imageLocation.Y * fZoomFactor) - relativeDisplayPoint.Y);
+
+            UpdateScrollPosition(x, y);
         }
 
         public void Invalidate()
@@ -280,11 +299,18 @@ namespace GKUI.Components
         public void ZoomToFit()
         {
             var innerRectangle = base.Viewport;
-            if (fImageSize.IsZero || innerRectangle.IsEmpty()) return;
+            if (fImageSize.IsZero || innerRectangle.IsEmpty()) {
+                // the panel is not laid out yet (the image is opened before the
+                // first SizeChanged): defer the fit until the viewport gets its
+                // real size (see OnSizeChanged)
+                fPendingZoomToFit = true;
+                return;
+            }
 
-            double aspectRatio = GfxHelper.ZoomToFit(fImage.Image.Width, fImage.Image.Height, (float)(innerRectangle.Width - fImagePadding.HorizontalThickness), (float)(innerRectangle.Height - fImagePadding.VerticalThickness));
+            double aspectRatio = GfxHelper.ZoomToFit(fImage.Width, fImage.Height, (float)(innerRectangle.Width - fImagePadding.HorizontalThickness), (float)(innerRectangle.Height - fImagePadding.VerticalThickness));
             double zoom = aspectRatio * 100.0;
 
+            fPendingZoomToFit = false;
             Zoom = (int)Math.Round(Math.Floor(zoom));
         }
 
@@ -313,7 +339,7 @@ namespace GKUI.Components
             if (clientSize.Height <= 0 || clientSize.Width <= 0)
                 return;
 
-            fImageSize = (fImage != null) ? new Size(fImage.Image.Width, fImage.Image.Height) : Size.Zero;
+            fImageSize = (fImage != null) ? new Size(fImage.Width, fImage.Height) : Size.Zero;
             fZoomFactor = fZoom / 100.0f;
 
             fScaledImageHeight = (int)(fImageSize.Height * fZoomFactor);
@@ -328,29 +354,79 @@ namespace GKUI.Components
             InvalidateContent();
         }
 
-        private void DrawImageBorder(Graphics gfx)
+        private Rect GetOffsetRectangle(Rect source)
         {
+            Rect scaledRect = new Rect(
+                ImageRect.Left + (source.Left * fZoomFactor),
+                ImageRect.Top + (source.Top * fZoomFactor),
+                (source.Width * fZoomFactor),
+                (source.Height * fZoomFactor));
+
+            return scaledRect;
         }
 
-        protected override void OnPaint(SKPaintSurfaceEventArgs e)
+        private Point PointToImage(Point point, bool fitToBounds)
         {
-            var info = e.Info;
+            int x, y;
 
+            Point pt = GetImageRelativeLocation(point, false);
+            if (ImageViewport.Contains((int)pt.X, (int)pt.Y) || fitToBounds) {
+                x = Algorithms.CheckBounds((int)((pt.X - ImageRect.Left) / fZoomFactor), 0, (int)fImageSize.Width);
+                y = Algorithms.CheckBounds((int)((pt.Y - ImageRect.Top) / fZoomFactor), 0, (int)fImageSize.Height);
+            } else {
+                // Return Point.Zero if we couldn't match
+                x = 0;
+                y = 0;
+            }
+
+            return new Point(x, y);
+        }
+
+        private void DrawImageBorder(ICanvas gfx)
+        {
+            Rect viewPort = ImageRect;
+
+            gfx.StrokeColor = fImageBorderColor;
+            gfx.StrokeSize = 1;
+            gfx.DrawRectangle((float)viewPort.Left - 1, (float)viewPort.Top - 1, (float)viewPort.Width + 1, (float)viewPort.Height + 1);
+
+            gfx.FillColor = fImageBorderColor.WithAlpha(0.5f);
+            gfx.FillRectangle((float)viewPort.Right + 1, (float)viewPort.Top + fDropShadowSize, fDropShadowSize, (float)viewPort.Height);
+            gfx.FillRectangle((float)viewPort.Left + fDropShadowSize, (float)viewPort.Bottom + 1, (float)viewPort.Width + 1, fDropShadowSize);
+        }
+
+        protected override void OnDraw(ICanvas canvas, RectF dirtyRect)
+        {
             if (!AllowPainting()) return;
 
-            Graphics gfx = e.Surface.Canvas;
-            gfx.Clear(BackgroundColor.ToSKColor());
+            canvas.FillColor = BackgroundColor;
+            canvas.FillRectangle(dirtyRect.Left, dirtyRect.Top, dirtyRect.Width, dirtyRect.Height);
 
             // draw the image
             if (fImage != null) {
-                DrawImageBorder(gfx);
+                DrawImageBorder(canvas);
 
-                var sourRect = SKRect.Create(0, 0, fImage.Image.Width, fImage.Image.Height);
-                var destRect = SKRect.Create((float)ImageRect.X, (float)ImageRect.Y, (float)ImageRect.Width, (float)ImageRect.Height);
-                gfx.DrawImage(fImage, sourRect, destRect);
+                var mauiImage = ((XFImageHandler)fImage).Handle;
+                canvas.DrawImage(mauiImage, (float)ImageRect.Left, (float)ImageRect.Top, (float)ImageRect.Width, (float)ImageRect.Height);
 
                 // draw the selection
                 if (fSelectionRegion != Rect.Zero) {
+                    Rect rect = GetOffsetRectangle(fSelectionRegion);
+
+                    canvas.FillColor = fSelectionColor.WithAlpha(0.25f);
+                    canvas.FillRectangle((float)rect.Left, (float)rect.Top, (float)rect.Width, (float)rect.Height);
+
+                    canvas.StrokeColor = fSelectionColor;
+                    canvas.StrokeSize = 1;
+                    canvas.DrawRectangle((float)rect.Left, (float)rect.Top, (float)rect.Width, (float)rect.Height);
+                }
+
+                // draw named regions
+                canvas.StrokeColor = fImageBorderColor;
+                canvas.StrokeSize = 2;
+                foreach (var region in fNamedRegions) {
+                    Rect rect = GetOffsetRectangle(UIHelper.Rt2Rt(region.Region));
+                    canvas.DrawRectangle((float)rect.Left, (float)rect.Top, (float)rect.Width, (float)rect.Height);
                 }
             }
         }
@@ -358,22 +434,176 @@ namespace GKUI.Components
         private void OnSizeChanged(object sender, EventArgs e)
         {
             AdjustLayout();
+
+            // the deferred fit (ZoomToFit on an empty viewport); ZoomToFit keeps
+            // the flag set if the viewport is still empty
+            if (fPendingZoomToFit) {
+                ZoomToFit();
+            }
         }
 
         private void OnImageChanged(EventArgs e)
         {
-            EventHandler handler = ImageChanged;
-            if (handler != null)
-                handler(this, e);
+            ImageChanged?.Invoke(this, e);
+        }
+
+        private void OnSelectionRegionChanged(EventArgs e)
+        {
+            SelectionRegionChanged?.Invoke(this, e);
         }
 
         private void OnZoomChanged(EventArgs e)
         {
-            EventHandler handler = ZoomChanged;
-            if (handler != null)
-                handler(this, e);
+            ZoomChanged?.Invoke(this, e);
         }
 
+        private void SetPanning(bool value)
+        {
+            if (fIsPanning != value) {
+                fIsPanning = value;
+                // no cursor handling on the touch platform
+            }
+        }
+
+        private void SetSelecting(bool value)
+        {
+            if (fIsSelecting != value) {
+                if (!value && fSelectionMode == ImageBoxSelectionMode.Zoom) {
+                    if (fSelectionRegion.Width > ImageBoxConstants.SELECTION_DEAD_ZONE && fSelectionRegion.Height > ImageBoxConstants.SELECTION_DEAD_ZONE) {
+                        // Adjusts the view port to fit the given region
+                        ZoomToRegion(fSelectionRegion);
+
+                        SelectionRegion = Rect.Zero;
+                    }
+                }
+                fIsSelecting = value;
+            }
+        }
+
+        private void ProcessPanning(MouseEventArgs e, ImageBoxSelectionMode selectionMode)
+        {
+            // Performs mouse/touch based panning
+            Point mpt = e.Location;
+            if (fAutoPan && selectionMode == ImageBoxSelectionMode.None) {
+                if (!fIsPanning && (HScroll || VScroll)) {
+                    fStartMousePosition = mpt;
+                    SetPanning(true);
+                }
+
+                if (fIsPanning) {
+                    int dx = -(int)(mpt.X - fStartMousePosition.X);
+                    int dy = -(int)(mpt.Y - fStartMousePosition.Y);
+                    AdjustScroll(dx, dy);
+                    fStartMousePosition = mpt;
+                }
+            }
+        }
+
+        private void ProcessSelection(MouseEventArgs e)
+        {
+            // Performs touch/mouse based region selection
+            if (fSelectionMode == ImageBoxSelectionMode.None) return;
+
+            Point mpt = e.Location;
+            if (!fIsSelecting) {
+                fStartMousePosition = mpt;
+                SetSelecting(true);
+                return;
+            }
+
+            double x, y, w, h;
+
+            if (mpt.X < fStartMousePosition.X) {
+                x = mpt.X;
+                w = fStartMousePosition.X - mpt.X;
+            } else {
+                x = fStartMousePosition.X;
+                w = mpt.X - fStartMousePosition.X;
+            }
+
+            if (mpt.Y < fStartMousePosition.Y) {
+                y = mpt.Y;
+                h = fStartMousePosition.Y - mpt.Y;
+            } else {
+                y = fStartMousePosition.Y;
+                h = mpt.Y - fStartMousePosition.Y;
+            }
+
+            double imageOffsetX = ImageRect.Left;
+            double imageOffsetY = ImageRect.Top;
+            x = (x - imageOffsetX) / fZoomFactor;
+            y = (y - imageOffsetY) / fZoomFactor;
+            w = w / fZoomFactor;
+            h = h / fZoomFactor;
+
+            // Fits a given rectangle's coordinates to match image boundaries
+            if (x < 0) x = 0;
+            if (y < 0) y = 0;
+            if (x + w > fImageSize.Width) w = fImageSize.Width - x;
+            if (y + h > fImageSize.Height) h = fImageSize.Height - y;
+
+            SelectionRegion = new Rect(x, y, w, h);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            if (e.Buttons == GKMouseButton.Left && fSelectionMode != ImageBoxSelectionMode.None)
+                SelectionRegion = Rect.Zero;
+
+            base.OnMouseDown(e);
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            switch (e.Buttons) {
+                case GKMouseButton.Left:
+                    if (fSelectionMode != ImageBoxSelectionMode.None) {
+                        // while the selection is active, the touches are handled
+                        // to not fight with the native scroll (the Skia-era
+                        // semantic; on GraphicsView the "Handled" is not
+                        // available, the selection stays content-anchored)
+                        ProcessPanning(e, ImageBoxSelectionMode.Zoom);
+                        ProcessSelection(e);
+                        e.Handled = true;
+                    }
+                    break;
+
+                case GKMouseButton.Right:
+                    ProcessPanning(e, ImageBoxSelectionMode.None);
+                    break;
+            }
+
+            base.OnMouseMove(e);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            if (fIsPanning)
+                SetPanning(false);
+
+            if (fIsSelecting)
+                SetSelecting(false);
+
+            base.OnMouseUp(e);
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            if (fAllowZoom && !fSizeToFit) {
+                bool isZoomIn = e.Delta > 0;
+                var cursorPosition = e.Location;
+
+                Point currentPixel = PointToImage(cursorPosition, false);
+                int currentZoom = fZoom;
+
+                Zoom = isZoomIn ? NextZoom(fZoom) : PreviousZoom(fZoom);
+
+                if (fZoom != currentZoom)
+                    ScrollTo(currentPixel, cursorPosition);
+            }
+
+            base.OnMouseWheel(e);
+        }
 
         private int FindNearestZoom(int zoomLevel)
         {

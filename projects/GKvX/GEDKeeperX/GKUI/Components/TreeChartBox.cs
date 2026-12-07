@@ -17,7 +17,6 @@ using GKCore.Design;
 using GKCore.Options;
 using GKUI.Platform;
 using Microsoft.Maui.Graphics;
-using SkiaSharp.Views.Maui;
 
 namespace GKUI.Components
 {
@@ -37,6 +36,7 @@ namespace GKUI.Components
         private int fMouseX;
         private int fMouseY;
         private TreeChartOptions fOptions;
+        private bool fPendingRecalc;
         private TreeChartPerson fSelected;
         private GDMIndividualRecord fSaveSelection;
         private ITimer fTimer;
@@ -369,19 +369,15 @@ namespace GKUI.Components
 
         public void RecalcChart(bool noRedraw = false)
         {
-            //Graphics gfx = null;
-            if (fRenderer is XFGfxRenderer) {
-                //gfx = CreateGraphics();
-                //fRenderer.SetTarget(gfx, false);
+            var xfgRenderer = fRenderer as XFGfxRenderer;
+            if (xfgRenderer == null || !xfgRenderer.HasTarget) {
+                // the measurement requires the live canvas (the first open
+                // before the first draw pass): defer until OnDraw
+                fPendingRecalc = true;
+                return;
             }
 
-            try {
-                fModel.RecalcChart();
-            } finally {
-                /*if (fRenderer is XFGfxRenderer && gfx != null) {
-                    gfx.Dispose();
-                }*/
-            }
+            fModel.RecalcChart();
 
             var imageSize = GetImageSize();
             SetImageSize(imageSize, noRedraw);
@@ -460,16 +456,24 @@ namespace GKUI.Components
             //RestoreSelection();
         }*/
 
-        protected override void OnPaint(SKPaintSurfaceEventArgs e)
+        protected override void OnDraw(ICanvas canvas, RectF dirtyRect)
         {
-            fRenderer.SetTarget(e.Surface);
+            fRenderer.SetTarget(canvas);
+
+            if (fPendingRecalc) {
+                // the canvas became available: run the deferred recalc (it may
+                // resize the inner canvas, the next draw pass paints the final
+                // view)
+                fPendingRecalc = false;
+                RecalcChart();
+            }
 
             InternalDraw(RenderTarget.Screen, ChartDrawMode.dmInteractive, BackgroundMode.bmAny);
 
             // interactive controls
             fTreeControls.Draw(fRenderer);
 
-            base.OnPaint(e);
+            base.OnDraw(canvas, dirtyRect);
         }
 
         protected override void OnMouseDoubleClick(EventArgs e)
@@ -483,7 +487,10 @@ namespace GKUI.Components
 
         internal override void OnZoom(ZoomEventArgs e)
         {
-            SetScale(e.Scale);
+            // the pinch ratio is cumulative since the gesture start; the
+            // composition with the current scale keeps the zoom between
+            // the pinch gestures
+            SetScale(fModel.Scale * e.Scale);
         }
 
         private MouseAction GetMouseAction(MouseEventArgs e, MouseEvent mouseEvent, out TreeChartPerson person)
@@ -491,7 +498,7 @@ namespace GKUI.Components
             var result = MouseAction.None;
             person = null;
 
-            Point irPt = GetImageRelativeLocation(e.Location, e.Buttons != SKMouseButton.Unknown);
+            Point irPt = GetImageRelativeLocation(e.Location, e.Buttons != GKMouseButton.Unknown);
             int aX = (int)irPt.X;
             int aY = (int)irPt.Y;
 
@@ -504,10 +511,10 @@ namespace GKUI.Components
                 if (persRt.Contains(aX, aY)) {
                     person = p;
 
-                    if (e.Buttons == SKMouseButton.Left && mouseEvent == MouseEvent.meDown) {
+                    if (e.Buttons == GKMouseButton.Left && mouseEvent == MouseEvent.meDown) {
                         result = MouseAction.Select;
                         break;
-                    } else if (e.Buttons == SKMouseButton.Right && mouseEvent == MouseEvent.meUp) {
+                    } else if (e.Buttons == GKMouseButton.Right && mouseEvent == MouseEvent.meUp) {
                         result = MouseAction.Properties;
                         break;
                     } else if (mouseEvent == MouseEvent.meMove) {
@@ -517,21 +524,21 @@ namespace GKUI.Components
                 }
 
                 ExtRect expRt = fModel.GetExpanderRect(persRt);
-                if (e.Buttons == SKMouseButton.Left && mouseEvent == MouseEvent.meUp && expRt.Contains(aX, aY)) {
+                if (e.Buttons == GKMouseButton.Left && mouseEvent == MouseEvent.meUp && expRt.Contains(aX, aY)) {
                     person = p;
                     result = MouseAction.Expand;
                     break;
                 }
 
                 expRt = fModel.GetCollapseRect(p);
-                if (e.Buttons == SKMouseButton.Left && mouseEvent == MouseEvent.meUp && expRt.Contains(aX, aY)) {
+                if (e.Buttons == GKMouseButton.Left && mouseEvent == MouseEvent.meUp && expRt.Contains(aX, aY)) {
                     person = p;
                     result = MouseAction.CollapseBranch;
                     break;
                 }
 
                 ExtRect infoRt = fModel.GetInfoRect(persRt);
-                if (e.Buttons == SKMouseButton.Left && mouseEvent == MouseEvent.meUp && infoRt.Contains(aX, aY)) {
+                if (e.Buttons == GKMouseButton.Left && mouseEvent == MouseEvent.meUp && infoRt.Contains(aX, aY)) {
                     person = p;
                     result = MouseAction.Info;
                     break;
@@ -539,7 +546,7 @@ namespace GKUI.Components
             }
 
             if (result == MouseAction.None && person == null) {
-                if (e.Buttons == SKMouseButton.Right && mouseEvent == MouseEvent.meDown) {
+                if (e.Buttons == GKMouseButton.Right && mouseEvent == MouseEvent.meDown) {
                     result = MouseAction.Drag;
                 }
             }
@@ -613,7 +620,7 @@ namespace GKUI.Components
         protected override void OnMouseUp(MouseEventArgs e)
         {
             Point evtPt = e.Location;
-            var ctlPoint = GetControlRelativeLocation(e.Location, e.Buttons != SKMouseButton.Unknown);
+            var ctlPoint = GetControlRelativeLocation(e.Location, e.Buttons != GKMouseButton.Unknown);
 
             switch (fMode) {
                 case ChartControlMode.Default:

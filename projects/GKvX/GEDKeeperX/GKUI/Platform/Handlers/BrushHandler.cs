@@ -8,19 +8,18 @@
 
 using BSLib;
 using GKCore.Design.Graphics;
-using SkiaSharp;
-using SkiaSharp.Views.Maui;
+using Microsoft.Maui.Graphics;
 
 namespace GKUI.Components
 {
-    public sealed class BrushHandler : TypeHandler<SKPaint>, IBrush
+    public sealed class BrushHandler : TypeHandler<Color>, IBrush
     {
         public IColor Color
         {
-            get { return UIHelper.ConvertColor(Handle.Color.ToMauiColor()); }
+            get { return UIHelper.ConvertColor(Handle); }
         }
 
-        public BrushHandler(SKPaint handle) : base(handle)
+        public BrushHandler(Color handle) : base(handle)
         {
         }
     }

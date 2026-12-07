@@ -22,7 +22,6 @@ using GKCore.Locales;
 using GKCore.Options;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
-using SkiaSharp;
 
 namespace GKUI.Components
 {
@@ -37,16 +36,6 @@ namespace GKUI.Components
         }
 
         public static ExtRect Rt2Rt(Rect ert)
-        {
-            return ExtRect.CreateBounds((int)ert.Left, (int)ert.Top, (int)ert.Width, (int)ert.Height);
-        }
-
-        public static SKRect Rt2SkRt(ExtRect ert)
-        {
-            return new SKRect(ert.Left, ert.Top, ert.GetWidth(), ert.GetHeight());
-        }
-
-        public static ExtRect SkRt2Rt(SKRect ert)
         {
             return ExtRect.CreateBounds((int)ert.Left, (int)ert.Top, (int)ert.Width, (int)ert.Height);
         }

@@ -7,46 +7,49 @@
  */
 
 using BSLib;
-using GKCore.Design.Graphics;
-using SkiaSharp;
+using mgFont = Microsoft.Maui.Graphics.Font;
+using IFont = GKCore.Design.Graphics.IFont;
 
 namespace GKUI.Components
 {
     /// <summary>
+    /// The MAUI Graphics font descriptor (IFont/Font is a name/weight/style
+    /// descriptor without a size) + the separately kept font size.
+    /// </summary>
+    public class FontHandle
+    {
+        public mgFont Font;
+        public float Size;
+    }
+
+
+    /// <summary>
     /// 
     /// </summary>
-    public sealed class FontHandler: TypeHandler<SKPaint>, IFont
+    public sealed class FontHandler : TypeHandler<FontHandle>, IFont
     {
         public string FontFamilyName
         {
-            get { return Handle.Typeface.FamilyName; }
+            get { return Handle.Font.Name; }
         }
 
         public string Name
         {
-            get { return Handle.Typeface.FamilyName; }
+            get { return Handle.Font.Name; }
         }
 
         public float Size
         {
-            get { return Handle.TextSize; }
+            get { return Handle.Size; }
         }
 
         public float Height
         {
-            get { return Handle.TextSize /* pixels! */; }
+            get { return Handle.Size /* pixels! */; }
         }
 
-        public FontHandler(SKPaint handle) : base(handle)
+        public FontHandler(FontHandle handle) : base(handle)
         {
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing) {
-                Handle.Dispose();
-            }
-            base.Dispose(disposing);
         }
     }
 }

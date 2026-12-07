@@ -8,34 +8,35 @@
 
 using System.IO;
 using BSLib;
-using Microsoft.Maui.Controls;
-using SkiaSharp.Views.Maui.Controls;
 using IImage = GKCore.Design.Graphics.IImage;
+using mgImage = Microsoft.Maui.Graphics.IImage;
+using mgImageFormat = Microsoft.Maui.Graphics.ImageFormat;
 
 namespace GKUI.Components
 {
     /// <summary>
-    /// 
+    /// The GKCore IImage wrapper over the platform image of the native MAUI
+    /// drawing stack (Microsoft.Maui.Graphics.IImage, e.g. PlatformImage).
     /// </summary>
-    public sealed class SKImageHandler : TypeHandler<SKImageImageSource>, IImage
+    public sealed class XFImageHandler : TypeHandler<mgImage>, IImage
     {
         public int Height
         {
-            get { return Handle.Image.Height; }
+            get { return (int)Handle.Height; }
         }
 
         public int Width
         {
-            get { return Handle.Image.Width; }
+            get { return (int)Handle.Width; }
         }
 
-        public SKImageHandler(SKImageImageSource handle) : base(handle)
+        public XFImageHandler(mgImage handle) : base(handle)
         {
         }
 
         public byte[] GetBytes()
         {
-            return GetBytes("bmp");
+            return GetBytes("png");
         }
 
         public byte[] GetBytes(string format)
@@ -47,107 +48,21 @@ namespace GKUI.Components
 
         public MemoryStream GetStream(string format)
         {
-            /*ImageFormat imgFormat;
-            switch (format) {
-                default:
-                case "bmp":
-                    imgFormat = ImageFormat.Bitmap;
-                    break;
-
-                case "gif":
-                    imgFormat = ImageFormat.Gif;
-                    break;
-
-                case "jpeg":
-                    imgFormat = ImageFormat.Jpeg;
-                    break;
-
-                case "png":
-                    imgFormat = ImageFormat.Png;
-                    break;
-
-                case "tiff":
-                    imgFormat = ImageFormat.Tiff;
-                    break;
-            }*/
+            // the platform images support only png/jpeg (Android); the rest
+            // of the formats falls back to png
+            var imgFormat = (format == "jpeg") ? mgImageFormat.Jpeg : mgImageFormat.Png;
 
             var stream = new MemoryStream();
-            //((Bitmap)Handle).Save(stream, imgFormat);
-            return stream;
+            Handle.Save(stream, imgFormat, 1.0f);
+            // the stream is returned positioned at the beginning (the
+            // consumers pass it to ImageSource.FromStream and the like)
+            return new MemoryStream(stream.ToArray());
         }
 
         public IImage Resize(int newWidth, int newHeight)
         {
-            return this;
-        }
-    }
-
-
-    /// <summary>
-    /// 
-    /// </summary>
-    public sealed class XFImageHandler : TypeHandler<ImageSource>, IImage
-    {
-        public int Height
-        {
-            get { return 0; }
-        }
-
-        public int Width
-        {
-            get { return 0; }
-        }
-
-        public XFImageHandler(ImageSource handle) : base(handle)
-        {
-        }
-
-        public byte[] GetBytes()
-        {
-            return GetBytes("bmp");
-        }
-
-        public byte[] GetBytes(string format)
-        {
-            using (var stream = GetStream(format)) {
-                return stream.ToArray();
-            }
-        }
-
-        public MemoryStream GetStream(string format)
-        {
-            /*ImageFormat imgFormat;
-            switch (format) {
-                default:
-                case "bmp":
-                    imgFormat = ImageFormat.Bitmap;
-                    break;
-
-                case "gif":
-                    imgFormat = ImageFormat.Gif;
-                    break;
-
-                case "jpeg":
-                    imgFormat = ImageFormat.Jpeg;
-                    break;
-
-                case "png":
-                    imgFormat = ImageFormat.Png;
-                    break;
-
-                case "tiff":
-                    imgFormat = ImageFormat.Tiff;
-                    break;
-            }*/
-
-            var stream = new MemoryStream();
-            //((Bitmap)Handle).Save(stream, imgFormat);
-            return stream;
-        }
-
-        public IImage Resize(int newWidth, int newHeight)
-        {
-            return this;
+            var resized = Handle.Resize(newWidth, newHeight);
+            return (resized != null) ? new XFImageHandler(resized) : this;
         }
     }
 }

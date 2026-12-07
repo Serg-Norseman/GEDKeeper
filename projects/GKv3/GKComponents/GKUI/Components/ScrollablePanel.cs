@@ -18,12 +18,69 @@ using GKCore.Design;
 namespace GKUI.Components
 {
     /// <summary>
+    /// Base scrollable canvas panel for the chart components (CustomChart), HyperView
+    /// and ImageBox. The public interface must stay identical across all variants
+    /// (GKv2/GKv3/GKvX): any divergence here breaks the components on other platforms.
     ///
+    /// Architecture layers:
+    /// 1. Scroll engine: the Eto Scrollable base; the nested Drawable canvas (fCanvas)
+    ///    is the real painting surface (VirtualCanvas == false), its size is always
+    ///    max(imageSize, viewport) - see SetImageSize.
+    /// 2. Viewport state: fViewport (visible area), fImageSize/fImageRect/fImageViewport
+    ///    (virtual image geometry), fMouseOffset (scroll compensation for mouse coords).
+    /// 3. Protected contract: the infrastructure inherited components are built upon -
+    ///    SetImageSize, AdjustScroll, UpdateScrollPosition, InvalidateContent,
+    ///    GetImageRelativeLocation, GetControlRelativeLocation, ImageRect, CenteredImage,
+    ///    OnPaint, OnFontChanged.
+    /// 4. Platform glue (Eto): event plumbing and workarounds (Linux/Gtk mouse coordinates,
+    ///    MacOS/Wpf VisibleRect quirks).
     /// </summary>
     public class ScrollablePanel : Scrollable, IScrollableContainer
     {
+        // ---------------------------------------------------------------------------
+        // Contract registry (cross-implementation; keep in sync across GKv2/GKv3/GKvX).
+        // Target: identical composition of public/protected members on all variants;
+        // platform glue is documented here, not unified.
+        //
+        // Common contract (all variants):
+        //   consts: SmallChange, LargeChange;
+        //   props: CanvasRectangle, ClientRectangle, Font, HScroll, VScroll,
+        //     ImageViewport, Viewport, VirtualCanvas, MouseOffset, TextColor;
+        //   protected: CenteredImage, ImageRect, SetImageSize(ExtSize, noRedraw),
+        //     AdjustScroll, UpdateScrollPosition, InvalidateContent,
+        //     GetImageRelativeLocation(mpt, buttons), GetControlRelativeLocation(mpt, buttons);
+        // shared math: ScrollableMath.ComputePlacement (GKCore.Design).
+        //
+        // Variant specifics (v3):
+        //   ClientRectangle    - own prop here and on vX (platform rect type);
+        //                        on v2 - base Control.ClientRectangle;
+        //   CanvasRectangle    - here and on vX; on v2 (VirtualCanvas == true) = ClientRectangle;
+        //   TextColor          - here, on v2 and on vX;
+        //   Font/OnFontChanged - real here; v2 - base Control.Font/Control.OnFontChanged;
+        //                        vX - stub (the value is stored but not applied);
+        //   CreateGraphics     - shim here (SVG export only); v2 - base Control.CreateGraphics;
+        //                        vX - stub, returns null;
+        //   paint hook         - OnPaint(PaintEventArgs) here; vX - OnDraw(ICanvas, RectF);
+        //                        v2 - none (derivatives override Panel.OnPaint);
+        //   input plumbing     - Eto virtuals here (OnMouseDown/OnMouseWheel; the
+        //                        derivatives override OnMouseDoubleClick etc.); v2 - the
+        //                        WinForms virtuals on the derivatives; vX - centralized
+        //                        own MouseEventArgs/ZoomEventArgs, touch pipeline,
+        //                        manual double-tap (OnMouseDoubleClick) and pinch (OnZoom);
+        //   keyboard           - KeyDownHandler/KeyUpHandler here (the touch platform
+        //                        has none);
+        //   viewport feeders   - here: OnShown/OnSizeChanged/OnScroll;
+        //                        vX: SizeChanged/Scrolled handlers; v2: OnScroll.
+        // ---------------------------------------------------------------------------
+
+        #region Contract constants
+
         public const int SmallChange = 1;
         public const int LargeChange = 10;
+
+        #endregion
+
+        #region Internal state (viewport / image geometry)
 
         private readonly Drawable fCanvas;
         private bool fCenteredImage;
@@ -37,12 +94,22 @@ namespace GKUI.Components
         private Color fTextColor;
         private ExtRect fViewport;
 
+        #endregion
 
+        #region Contract: properties
+
+        /// <summary>
+        /// Gets the bounds of the inner canvas in control coordinates.
+        /// </summary>
         public Rectangle CanvasRectangle
         {
             get { return fCanvas.Bounds; }
         }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the virtual image is centered
+        /// when it fits into the viewport.
+        /// </summary>
         protected bool CenteredImage
         {
             get { return fCenteredImage; }
@@ -60,6 +127,9 @@ namespace GKUI.Components
             }
         }
 
+        /// <summary>
+        /// Gets or sets the font used by inherited components for text drawing.
+        /// </summary>
         public Font Font
         {
             get { return fFont; }
@@ -71,16 +141,28 @@ namespace GKUI.Components
             }
         }
 
+        /// <summary>
+        /// Gets the display rectangle of the virtual image inside the control
+        /// (computed by UpdateProperties, taking centering into account).
+        /// </summary>
         protected Rectangle ImageRect
         {
             get { return fImageRect; }
         }
 
+        /// <summary>
+        /// Gets the part of the virtual image visible in the viewport,
+        /// in image (content) coordinates.
+        /// </summary>
         public ExtRect ImageViewport
         {
             get { return fImageViewport; }
         }
 
+        /// <summary>
+        /// Gets the scroll offset compensation used for mouse coordinate mapping
+        /// (see GetImageRelativeLocation).
+        /// </summary>
         public Point MouseOffset
         {
             get {
@@ -88,16 +170,25 @@ namespace GKUI.Components
             }
         }
 
+        /// <summary>
+        /// Gets a value indicating whether the virtual image is wider than the viewport.
+        /// </summary>
         public bool HScroll
         {
             get { return fHasHScroll; }
         }
 
+        /// <summary>
+        /// Gets a value indicating whether the virtual image is taller than the viewport.
+        /// </summary>
         public bool VScroll
         {
             get { return fHasVScroll; }
         }
 
+        /// <summary>
+        /// Gets or sets the default color for text drawing of inherited components.
+        /// </summary>
         public Color TextColor
         {
             get { return fTextColor; }
@@ -112,11 +203,17 @@ namespace GKUI.Components
             get { return fViewport; }
         }
 
+        /// <summary>
+        /// Always false: this implementation uses a real nested canvas sized to the content.
+        /// </summary>
         public bool VirtualCanvas
         {
             get { return false; }
         }
 
+        #endregion
+
+        #region Initialization
 
         public ScrollablePanel()
         {
@@ -147,110 +244,9 @@ namespace GKUI.Components
             OnKeyUp(e);
         }
 
-        protected virtual void OnFontChanged(EventArgs e)
-        {
-        }
+        #endregion
 
-        private void PaintHandler(object sender, PaintEventArgs e)
-        {
-            OnPaint(e);
-
-            #if DEBUG_VIEWPORT
-            var gfx = e.Graphics;
-            using (var pen = new Pen(Colors.Red, 1.0f)) {
-                gfx.DrawRectangle(pen, new Rectangle(fImageViewport.Left, fImageViewport.Top, fImageSize.Width - 1, fImageSize.Height - 1));
-            }
-            using (var pen = new Pen(Colors.Blue, 1.0f)) {
-                gfx.DrawRectangle(pen, new Rectangle(fViewport.Left, fViewport.Top, fViewport.Width - 1, fViewport.Height - 1));
-            }
-            using (var brush = new SolidBrush(Colors.Fuchsia)) {
-                Point center = fImageRect.Center;
-                gfx.FillRectangle(brush, new Rectangle(center.X - 3, center.Y - 3, 6, 6));
-            }
-            #endif
-        }
-
-        protected virtual void OnPaint(PaintEventArgs e)
-        {
-        }
-
-        private void UpdateProperties()
-        {
-            //if (fViewport.IsEmpty) return;
-
-            fHasHScroll = (fViewport.Width < fImageSize.Width);
-            fHasVScroll = (fViewport.Height < fImageSize.Height);
-
-            int destX, destY;
-
-            if (fHasHScroll) {
-                destX = 0;
-                fMouseOffsetX = fViewport.Left;
-            } else {
-                if (fCenteredImage) {
-                    destX = (fViewport.Width - fImageSize.Width) / 2;
-                    fMouseOffsetX = -destX;
-                } else {
-                    destX = 0;
-                    fMouseOffsetX = 0;
-                }
-            }
-
-            if (fHasVScroll) {
-                destY = 0;
-                fMouseOffsetY = fViewport.Top;
-            } else {
-                if (fCenteredImage) {
-                    destY = (fViewport.Height - fImageSize.Height) / 2;
-                    fMouseOffsetY = -destY;
-                } else {
-                    destY = 0;
-                    fMouseOffsetY = 0;
-                }
-            }
-
-            fImageRect = new Rectangle(destX, destY, fImageSize.Width, fImageSize.Height);
-
-            int width = Math.Min(fImageSize.Width, fViewport.Width);
-            int height = Math.Min(fImageSize.Height, fViewport.Height);
-            fImageViewport = ExtRect.CreateBounds(destX, destY, width, height);
-        }
-
-        // unsupported in Wpf and maybe in other platforms (exclude WinForms), don't use
-        public Graphics CreateGraphics()
-        {
-            if (fCanvas.SupportsCreateGraphics) {
-                return fCanvas.CreateGraphics();
-            } else {
-                return null;
-            }
-        }
-
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
-            if (!HasFocus) {
-                Focus();
-            }
-
-            e.Handled = true;
-            base.OnMouseDown(e);
-        }
-
-        protected override void OnMouseWheel(MouseEventArgs e)
-        {
-            //Console.WriteLine("ScrollablePanel.OnMouseWheel()");
-
-            int delta = -(int)(e.Delta.Height * 120.0f);
-
-            if (Keys.None == e.Modifiers) {
-                AdjustScroll(0, delta);
-            } else if (Keys.Shift == e.Modifiers) {
-                AdjustScroll(delta, 0);
-            }
-
-            e.Handled = true;
-            base.OnMouseWheel(e);
-        }
+        #region Viewport tracking
 
         protected override void OnShown(EventArgs e)
         {
@@ -286,6 +282,29 @@ namespace GKUI.Components
         }
 
         /// <summary>
+        /// Recomputes the internal geometry from the current viewport:
+        /// scroll flags (fHasHScroll/fHasVScroll), the display rectangle of the
+        /// virtual image (fImageRect), its visible part (fImageViewport) and the
+        /// mouse offset compensation (fMouseOffsetX/fMouseOffsetY).
+        /// The math is shared across all variants via ScrollableMath (GKCore).
+        /// </summary>
+        private void UpdateProperties()
+        {
+            var placement = ScrollableMath.ComputePlacement(fViewport, fImageSize.Width, fImageSize.Height, fCenteredImage);
+
+            fHasHScroll = placement.HasHScroll;
+            fHasVScroll = placement.HasVScroll;
+            fImageRect = new Rectangle(placement.ImageRect.Left, placement.ImageRect.Top, placement.ImageRect.Width, placement.ImageRect.Height);
+            fImageViewport = placement.ImageViewport;
+            fMouseOffsetX = placement.MouseOffsetX;
+            fMouseOffsetY = placement.MouseOffsetY;
+        }
+
+        #endregion
+
+        #region Scroll API (protected contract)
+
+        /// <summary>
         /// Updates the scroll position.
         /// </summary>
         /// <param name="posX">The X position.</param>
@@ -311,6 +330,11 @@ namespace GKUI.Components
         /// </summary>
         /// <param name="imageSize">The size of canvas.</param>
         /// <param name="noRedraw">Flag of the need to redraw.</param>
+        /// <remarks>
+        /// Invariant: the inner canvas is never smaller than the viewport
+        /// (a zero-sized platform canvas would never receive paint passes);
+        /// the same invariant is used by ScrollableCanvasView (GKvX).
+        /// </remarks>
         protected void SetImageSize(ExtSize imageSize, bool noRedraw = false)
         {
             if (!imageSize.IsEmpty && (fImageSize.Width != imageSize.Width || fImageSize.Height != imageSize.Height)) {
@@ -328,14 +352,22 @@ namespace GKUI.Components
             if (!noRedraw) Invalidate();
         }
 
+        #endregion
+
+        #region Coordinate mapping (protected contract)
+
+        /// <summary>
+        /// Maps the event location to the image (content) coordinate space.
+        /// </summary>
+        /// <param name="mpt">The event location.</param>
+        /// <param name="buttons">True if any mouse button is pressed.</param>
+        /// <remarks>
+        /// In Eto/Gtk, mouse events coming to Scrollable handlers have coordinates
+        /// with the origin of the Scrollable control if no key is pressed and
+        /// with the origin of the nested Canvas if any key is pressed.
+        /// </remarks>
         protected Point GetImageRelativeLocation(PointF mpt, bool buttons)
         {
-            /*
-             * In Eto/Gtk, mouse events coming to Scrollable handlers have coordinates 
-             * with the origin of the Scrollable control if no key is pressed and 
-             * with the origin of the nested Canvas if any key is pressed.
-             */
-
             Point pt;
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) && buttons) {
                 int aX = (int)mpt.X - fImageViewport.Left;
@@ -346,20 +378,21 @@ namespace GKUI.Components
                 pt = new Point((int)mpt.X + fMouseOffsetX, (int)mpt.Y + fMouseOffsetY);
             }
 
-            // for debug purposes
-            //Console.WriteLine("IR: " + new Point(mpt).ToString() + " -- " + pt.ToString() + " -- " + MouseOffset.ToString() + " -- " + buttons + " -- " + fImageViewport.ToString());
-
             return pt;
         }
 
+        /// <summary>
+        /// Maps the event location to the control coordinate space.
+        /// </summary>
+        /// <param name="mpt">The event location.</param>
+        /// <param name="buttons">True if any mouse button is pressed.</param>
+        /// <remarks>
+        /// In Eto/Gtk, mouse events coming to Scrollable handlers have coordinates
+        /// with the origin of the Scrollable control if no key is pressed and
+        /// with the origin of the nested Canvas if any key is pressed.
+        /// </remarks>
         protected PointF GetControlRelativeLocation(PointF mpt, bool buttons)
         {
-            /*
-             * In Eto/Gtk, mouse events coming to Scrollable handlers have coordinates 
-             * with the origin of the Scrollable control if no key is pressed and 
-             * with the origin of the nested Canvas if any key is pressed.
-             */
-
             PointF pt;
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) && buttons) {
                 int aX = (int)mpt.X - ((!fHasHScroll) ? 0 : fMouseOffsetX);
@@ -370,15 +403,97 @@ namespace GKUI.Components
                 pt = new PointF(mpt.X, mpt.Y);
             }
 
-            // for debug purposes
-            //Console.WriteLine("CTL: " + new Point(mpt).ToString() + " -- " + pt.ToString() + " -- " + MouseOffset.ToString() + " -- " + buttons + " -- " + fImageViewport.ToString());
-
             return pt;
         }
 
+        #endregion
+
+        #region Painting (protected contract)
+
+        /// <summary>
+        /// Paint hook for inherited components; called on each repaint
+        /// of the inner canvas.
+        /// </summary>
+        protected virtual void OnPaint(PaintEventArgs e)
+        {
+        }
+
+        private void PaintHandler(object sender, PaintEventArgs e)
+        {
+            OnPaint(e);
+
+            // Diagnostics of viewport/image geometry (DEBUG_VIEWPORT only)
+            #if DEBUG_VIEWPORT
+            var gfx = e.Graphics;
+            using (var pen = new Pen(Colors.Red, 1.0f)) {
+                gfx.DrawRectangle(pen, new Rectangle(fImageViewport.Left, fImageViewport.Top, fImageSize.Width - 1, fImageSize.Height - 1));
+            }
+            using (var pen = new Pen(Colors.Blue, 1.0f)) {
+                gfx.DrawRectangle(pen, new Rectangle(fViewport.Left, fViewport.Top, fViewport.Width - 1, fViewport.Height - 1));
+            }
+            using (var brush = new SolidBrush(Colors.Fuchsia)) {
+                Point center = fImageRect.Center;
+                gfx.FillRectangle(brush, new Rectangle(center.X - 3, center.Y - 3, 6, 6));
+            }
+            #endif
+        }
+
+        /// <summary>
+        /// Forces the repaint of the inner canvas.
+        /// </summary>
         protected void InvalidateContent()
         {
             fCanvas.Invalidate();
         }
+
+        #endregion
+
+        #region Platform glue (Eto)
+
+        /// <summary>
+        /// Raises the font change notification for inherited components (see Font).
+        /// </summary>
+        protected virtual void OnFontChanged(EventArgs e)
+        {
+        }
+
+        /// <summary>
+        /// Unsupported in Wpf and maybe in other platforms (exclude WinForms), don't use;
+        /// required only for the SVG export in CustomChart on supported platforms.
+        /// </summary>
+        public Graphics CreateGraphics()
+        {
+            if (fCanvas.SupportsCreateGraphics) {
+                return fCanvas.CreateGraphics();
+            } else {
+                return null;
+            }
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            if (!HasFocus) {
+                Focus();
+            }
+
+            e.Handled = true;
+            base.OnMouseDown(e);
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            int delta = -(int)(e.Delta.Height * 120.0f);
+
+            if (Keys.None == e.Modifiers) {
+                AdjustScroll(0, delta);
+            } else if (Keys.Shift == e.Modifiers) {
+                AdjustScroll(delta, 0);
+            }
+
+            e.Handled = true;
+            base.OnMouseWheel(e);
+        }
+
+        #endregion
     }
 }

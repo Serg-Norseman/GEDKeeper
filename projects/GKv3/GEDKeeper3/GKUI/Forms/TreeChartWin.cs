@@ -124,6 +124,8 @@ namespace GKUI.Forms
             fTreeBox.Options = GlobalOptions.Instance.TreeChartOptions;
             fTreeBox.NavRefresh += ImageTree_NavRefresh;
             fTreeBox.ZoomChanged += ImageTree_NavRefresh;
+            fTreeBox.Width = 1020;
+            fTreeBox.Height = 760;
             Content = fTreeBox;
 
             PopulateContextMenus();

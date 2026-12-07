@@ -9,7 +9,7 @@
 using System.Collections.Generic;
 using GKCore.Design.Controls;
 using Microsoft.Maui.Controls;
-using SkiaSharp.Views.Maui.Controls;
+using IImage = GKCore.Design.Graphics.IImage;
 
 namespace GKUI.Components
 {
@@ -30,7 +30,7 @@ namespace GKUI.Components
         }
 
 
-        public SKImageImageSource Image
+        public IImage Image
         {
             get { return fImageBox.Image; }
             set {

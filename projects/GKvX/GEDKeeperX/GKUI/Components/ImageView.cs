@@ -16,7 +16,6 @@ using GKCore.Locales;
 using GKCore.Media;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
-using SkiaSharp.Views.Maui.Controls;
 using IImage = GKCore.Design.Graphics.IImage;
 
 namespace GKUI.Components
@@ -167,11 +166,11 @@ namespace GKUI.Components
             }
 
             if (image != null) {
-                OpenImage(((SKImageHandler)image).Handle);
+                OpenImage(image);
             }
         }
 
-        public void OpenImage(SKImageImageSource image)
+        public void OpenImage(IImage image)
         {
             if (image != null) {
                 imageBox.BeginUpdate();
@@ -203,8 +202,31 @@ namespace GKUI.Components
         private void UpdateZoomLevels()
         {
             cbZoomLevels.SelectedIndexChanged -= cbZoomLevels_SelectedIndexChanged;
-            //cbZoomLevels.Text = string.Format("{0}%", imageBox.Zoom);
+
+            // the exact ZoomToFit value may be missing in ZoomLevels - select
+            // the nearest one (GKComboBox.Text can only select existing items)
+            int idx = imageBox.ZoomLevels.IndexOf(FindNearestZoom(imageBox.ZoomLevels, imageBox.Zoom));
+            if (idx >= 0) cbZoomLevels.SelectedIndex = idx;
+
             cbZoomLevels.SelectedIndexChanged += cbZoomLevels_SelectedIndexChanged;
+        }
+
+        private static int FindNearestZoom(List<int> zoomLevels, int zoomLevel)
+        {
+            int min = int.MaxValue;
+            int minVal = 0;
+
+            int size = zoomLevels.Count;
+            for (int i = 0; i < size; i++) {
+                int val = zoomLevels[i];
+                int d = Math.Abs(val - zoomLevel);
+                if (min > d) {
+                    min = d;
+                    minVal = val;
+                }
+            }
+
+            return minVal;
         }
 
         private void btnSizeToFit_Click(object sender, EventArgs e)
@@ -229,10 +251,11 @@ namespace GKUI.Components
 
         private void cbZoomLevels_SelectedIndexChanged(object sender, EventArgs e)
         {
-            /*if (cbZoomLevels.HasFocus)*/ {
-                // number w/out '%'
-                //int zoom = Convert.ToInt32(cbZoomLevels.Text.Substring(0, cbZoomLevels.Text.Length - 1));
-                //imageBox.Zoom = zoom;
+            string text = cbZoomLevels.Text;
+            // number w/out '%'
+            if (!string.IsNullOrEmpty(text) && text.EndsWith("%")) {
+                int zoom = Convert.ToInt32(text.Substring(0, text.Length - 1));
+                imageBox.Zoom = zoom;
             }
         }
     }

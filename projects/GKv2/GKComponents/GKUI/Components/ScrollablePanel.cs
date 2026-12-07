@@ -15,116 +15,165 @@ using GKCore.Design;
 namespace GKUI.Components
 {
     /// <summary>
-    /// 
+    /// Base scrollable canvas panel for the chart components (CustomChart), HyperView
+    /// and ImageBox. The public interface must stay identical across all variants
+    /// (GKv2/GKv3/GKvX): any divergence here breaks the components on other platforms.
+    ///
+    /// WinForms implementation: there is no nested canvas, the content is drawn
+    /// directly on the panel with AutoScrollPosition compensation in the derivatives
+    /// (VirtualCanvas == true). See the contract registry below.
     /// </summary>
     public class ScrollablePanel : Panel, IScrollableContainer
     {
+        // ---------------------------------------------------------------------------
+        // Contract registry (cross-implementation; keep in sync across GKv2/GKv3/GKvX).
+        // Target: identical composition of public/protected members on all variants;
+        // platform glue is documented here, not unified.
+        //
+        // Common contract (all variants):
+        //   consts: SmallChange, LargeChange;
+        //   props: CanvasRectangle, ClientRectangle, Font, HScroll, VScroll,
+        //     ImageViewport, Viewport, VirtualCanvas, MouseOffset, TextColor;
+        //   protected: CenteredImage, ImageRect, SetImageSize(ExtSize, noRedraw),
+        //     AdjustScroll, UpdateScrollPosition, InvalidateContent,
+        //     GetImageRelativeLocation(mpt, buttons), GetControlRelativeLocation(mpt, buttons);
+        // shared math: ScrollableMath.ComputePlacement (GKCore.Design).
+        //
+        // Variant specifics (v2):
+        //   HScroll/VScroll   - base ScrollableControl properties (scrollbar visibility);
+        //     on v3/vX - own computed flags "the image is larger than the viewport";
+        //   ClientRectangle   - base Control.ClientRectangle;
+        //   CanvasRectangle   - equals ClientRectangle (VirtualCanvas == true);
+        //   Font/OnFontChanged - base Control.Font/Control.OnFontChanged;
+        //   CreateGraphics    - base Control.CreateGraphics;
+        //   paint hook        - none here: derivatives override Panel.OnPaint directly
+        //     (v3 - the OnPaint(PaintEventArgs) hook in ScrollablePanel;
+        //     vX - OnDraw(ICanvas, RectF));
+        //   input             - derivatives override the WinForms handlers directly
+        //     (OnMouseDown/OnMouseWheel/OnMouseDoubleClick etc.); v3/vX have the
+        //     centralized input plumbing in ScrollablePanel;
+        //   SmallChange/LargeChange - consts for contract parity; the derivatives still
+        //     use the SmallChange/LargeChange values of the native scrollbars;
+        //   SetImageSize      - keeps AutoScrollMinSize = imageSize + Padding;
+        //   GetClientRect(includePadding) - v2-only helper (the client area with or
+        //     without the padding; v3/vX have no analog);
+        //   GetImageRelativeLocation - buttons is ignored (WinForms has no Gtk origin switch);
+        //   OnScroll          - ThumbTrack workaround is the platform glue.
+        // ---------------------------------------------------------------------------
+
+        #region Contract constants
+
+        public const int SmallChange = 1;
+        public const int LargeChange = 10;
+
+        #endregion
+
+        #region Internal state (viewport / image geometry)
+
         private bool fCenteredImage;
         private Size fImageSize;
+        private Rectangle fImageRect;
         private ExtRect fImageViewport;
-        //private ExtRect fViewport;
+        private int fMouseOffsetX, fMouseOffsetY;
+        private Color fTextColor;
 
+        #endregion
+
+        #region Contract: properties
+
+        /// <summary>
+        /// Gets the bounds of the canvas in control coordinates; with
+        /// VirtualCanvas == true the canvas equals the client area.
+        /// </summary>
+        public Rectangle CanvasRectangle
+        {
+            get { return ClientRectangle; }
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the virtual image is centered
+        /// when it fits into the viewport.
+        /// </summary>
         protected bool CenteredImage
         {
             get { return fCenteredImage; }
             set { fCenteredImage = value; }
         }
 
+        /// <summary>
+        /// Gets the display rectangle of the virtual image inside the control
+        /// (computed by UpdateProperties, taking centering into account).
+        /// </summary>
+        protected Rectangle ImageRect
+        {
+            get { return fImageRect; }
+        }
+
+        /// <summary>
+        /// Gets the part of the virtual image visible in the viewport,
+        /// in image (content) coordinates.
+        /// </summary>
         public ExtRect ImageViewport
         {
             get { return fImageViewport; }
         }
 
+        /// <summary>
+        /// Gets the scroll offset compensation used for mouse coordinate mapping
+        /// (see GetImageRelativeLocation).
+        /// </summary>
+        public Point MouseOffset
+        {
+            get {
+                return new Point(fMouseOffsetX, fMouseOffsetY);
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the default color for text drawing of inherited components.
+        /// </summary>
+        public Color TextColor
+        {
+            get { return fTextColor; }
+            set { fTextColor = value; }
+        }
+
+        /// <summary>
+        /// The rectangle that is visible to the user.
+        /// </summary>
         public ExtRect Viewport
         {
             get {
                 var scrollPos = AutoScrollPosition;
                 var clientSize = ClientSize;
                 return ExtRect.CreateBounds(Math.Abs(scrollPos.X), Math.Abs(scrollPos.Y), clientSize.Width, clientSize.Height);
-                //return fViewport;
             }
         }
 
+        /// <summary>
+        /// Always true: this implementation has no nested canvas; the derivatives
+        /// draw the content directly on the panel.
+        /// </summary>
         public bool VirtualCanvas
         {
             get { return true; }
         }
 
+        #endregion
+
+        #region Initialization
 
         public ScrollablePanel()
         {
             AutoScroll = true;
             ResizeRedraw = true;
+
+            fTextColor = SystemColors.ControlText;
         }
 
-        protected Rectangle GetClientRect(bool includePadding)
-        {
-            int left = 0;
-            int top = 0;
-            int width = ClientSize.Width;
-            int height = ClientSize.Height;
+        #endregion
 
-            if (includePadding) {
-                left += Padding.Left;
-                top += Padding.Top;
-                width -= Padding.Horizontal;
-                height -= Padding.Vertical;
-            }
-
-            return new Rectangle(left, top, width, height);
-        }
-
-        private void UpdateProperties()
-        {
-            //if (fViewport.IsEmpty) return;
-
-            var viewport = this.Viewport;
-            var fHasHScroll = (viewport.Width < fImageSize.Width);
-            var fHasVScroll = (viewport.Height < fImageSize.Height);
-
-            int destX, destY;
-
-            if (fHasHScroll) {
-                destX = 0;
-                //fMouseOffsetX = fViewport.Left;
-            } else {
-                if (fCenteredImage) {
-                    destX = (viewport.Width - fImageSize.Width) / 2;
-                    //fMouseOffsetX = -destX;
-                } else {
-                    destX = 0;
-                    //fMouseOffsetX = 0;
-                }
-            }
-
-            if (fHasVScroll) {
-                destY = 0;
-                //fMouseOffsetY = fViewport.Top;
-            } else {
-                if (fCenteredImage) {
-                    destY = (viewport.Height - fImageSize.Height) / 2;
-                    //fMouseOffsetY = -destY;
-                } else {
-                    destY = 0;
-                    //fMouseOffsetY = 0;
-                }
-            }
-
-            //fImageRect = new Rectangle(destX, destY, fImageSize.Width, fImageSize.Height);
-
-            int width = Math.Min(fImageSize.Width, viewport.Width);
-            int height = Math.Min(fImageSize.Height, viewport.Height);
-            fImageViewport = ExtRect.CreateBounds(destX, destY, width, height);
-        }
-
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
-            if (!Focused) {
-                Focus();
-            }
-
-            base.OnMouseDown(e);
-        }
+        #region Viewport tracking
 
         protected override void OnScroll(ScrollEventArgs e)
         {
@@ -144,6 +193,28 @@ namespace GKUI.Components
 
             base.OnScroll(e);
         }
+
+        /// <summary>
+        /// Recomputes the internal geometry from the current viewport:
+        /// the display rectangle of the virtual image (fImageRect), its visible
+        /// part (fImageViewport) and the mouse offset compensation
+        /// (fMouseOffsetX/fMouseOffsetY).
+        /// The math is shared across all variants via ScrollableMath (GKCore).
+        /// </summary>
+        private void UpdateProperties()
+        {
+            var viewport = this.Viewport;
+            var placement = ScrollableMath.ComputePlacement(viewport, fImageSize.Width, fImageSize.Height, fCenteredImage);
+
+            fImageRect = new Rectangle(placement.ImageRect.Left, placement.ImageRect.Top, placement.ImageRect.Width, placement.ImageRect.Height);
+            fImageViewport = placement.ImageViewport;
+            fMouseOffsetX = placement.MouseOffsetX;
+            fMouseOffsetY = placement.MouseOffsetY;
+        }
+
+        #endregion
+
+        #region Scroll API (protected contract)
 
         /// <summary>
         /// Updates the scroll position.
@@ -170,6 +241,10 @@ namespace GKUI.Components
         /// </summary>
         /// <param name="imageSize">The size of canvas.</param>
         /// <param name="noRedraw">Flag of the need to redraw.</param>
+        /// <remarks>
+        /// Keeps AutoScrollMinSize = imageSize + Padding - the WinForms scrollbars
+        /// are driven by these values; centering is done by the derivatives.
+        /// </remarks>
         protected void SetImageSize(ExtSize imageSize, bool noRedraw = false)
         {
             if (AutoScroll && !imageSize.IsEmpty) {
@@ -180,12 +255,77 @@ namespace GKUI.Components
                 UpdateProperties();
             }
 
-            if (!noRedraw) Invalidate();
+            if (!noRedraw) InvalidateContent();
         }
 
-        protected Point GetImageRelativeLocation(PointF mpt)
+        #endregion
+
+        #region Coordinate mapping (protected contract)
+
+        /// <summary>
+        /// Maps the event location to the image (content) coordinate space.
+        /// </summary>
+        /// <param name="mpt">The event location.</param>
+        /// <param name="buttons">True if any mouse button is pressed; ignored
+        /// on WinForms (no Gtk origin switch).</param>
+        protected Point GetImageRelativeLocation(PointF mpt, bool buttons)
         {
             return new Point((int)mpt.X + Math.Abs(AutoScrollPosition.X), (int)mpt.Y + Math.Abs(AutoScrollPosition.Y));
         }
+
+        /// <summary>
+        /// Maps the event location to the control coordinate space; on WinForms
+        /// the event coordinates are already control-relative.
+        /// </summary>
+        /// <param name="mpt">The event location.</param>
+        /// <param name="buttons">True if any mouse button is pressed; ignored
+        /// on WinForms (no Gtk origin switch).</param>
+        protected PointF GetControlRelativeLocation(PointF mpt, bool buttons)
+        {
+            return mpt;
+        }
+
+        #endregion
+
+        #region Platform glue (WinForms)
+
+        /// <summary>
+        /// Forces the repaint of the content.
+        /// </summary>
+        protected void InvalidateContent()
+        {
+            Invalidate();
+        }
+
+        /// <summary>
+        /// Returns the client rectangle, optionally reduced by the padding.
+        /// </summary>
+        protected Rectangle GetClientRect(bool includePadding)
+        {
+            int left = 0;
+            int top = 0;
+            int width = ClientSize.Width;
+            int height = ClientSize.Height;
+
+            if (includePadding) {
+                left += Padding.Left;
+                top += Padding.Top;
+                width -= Padding.Horizontal;
+                height -= Padding.Vertical;
+            }
+
+            return new Rectangle(left, top, width, height);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            if (!Focused) {
+                Focus();
+            }
+
+            base.OnMouseDown(e);
+        }
+
+        #endregion
     }
 }

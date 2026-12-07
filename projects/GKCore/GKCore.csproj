@@ -584,6 +584,7 @@
     <Compile Include="GKCore\Lists\LocationNamesListModel.cs" />
     <Compile Include="GKCore\Lists\LocationLinksListModel.cs" />
     <Compile Include="GKCore\Design\IScrollableContainer.cs" />
+    <Compile Include="GKCore\Design\ScrollableMath.cs" />
     <Compile Include="GKCore\Events\EventDefinitions.cs" />
     <Compile Include="GKCore\Lists\URefsListModel.cs" />
     <Compile Include="GKCore\Lists\RepositoryCitationsListModel.cs" />

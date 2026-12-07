@@ -12,16 +12,17 @@ using BSLib;
 using GKCore;
 using GKCore.Design.Graphics;
 using GKUI.Components;
-using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
-using SkiaSharp;
+using Microsoft.Maui.Graphics.Platform;
 using IFont = GKCore.Design.Graphics.IFont;
 using IImage = GKCore.Design.Graphics.IImage;
 
 namespace GKUI.Platform
 {
     /// <summary>
-    /// The main implementation of the platform-specific graphics provider for Xamarin.
+    /// The main implementation of the platform-specific graphics provider on
+    /// the native MAUI drawing stack (PlatformImage/Font); since the wave 4.2
+    /// it replaces the Skia-based variant.
     /// </summary>
     public class XFGfxProvider : IGraphicsProvider
     {
@@ -32,28 +33,8 @@ namespace GKUI.Platform
         public void FreeImage(ref IImage image)
         {
             try {
-                if (image == null) return;
-
-                if (image is SKImageHandler) {
-                    var imgHandler = image as SKImageHandler;
-                    if (imgHandler == null) return;
-
-                    var imgDisposable = imgHandler.Handle.Image as IDisposable;
-                    if (imgDisposable == null) return;
-
-                    imgDisposable.Dispose();
-                }
-
-                if (image is XFImageHandler) {
-                    var imgHandler = image as XFImageHandler;
-                    if (imgHandler == null) return;
-
-                    var imgDisposable = imgHandler.Handle as IDisposable;
-                    if (imgDisposable == null) return;
-
-                    imgDisposable.Dispose();
-                }
-
+                // the MAUI IImage implementations hold no public unmanaged
+                // handle, the disposal is up to the GC
                 image = null;
             } catch (Exception ex) {
                 Logger.WriteError("XFGfxProvider.FreeImage()", ex);
@@ -71,8 +52,8 @@ namespace GKUI.Platform
                 throw new ArgumentNullException(nameof(stream));
 
             try {
-                var img = SKImage.FromEncodedData(stream);
-                return new SKImageHandler(img);
+                var img = PlatformImage.FromStream(stream);
+                return (img != null) ? new XFImageHandler(img) : null;
             } finally {
                 stream.Close();
             }
@@ -83,8 +64,10 @@ namespace GKUI.Platform
             if (fileName == null)
                 throw new ArgumentNullException(nameof(fileName));
 
-            var img = ImageSource.FromFile(fileName);
-            return new XFImageHandler(img);
+            using (var stream = File.OpenRead(fileName)) {
+                var img = PlatformImage.FromStream(stream);
+                return (img != null) ? new XFImageHandler(img) : null;
+            }
         }
 
         public IImage LoadResourceImage(Type baseType, string resName, ImageTarget target)
@@ -92,14 +75,9 @@ namespace GKUI.Platform
             if (string.IsNullOrEmpty(resName))
                 return null;
 
-            if (target == ImageTarget.UI) {
-                var img = ImageSource.FromResource(resName, baseType.Assembly);
-                return new XFImageHandler(img);
-            } else {
-                using (var stream = GKUtils.LoadResourceStream(baseType, resName)) {
-                    var img = SKImage.FromEncodedData(stream);
-                    return new SKImageHandler(img);
-                }
+            using (var stream = GKUtils.LoadResourceStream(baseType, resName)) {
+                var img = PlatformImage.FromStream(stream);
+                return (img != null) ? new XFImageHandler(img) : null;
             }
         }
 
@@ -123,10 +101,16 @@ namespace GKUI.Platform
 
         public IFont CreateFont(string fontName, float size, bool bold)
         {
-            var skFont = new SKFont(SKTypeface.FromFamilyName(fontName), size);
-            skFont.Embolden = bold;
-            SKPaint pt = new SKPaint(skFont);
-            return new FontHandler(pt);
+            // the MAUI Graphics font is a name/weight/style descriptor; the
+            // size is kept separately in the FontHandle (the synthetic bold
+            // emboldening of the Skia era is lost - only the weight of the
+            // family is set)
+            var font = new Font(fontName, bold ? FontWeights.Bold : FontWeights.Regular, FontStyleType.Normal);
+            var handle = new FontHandle() {
+                Font = font,
+                Size = size
+            };
+            return new FontHandler(handle);
         }
 
         public IColor CreateColor(int argb)
@@ -146,15 +130,16 @@ namespace GKUI.Platform
 
         public ExtSizeF GetTextSize(string text, IFont font, object target)
         {
-            /*Graphics gfx = target as Graphics;
-            if (gfx != null && font != null) {
-                Font sdFnt = ((FontHandler)font).Handle;
-                var size = gfx.MeasureString(text, sdFnt);
-                return new ExtSizeF(size.Width, size.Height);
-            } else {
+            // the measurement goes through the renderer (XFGfxRenderer.GetTextSize,
+            // on the live ICanvas), not through the provider
+            var canvas = target as ICanvas;
+            if (canvas == null) {
                 return new ExtSizeF();
-            }*/
-            throw new NotImplementedException();
+            } else {
+                var fh = ((FontHandler)font).Handle;
+                var size = canvas.GetStringSize(text, fh.Font, fh.Size);
+                return new ExtSizeF(size.Width, fh.Size);
+            }
         }
 
         public string GetDefaultFontName()

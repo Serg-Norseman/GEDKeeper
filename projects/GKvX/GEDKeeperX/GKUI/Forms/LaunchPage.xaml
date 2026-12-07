@@ -2,6 +2,8 @@
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:forms="clr-namespace:GKUI.Forms"
+    x:DataType="forms:LaunchPage"
     x:Class="GKUI.Forms.LaunchPage">
 
     <Grid Padding="12" ColumnDefinitions="*" RowDefinitions="*">
@@ -9,14 +11,14 @@
             <StackLayout Orientation="Horizontal" Spacing="12" Padding="0">
                 <ListView x:Name="launchList" HasUnevenRows="True" ItemsSource="{Binding LaunchItems}" IsGroupingEnabled="True" ItemSelected="lv_ItemSelected">
                     <ListView.GroupHeaderTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="forms:Grouping">
                             <ViewCell>
                                 <Label Text="{Binding Name}" FontSize="Large" Margin="8" />
                             </ViewCell>
                         </DataTemplate>
                     </ListView.GroupHeaderTemplate>
                     <ListView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="forms:LaunchItem">
                             <ViewCell>
                                 <StackLayout Orientation="Horizontal" Spacing="8">
                                     <Image Source="{Binding Image}" WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center" Aspect="AspectFit" />
@@ -29,14 +31,14 @@
 
                 <ListView x:Name="servicesList" HasUnevenRows="True" ItemsSource="{Binding ServiceItems}" IsGroupingEnabled="True" ItemSelected="lv_ItemSelected">
                     <ListView.GroupHeaderTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="forms:Grouping">
                             <ViewCell>
                                 <Label Text="{Binding Name}" FontSize="Large" Margin="8" />
                             </ViewCell>
                         </DataTemplate>
                     </ListView.GroupHeaderTemplate>
                     <ListView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="forms:LaunchItem">
                             <ViewCell>
                                 <StackLayout Orientation="Horizontal" Spacing="8">
                                     <Image Source="{Binding Image}" WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center" Aspect="AspectFit" />

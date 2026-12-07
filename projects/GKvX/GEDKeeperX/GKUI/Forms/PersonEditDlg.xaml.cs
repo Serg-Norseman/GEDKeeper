@@ -81,8 +81,7 @@ namespace GKUI.Forms
 
         public void SetPortrait(IImage portrait)
         {
-            var img = (portrait == null) ? null : ((SKImageHandler)portrait).Handle;
-            imgPortrait.Image = img;
+            imgPortrait.Image = portrait;
         }
 
         private void cbRestriction_SelectedIndexChanged(object sender, EventArgs e)

@@ -32,6 +32,8 @@ namespace GKUI.Components
 
         protected CustomChart()
         {
+            CenteredImage = true;
+
             fNavman = new NavigationStack<object>();
         }
 

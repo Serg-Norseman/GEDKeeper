@@ -8,44 +8,44 @@
 
 using BSLib;
 using GKCore.Design.Graphics;
-using SkiaSharp;
-using SkiaSharp.Views.Maui;
+using Microsoft.Maui.Graphics;
 
 namespace GKUI.Components
 {
     /// <summary>
+    /// Mutable stroke settings. ICanvas keeps the stroke state on the canvas
+    /// itself (StrokeColor/StrokeSize/StrokeDashPattern), not in a pen object,
+    /// so the renderer applies this handle to the canvas state before every
+    /// stroke operation.
+    /// </summary>
+    public class PenHandle
+    {
+        public Color Color;
+        public float Width;
+        public float[] DashPattern;
+    }
+
+
+    /// <summary>
     /// 
     /// </summary>
-    public sealed class PenHandler: TypeHandler<SKPaint>, IPen
+    public sealed class PenHandler : TypeHandler<PenHandle>, IPen
     {
         public IColor Color
         {
-            get { return UIHelper.ConvertColor(Handle.Color.ToMauiColor()); }
-            set { Handle.Color = ((ColorHandler)value).Handle.ToSKColor(); }
+            get { return UIHelper.ConvertColor(Handle.Color); }
+            set { Handle.Color = ((ColorHandler)value).Handle; }
         }
 
-        // FIXME: don't exists? SKPaint.PathEffect.Phase
-        public float DashOffset
-        {
-            get { return 0; }
-            set { }
-        }
+        public float DashOffset { get; set; }
 
         public float Width
         {
-            get { return Handle.StrokeWidth; }
+            get { return Handle.Width; }
         }
 
-        public PenHandler(SKPaint handle) : base(handle)
+        public PenHandler(PenHandle handle) : base(handle)
         {
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing) {
-                Handle.Dispose();
-            }
-            base.Dispose(disposing);
         }
     }
 }

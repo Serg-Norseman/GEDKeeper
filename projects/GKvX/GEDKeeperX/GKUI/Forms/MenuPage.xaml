@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="GKUI.Forms.MenuPage"
-             Title="Menu">
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:forms="clr-namespace:GKUI.Forms"
+    x:Class="GKUI.Forms.MenuPage"
+    Title="Menu">
+
     <StackLayout VerticalOptions="Fill">
         <ListView x:Name="ListViewMenu" HasUnevenRows="True">
             <ListView.ItemTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="forms:LaunchItem">
                     <ViewCell>
                         <Grid Padding="10" ColumnDefinitions="*" RowDefinitions="*">
                             <Label Text="{Binding Title}" FontSize="20"/>
@@ -16,4 +19,5 @@
             </ListView.ItemTemplate>
         </ListView>
     </StackLayout>
+
 </ContentPage>

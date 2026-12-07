@@ -131,7 +131,7 @@ namespace GKUI.Components
             set {
                 if (fSelectionRegion != value) {
                     fSelectionRegion = value;
-                    Invalidate();
+                    InvalidateContent();
                     OnSelectionRegionChanged(EventArgs.Empty);
                 }
             }
@@ -303,7 +303,7 @@ namespace GKUI.Components
                 fUpdateCount--;
 
             if (AllowPainting())
-                Invalidate();
+                InvalidateContent();
         }
 
         private Rectangle GetImageViewport()
@@ -461,7 +461,7 @@ namespace GKUI.Components
                 SetImageSize(new ExtSize(fScaledImageWidth, fScaledImageHeight), true);
             }
 
-            Invalidate();
+            InvalidateContent();
         }
 
         private void DrawImageBorder(Graphics gfx)

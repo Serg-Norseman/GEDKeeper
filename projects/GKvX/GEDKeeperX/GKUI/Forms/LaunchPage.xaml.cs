@@ -24,8 +24,8 @@ namespace GKUI.Forms
 {
     public partial class LaunchPage : ContentPage, ILocalizable, IDisplayChangeable
     {
-        public ObservableCollection<Grouping<string, LaunchItem>> LaunchItems { get; set; }
-        public ObservableCollection<Grouping<string, LaunchItem>> ServiceItems { get; set; }
+        public ObservableCollection<Grouping> LaunchItems { get; set; }
+        public ObservableCollection<Grouping> ServiceItems { get; set; }
 
         public LaunchPage()
         {
@@ -219,10 +219,10 @@ namespace GKUI.Forms
             }
         }
 
-        private static ObservableCollection<Grouping<string, LaunchItem>> PrepareItems(List<LaunchItem> items)
+        private static ObservableCollection<Grouping> PrepareItems(List<LaunchItem> items)
         {
-            var groups = items.GroupBy(p => p.Group).Select(g => new Grouping<string, LaunchItem>(g.Key, g));
-            return new ObservableCollection<Grouping<string, LaunchItem>>(groups);
+            var groups = items.GroupBy(p => p.Group).Select(g => new Grouping(g.Key, g));
+            return new ObservableCollection<Grouping>(groups);
         }
 
         internal static BaseWinSDI GetBaseWin()
@@ -242,13 +242,13 @@ namespace GKUI.Forms
         }
     }
 
-    public class Grouping<K, T> : ObservableCollection<T>
+    public class Grouping : ObservableCollection<LaunchItem>
     {
-        public K Name { get; private set; }
-        public Grouping(K name, IEnumerable<T> items)
+        public string Name { get; private set; }
+        public Grouping(string name, IEnumerable<LaunchItem> items)
         {
             Name = name;
-            foreach (T item in items)
+            foreach (var item in items)
                 Items.Add(item);
         }
     }

@@ -592,9 +592,9 @@ namespace GKUI.Forms
 
         private void UpdateShieldState()
         {
-            var img = ((XFImageHandler)fController.GetShieldImage()).Handle;
+            var img = fController.GetShieldImage();
             if (img != null) {
-                panStatusShieldImage.Source = img;
+                panStatusShieldImage.Source = ImageSource.FromStream(() => img.GetStream("png"));
             }
         }
 
