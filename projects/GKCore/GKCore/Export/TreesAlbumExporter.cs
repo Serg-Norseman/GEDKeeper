@@ -107,13 +107,14 @@ namespace GKCore.Export
             fProcessed = new HashSet<string>();
             fIndiIndex = new GKVarCache<GDMIndividualRecord, int>();
             fPages = new List<AlbumPage>();
-            fPackFragments = true;
+            fPackFragments = GlobalOptions.Instance.TreesAlbumOptions.PackFragments;
             fTitle = LangMan.LS(LSID.TreesAlbum);
         }
 
         /// <summary>
-        /// Pack the fragments of trees, placing several of them on one page.
-        /// Runtime-only option for now.
+        /// Pack the fragments of trees, placing several of them on one page
+        /// (TreesAlbumOptions.PackFragments; the property allows a runtime
+        /// override).
         /// </summary>
         public bool PackFragments
         {
@@ -167,7 +168,7 @@ namespace GKCore.Export
                 treeModel.ScaleLimits = false;
 
                 AppHost.Instance.ExecuteWork((controller) => {
-                    fPatList = PatriarchsMan.GetPatriarchsList(fBase.Context, 2, false, controller, true);
+                    fPatList = PatriarchsMan.GetPatriarchsList(fBase.Context, GlobalOptions.Instance.TreesAlbumOptions.GensMin, false, controller, true);
                 });
 
                 SortHelper.QuickSort(fPatList, PatriarchsCompare);

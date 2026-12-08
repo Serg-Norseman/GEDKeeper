@@ -54,6 +54,7 @@ namespace GKCore.Options
         private readonly StringList fResidenceFilters;
         private readonly Dictionary<GDMRecordType, StringList> fRSFilters;
         private readonly TreeChartOptions fTreeChartOptions;
+        private readonly TreesAlbumOptions fTreesAlbumOptions;
 
         private ExtRect fMWinRect;
 
@@ -299,6 +300,11 @@ namespace GKCore.Options
             get { return fTreeChartOptions; }
         }
 
+        public TreesAlbumOptions TreesAlbumOptions
+        {
+            get { return fTreesAlbumOptions; }
+        }
+
         public bool UnrestrictedExtendedSurnames { get; set; }
 
         public bool UseExtendedNotes { get; set; }
@@ -331,6 +337,7 @@ namespace GKCore.Options
             fRSFilters = new Dictionary<GDMRecordType, StringList>();
             fBackups = new BackupOptions();
             fFamilyBookOptions = new FamilyBookOptions();
+            fTreesAlbumOptions = new TreesAlbumOptions();
 
             ResetDefaults();
         }
@@ -829,6 +836,7 @@ namespace GKCore.Options
             fTreeChartOptions.LoadFromFile(ini);
             fPedigreeOptions.LoadFromFile(ini);
             fFamilyBookOptions.LoadFromFile(ini);
+            fTreesAlbumOptions.LoadFromFile(ini);
             fProxy.LoadFromFile(ini);
 
             LoadStringList(ini, fNameFilters, "NameFilters", "Filter_");
@@ -976,6 +984,7 @@ namespace GKCore.Options
             fTreeChartOptions.SaveToFile(ini);
             fPedigreeOptions.SaveToFile(ini);
             fFamilyBookOptions.SaveToFile(ini);
+            fTreesAlbumOptions.SaveToFile(ini);
             fProxy.SaveToFile(ini);
 
             fNameFilters.Sort();

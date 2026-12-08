@@ -58,6 +58,7 @@ namespace GKCore.Controllers
         private readonly ColumnsPageController fColumnsPage;
         private readonly PluginsPageController fPluginsPage;
         private readonly FamilyBookPageController fFamilyBookPage;
+        private readonly TreesAlbumPageController fTreesAlbumPage;
         private readonly GEDCOMPageController fGEDCOMPage;
         private readonly TreePersonsPageController fTreePersonsPage;
         private readonly TreeDesignPageController fTreeDesignPage;
@@ -125,6 +126,11 @@ namespace GKCore.Controllers
             get { return fFamilyBookPage; }
         }
 
+        public TreesAlbumPageController TreesAlbumPage
+        {
+            get { return fTreesAlbumPage; }
+        }
+
         public GEDCOMPageController GEDCOMPage
         {
             get { return fGEDCOMPage; }
@@ -167,6 +173,7 @@ namespace GKCore.Controllers
             fColumnsPage = new ColumnsPageController(GetPageView("pageViewPersons"), fOptions);
             fPluginsPage = new PluginsPageController(GetPageView("pagePlugins"), fOptions);
             fFamilyBookPage = new FamilyBookPageController(GetPageView("pageFamilyBook"), fOptions);
+            fTreesAlbumPage = new TreesAlbumPageController(GetPageView("pageTreesAlbum"), fOptions);
             fGEDCOMPage = new GEDCOMPageController(GetPageView("pageGEDCOM"), fOptions);
             fTreePersonsPage = new TreePersonsPageController(GetPageView("pageTreePersons"), fOptions);
             fTreeDesignPage = new TreeDesignPageController(GetPageView("pageTreeDesign"), fOptions);
@@ -175,7 +182,7 @@ namespace GKCore.Controllers
             fPageControllers = new List<OptionsPageController> {
                 fMediaPage, fBackupPage, fPedigreePage,
                 fViewCommonPage, fNamesPage, fNavigationPage, fGeoPage, fSpecialsPage,
-                fColumnsPage, fPluginsPage, fFamilyBookPage, fGEDCOMPage,
+                fColumnsPage, fPluginsPage, fFamilyBookPage, fTreesAlbumPage, fGEDCOMPage,
                 fTreePersonsPage, fTreeDesignPage, fCommonPage, fEventTypesPage
             };
         }

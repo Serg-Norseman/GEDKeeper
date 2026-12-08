@@ -255,6 +255,7 @@ namespace GKCore.Controllers
             SubstituteControl<ILabel>(view, "lblDescendNumbering");
             _lblFemaleColor = SubstCtl<ILabel>(view, "lblFemaleColor");
             _lblGenDist = SubstCtl<ILabel>(view, "lblGenDist");
+            SubstituteControl<ILabel>(view, "lblGensMin");
             _lblGeocoder = SubstCtl<ILabel>(view, "lblGeocoder");
             _lblGeoSearchCountry = SubstCtl<ILabel>(view, "lblGeoSearchCountry");
             _lblLanguage = SubstCtl<ILabel>(view, "lblLanguage");
@@ -321,6 +322,7 @@ namespace GKCore.Controllers
             _chkFilesOverwriteWarn = SubstCtl<ICheckBox>(view, "chkFilesOverwriteWarn");
             _chkFirstCapitalLetterInNames = SubstCtl<ICheckBox>(view, "chkFirstCapitalLetterInNames");
             _chkFullNameOnOneLine = SubstCtl<ICheckBox>(view, "chkFullNameOnOneLine");
+            SubstituteControl<ICheckBox>(view, "chkPackFragments");
             SubstituteControl<ICheckBox>(view, "chkGenerations");
             _chkHideUnknownSpouses = SubstCtl<ICheckBox>(view, "chkHideUnknownSpouses");
             SubstituteControl<ICheckBox>(view, "chkHighlightInaccessibleFiles");
@@ -383,6 +385,7 @@ namespace GKCore.Controllers
             _numDefaultDepthAncestors = SubstCtl<INumericBox>(view, "numDefaultDepthAncestors");
             _numDefaultDepthDescendants = SubstCtl<INumericBox>(view, "numDefaultDepthDescendants");
             _numGenDist = SubstCtl<INumericBox>(view, "numGenDist");
+            SubstituteControl<INumericBox>(view, "numGensMin");
             _numMargins = SubstCtl<INumericBox>(view, "numMargins");
             _numPadding = SubstCtl<INumericBox>(view, "numPadding");
             _numSpouseDist = SubstCtl<INumericBox>(view, "numSpouseDist");
@@ -428,6 +431,7 @@ namespace GKCore.Controllers
             SubstituteControl<ITabPage>(view, "pageNames");
             SubstituteControl<ITabPage>(view, "pagePlugins");
             SubstituteControl<ITabPage>(view, "pageReports");
+            SubstituteControl<ITabPage>(view, "pageTreesAlbum");
             SubstituteControl<ITextBox>(view, "txtExtBackupFolder");
 
             return view;

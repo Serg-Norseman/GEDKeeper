@@ -1151,7 +1151,9 @@ namespace GKCore.Locales
         /* 1081 */ IncludeGroups,
         /* 1082 */ IncludeResearches,
         /* 1083 */ IncludeLocations,
+        /* 1084 */ PackFragments,
+        /* 1085 */ FragmentMinGenerations,
 
-        /* 0000 */ Last = IncludeLocations
+        /* 0000 */ Last = FragmentMinGenerations
     }
 }

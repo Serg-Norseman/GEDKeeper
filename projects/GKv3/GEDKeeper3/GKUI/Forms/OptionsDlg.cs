@@ -41,6 +41,7 @@ namespace GKUI.Forms
         private OptionsGeoPage pageGeo;
         private OptionsPedigreePage pagePedigree;
         private OptionsFamilyBookPage pageFamilyBook;
+        private OptionsTreesAlbumPage pageTreesAlbum;
         private OptionsSpecialsPage pageSpecials;
         private OptionsEventTypesPage pageEventTypes;
         private OptionsPluginsPage pagePlugins;
@@ -102,6 +103,7 @@ namespace GKUI.Forms
             accCategories.AddGroup(LangMan.LS(LSID.Reports));
             accCategories.AddItem(pagePedigree.Text, pagePedigree);
             accCategories.AddItem(pageFamilyBook.Text, pageFamilyBook);
+            accCategories.AddItem(pageTreesAlbum.Text, pageTreesAlbum);
 
             accCategories.AddGroup(LangMan.LS(LSID.Other));
             accCategories.AddItem(pageSpecials.Text, pageSpecials);
@@ -188,6 +190,9 @@ namespace GKUI.Forms
             } else if (page == pageFamilyBook) {
                 // family book
                 fController.FamilyBookPage.ResetDefaults();
+            } else if (page == pageTreesAlbum) {
+                // trees album
+                fController.TreesAlbumPage.ResetDefaults();
             } else if (page == pageSpecials) {
                 // specials
                 fController.SpecialsPage.ResetDefaults();

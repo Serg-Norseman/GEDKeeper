@@ -72,6 +72,7 @@ namespace GKUI.Forms
                 case 6: // specials
                 case 7: // gedcom
                 case 8: // event types
+                case 9: // trees album
                     break;
             }
         }
@@ -151,6 +152,11 @@ namespace GKUI.Forms
 
                 case 8:
                     // event types
+                    break;
+
+                case 9:
+                    // trees album
+                    fController.TreesAlbumPage.ResetDefaults();
                     break;
             }
         }

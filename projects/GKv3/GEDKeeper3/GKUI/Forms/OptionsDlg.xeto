@@ -44,6 +44,8 @@
 
             <opt:OptionsFamilyBookPage x:Name="pageFamilyBook" />
 
+            <opt:OptionsTreesAlbumPage x:Name="pageTreesAlbum" />
+
             <opt:OptionsSpecialsPage x:Name="pageSpecials" />
 
             <opt:OptionsEventTypesPage x:Name="pageEventTypes" />

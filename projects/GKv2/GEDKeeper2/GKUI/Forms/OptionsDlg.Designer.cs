@@ -18,6 +18,7 @@
         private GKUI.Forms.Options.OptionsNavigationPage pageNavigation;
         private GKUI.Forms.Options.OptionsGeoPage pageGeo;
         private GKUI.Forms.Options.OptionsPedigreePage pagePedigree;
+        private GKUI.Forms.Options.OptionsTreesAlbumPage pageTreesAlbum;
         private GKUI.Forms.Options.OptionsSpecialsPage pageSpecials;
         private GKUI.Forms.Options.OptionsEventTypesPage pageEventTypes;
         private GKUI.Forms.Options.OptionsPluginsPage pagePlugins;
@@ -43,6 +44,7 @@
             this.pageNavigation = new GKUI.Forms.Options.OptionsNavigationPage();
             this.pageGeo = new GKUI.Forms.Options.OptionsGeoPage();
             this.pagePedigree = new GKUI.Forms.Options.OptionsPedigreePage();
+            this.pageTreesAlbum = new GKUI.Forms.Options.OptionsTreesAlbumPage();
             this.pageSpecials = new GKUI.Forms.Options.OptionsSpecialsPage();
             this.pageEventTypes = new GKUI.Forms.Options.OptionsEventTypesPage();
             this.pagePlugins = new GKUI.Forms.Options.OptionsPluginsPage();
@@ -68,6 +70,7 @@
             this.PageControl1.Controls.Add(this.pageNavigation);
             this.PageControl1.Controls.Add(this.pageGeo);
             this.PageControl1.Controls.Add(this.pagePedigree);
+            this.PageControl1.Controls.Add(this.pageTreesAlbum);
             this.PageControl1.Controls.Add(this.pageSpecials);
             this.PageControl1.Controls.Add(this.pageEventTypes);
             this.PageControl1.Controls.Add(this.pagePlugins);

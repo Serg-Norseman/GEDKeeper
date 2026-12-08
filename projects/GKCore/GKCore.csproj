@@ -231,6 +231,7 @@
     <Compile Include="GKCore\Controllers\Options\ColumnsPageController.cs" />
     <Compile Include="GKCore\Controllers\Options\PluginsPageController.cs" />
     <Compile Include="GKCore\Controllers\Options\FamilyBookPageController.cs" />
+    <Compile Include="GKCore\Controllers\Options\TreesAlbumPageController.cs" />
     <Compile Include="GKCore\Controllers\Options\GEDCOMPageController.cs" />
     <Compile Include="GKCore\Controllers\Options\TreePersonsPageController.cs" />
     <Compile Include="GKCore\Controllers\Options\TreeDesignPageController.cs" />
@@ -601,6 +602,7 @@
     <Compile Include="GKCore\Options\BackupOptions.cs" />
     <Compile Include="GKCore\Lists\MediaFilesListModel.cs" />
     <Compile Include="GKCore\Options\FamilyBookOptions.cs" />
+    <Compile Include="GKCore\Options\TreesAlbumOptions.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\GKMap\GKMap.Core\GKMap.Core.csproj">

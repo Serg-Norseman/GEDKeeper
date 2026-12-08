@@ -72,6 +72,7 @@ namespace GKUI.Forms
 
             accCategories.AddGroup(LangMan.LS(LSID.Reports));
             accCategories.AddItem(pagePedigree.Text, pagePedigree);
+            accCategories.AddItem(pageTreesAlbum.Text, pageTreesAlbum);
 
             accCategories.AddGroup(LangMan.LS(LSID.Other));
             accCategories.AddItem(pageSpecials.Text, pageSpecials);
@@ -153,6 +154,9 @@ namespace GKUI.Forms
             } else if (page == pagePedigree) {
                 // pedigrees
                 fController.PedigreePage.ResetDefaults();
+            } else if (page == pageTreesAlbum) {
+                // trees album
+                fController.TreesAlbumPage.ResetDefaults();
             } else if (page == pageSpecials) {
                 // specials
                 fController.SpecialsPage.ResetDefaults();

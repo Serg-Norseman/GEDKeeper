@@ -290,6 +290,12 @@
     <Compile Include="GKUI\Forms\Options\OptionsPedigreePage.Designer.cs">
       <DependentUpon>OptionsPedigreePage.cs</DependentUpon>
     </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsTreesAlbumPage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsTreesAlbumPage.Designer.cs">
+      <DependentUpon>OptionsTreesAlbumPage.cs</DependentUpon>
+    </Compile>
     <Compile Include="GKUI\Forms\Options\OptionsPluginsPage.cs">
       <SubType>Component</SubType>
     </Compile>
