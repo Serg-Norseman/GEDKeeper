@@ -1872,12 +1872,6 @@ namespace GKCore.Charts
             var viewport = fView.Viewport;
             bool virtualCanvas = fView.VirtualCanvas;
 
-            if (drawMode == ChartDrawMode.dmInteractive && virtualCanvas) {
-                fVisibleArea = viewport;
-            } else {
-                fVisibleArea = ExtRect.CreateBounds(0, 0, fImageWidth, fImageHeight);
-            }
-
             int spx, spy;
             if (drawMode == ChartDrawMode.dmStatic) {
                 spx = 0;
@@ -1905,6 +1899,29 @@ namespace GKCore.Charts
                     }
                 }
             }
+
+            if (drawMode == ChartDrawMode.dmInteractive) {
+                if (virtualCanvas) {
+                    // the virtual canvas paints directly in the viewport coordinates
+                    fVisibleArea = viewport;
+                } else {
+                    // the real canvas paints in the model coordinates shifted by the
+                    // drawing offset, so the visible part of the image in the model
+                    // coordinates is the viewport translated back by the offset
+                    // (the culling in DrawPerson/DrawLine runs against the model
+                    // coordinates, before persRt.Offset(fOffsetX, fOffsetY)).
+                    // For the scrolled image the offset is zero, so this is exactly
+                    // the viewport; for the centered image it covers the whole model.
+                    // Without this translation the culling was disabled (the whole
+                    // image area passed) and every person of a huge tree was drawn.
+                    fVisibleArea = ExtRect.CreateBounds(viewport.Left - spx, viewport.Top - spy,
+                        viewport.Width, viewport.Height);
+                }
+            } else {
+                // the static rendering (print/export/snapshot) is not culled
+                fVisibleArea = ExtRect.CreateBounds(0, 0, fImageWidth, fImageHeight);
+            }
+
             SetOffsets(spx, spy);
         }
 
