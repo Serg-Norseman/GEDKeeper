@@ -54,7 +54,7 @@ namespace GKCore.Controllers
     public class LocExpertDlgController: DialogController<ILocExpertDlg>
     {
         #region Design components
-#pragma warning disable CS0649, IDE0044
+#pragma warning disable CS0649, IDE0044, CS0169
         private IButton _btnClose;
         private ILabel _lblDate;
         private IButton _btnAnalysis;
@@ -74,7 +74,7 @@ namespace GKCore.Controllers
         private ILabel _lblEventDates;
         private IDateControl _dtlPlaceDate;
         private IListView _lvEntries;
-#pragma warning restore CS0649, IDE0044
+#pragma warning restore CS0649, IDE0044, CS0169
         #endregion
 
         private const float FIND_LOC_THRESHOLD = 0.85f;

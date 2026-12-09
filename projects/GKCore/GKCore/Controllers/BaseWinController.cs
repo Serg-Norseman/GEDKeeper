@@ -1588,8 +1588,7 @@ namespace GKCore.Controllers
                     await AppHost.Instance.ShowModalAsync(dlg, fView, false);
                 }
             } catch (Exception ex) {
-                // GKvX exceptions catch pattern
-                //AppHost.StdDialogs.ShowError(ex.Message + "\n" + ex.InnerException?.Message.ToString());
+                Logger.WriteError("BaseWinController.ShowAbout()", ex);
             }
         }
 

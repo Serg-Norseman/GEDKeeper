@@ -1349,7 +1349,7 @@ namespace GKCore
 
         void ISingleInstanceEnforcer.OnMessageReceived(MessageEventArgs e)
         {
-            Invoke(delegate () {
+            Invoke(async () => {
                 try {
                     string msg = e.Message as string;
 
@@ -1361,7 +1361,7 @@ namespace GKCore
                             // A obligatory recovery of window, otherwise it will fail to load
                             Restore();
                             SetArgs(args);
-                            LoadArgs(true);
+                            await LoadArgs(true);
                         }
                     }
                 } catch (Exception ex) {

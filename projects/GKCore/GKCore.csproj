@@ -477,6 +477,7 @@
     <Compile Include="GKCore\Plugins\WidgetInfo.cs" />
     <Compile Include="GKCore\Names\WomanSurnameFormat.cs" />
     <Compile Include="GKCore\AppHost.cs" />
+    <Compile Include="GKCore\AsyncUtils.cs" />
     <Compile Include="GKCore\BaseContext.cs" />
     <Compile Include="GKCore\Cultures\ChineseCulture.cs" />
     <Compile Include="GKCore\Charts\ChartModel.cs" />

@@ -45,7 +45,7 @@ namespace GKUI
                 if (tracker.IsFirstInstance) {
                     AppHost.InitSettings();
                     var appHost = (WFAppHost)AppHost.Instance;
-                    appHost.Init(args, false);
+                    appHost.Init(args, false).SafeFireAndForget();
                     Application.Run();
                 } else {
                     tracker.SendMessageToFirstInstance(args);

@@ -10,6 +10,7 @@ using System;
 using System.IO;
 using GKCore;
 using GKCore.Lists;
+using GKCore.Locales;
 using GKUI.Components;
 
 namespace GKNavigatorPlugin
@@ -23,7 +24,7 @@ namespace GKNavigatorPlugin
 #endif
 
 
-    public class WebLinksView : Panel
+    public class WebLinksView : Panel, ILocalizable
     {
         #region Design components
 #pragma warning disable CS0169, CS0649, IDE0044, IDE0051

@@ -953,7 +953,7 @@ namespace GKCore
 
         public void collect_faces()
         {
-            BaseController.CollectFaces(fBase);
+            BaseController.CollectFaces(fBase).SafeFireAndForget();
         }
     }
 }

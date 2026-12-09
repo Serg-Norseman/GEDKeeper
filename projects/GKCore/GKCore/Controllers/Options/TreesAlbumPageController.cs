@@ -19,9 +19,13 @@ namespace GKCore.Controllers
     /// </summary>
     public sealed class TreesAlbumPageController : OptionsPageController
     {
+        #region Design components
+#pragma warning disable CS0649, IDE0044, CS0169
         private ICheckBox _chkPackFragments;
         private INumericBox _numGensMin;
         private ILabel _lblGensMin;
+#pragma warning restore CS0649, IDE0044, CS0169
+        #endregion
 
         public TreesAlbumPageController(IControlHost view, GlobalOptions options) : base(view, options)
         {

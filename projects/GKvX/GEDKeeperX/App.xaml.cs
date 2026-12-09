@@ -33,7 +33,7 @@ namespace GKUI
             XFProgressOverlay.HookPageEvents();
 
             AppHost.InitSettings();
-            AppHost.Instance.Init(null, false);
+            AppHost.Instance.Init(null, false).SafeFireAndForget();
 
             RequestPermissions<Permissions.StorageRead>();
             RequestPermissions<Permissions.StorageWrite>();

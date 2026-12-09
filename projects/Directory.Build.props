@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- NETSDK1206: version-/distro-specific RIDs (alpine-*) detected in the
+       third-party package SQLitePCLRaw.lib.e_sqlite3. These RIDs are not used
+       by GEDKeeper (no musl/alpine targets); the warning is package noise and
+       is suppressed until SQLitePCLRaw refreshes its RID graph. -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);NETSDK1206</NoWarn>
+  </PropertyGroup>
+
+</Project>

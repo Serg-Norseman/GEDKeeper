@@ -1,7 +1,9 @@
 #!/bin/sh
 
 APP_VER="$1"
-DEV_PATH="/home/norseman/share/gkdev/GEDKeeper"
+# Repository root: derived from this script's location (deploy/),
+# can be overridden by the GK_DEV_PATH environment variable.
+DEV_PATH="${GK_DEV_PATH:-$(cd "$(dirname "$0")/.." && pwd)}"
 PACK_PATH="gedkeeper-$APP_VER/$2"
 BIN_PATH="$PACK_PATH/usr/bin"
 LIB_PATH="$PACK_PATH/usr/lib/gedkeeper"
@@ -40,6 +42,9 @@ cp -r $DEV_PATH/scripts/ ~/$LIB_PATH/
 cp -r $DEV_PATH/themes/ ~/$LIB_PATH/
 
 find ~/$LIB_PATH/bin -type f -iname "*.dll" -exec chmod -x {} \;
+if [ -f ~/$LIB_PATH/bin/GEDKeeper3 ]; then
+    chmod +x ~/$LIB_PATH/bin/GEDKeeper3
+fi
 find ~/$LIB_PATH/plugins -type f -exec chmod -x '{}' \;
 
 find ~/$LIB_PATH/backgrounds -type f -exec chmod -x '{}' \;

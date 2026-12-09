@@ -99,7 +99,7 @@ namespace GDModel.Providers.GEDCOM
                 switch (minorVer) {
                     case 1: {
                             byte[] salt = SCCrypt.CreateRandomSalt(7);
-                            result = new DESCryptoServiceProvider();
+                            result = DES.Create();
                             var pdb = new PasswordDeriveBytes(pwd, salt);
                             try {
                                 result.Key = pdb.CryptDeriveKey("DES", "SHA1", result.KeySize, result.IV);
@@ -115,7 +115,7 @@ namespace GDModel.Providers.GEDCOM
                     case 3: {
                             var keyBytes = new byte[blockSize / 8];
                             Array.Copy(pwd, keyBytes, Math.Min(keyBytes.Length, pwd.Length));
-                            result = new RijndaelManaged();
+                            result = CreateRijndael(blockSize);
                             result.KeySize = blockSize;
                             result.BlockSize = blockSize;
                             result.Key = keyBytes;
@@ -130,6 +130,23 @@ namespace GDModel.Providers.GEDCOM
             }
 
             return result;
+        }
+
+        // Rijndael with a 128-bit block is byte-for-byte AES, so Aes.Create()
+        // keeps the same ciphertext and decryption path on all target
+        // frameworks (including files produced by previous releases).
+        // The 256-bit block of the legacy minorVer 2 format is not
+        // AES-compatible; it is only supported on the legacy framework.
+        private static SymmetricAlgorithm CreateRijndael(int blockSize)
+        {
+#if NETCOREAPP
+            return Aes.Create();
+#else
+            if (blockSize == 256) {
+                return new RijndaelManaged();
+            }
+            return Aes.Create();
+#endif
         }
     }
 }

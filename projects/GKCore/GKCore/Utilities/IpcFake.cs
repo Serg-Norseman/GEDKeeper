@@ -351,8 +351,10 @@ namespace GKCore.Utilities
             string strID = (Environment.UserName ?? string.Empty) + @" @ " + (Environment.MachineName ?? string.Empty);
             byte[] pbID = Encoding.UTF8.GetBytes(strID);
 
-            SHA1Managed sha1 = new SHA1Managed();
-            byte[] pbHash = sha1.ComputeHash(pbID);
+            byte[] pbHash;
+            using (SHA1 sha1 = SHA1.Create()) {
+                pbHash = sha1.ComputeHash(pbID);
+            }
 
             string strShort = Convert.ToBase64String(pbHash, Base64FormattingOptions.None);
             strShort = strShort.Replace(@"+", string.Empty);

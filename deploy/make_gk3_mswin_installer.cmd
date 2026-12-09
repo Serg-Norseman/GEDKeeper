@@ -1,7 +1,5 @@
 @echo off
 
-set APP_VER=3.15.0
-
 call ..\clean.cmd
 
 dotnet build ../projects/GKv3/GEDKeeper3.sln /p:Configuration=Release /p:Platform=MSWin64
@@ -16,7 +14,7 @@ exit /b %BUILD_STATUS%
 
 :installer
 rem cd .\deploy
-call gk3_win_installer.cmd %APP_VER%
+call gk3_win_installer.cmd
 rem cd ..
 pause
 exit /b 0

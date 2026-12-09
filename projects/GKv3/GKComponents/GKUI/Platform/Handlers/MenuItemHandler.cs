@@ -21,6 +21,7 @@ namespace GKUI.Platform.Handlers
         public MenuItemHandler(MenuItem control) : base(control)
         {
             fItems = new MenuSubItems(control);
+            fGlyph = null;
         }
 
         public bool Checked

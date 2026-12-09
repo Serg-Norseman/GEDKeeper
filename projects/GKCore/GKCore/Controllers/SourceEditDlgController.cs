@@ -24,7 +24,7 @@ namespace GKCore.Controllers
     public sealed class SourceEditDlgController : DialogController<ISourceEditDlg>
     {
         #region Design components
-#pragma warning disable CS0649, IDE0044
+#pragma warning disable CS0649, IDE0044, CS0169
         private IButton _btnAccept;
         private IButton _btnCancel;
         private ITabControl _tabsData;
@@ -49,7 +49,7 @@ namespace GKCore.Controllers
         private IDateControl _dateCtl;
         private ITabPage _pageUserRefs;
         private ISheetList _fUserRefList;
-#pragma warning restore CS0649, IDE0044
+#pragma warning restore CS0649, IDE0044, CS0169
         #endregion
 
         private GDMSourceRecord fSourceRecord;

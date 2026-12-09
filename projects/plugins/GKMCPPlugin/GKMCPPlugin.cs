@@ -129,7 +129,7 @@ public sealed class MCPPlugin : WidgetPlugin
     {
         bool result = true;
         try {
-            StopAsync();
+            StopAsync().SafeFireAndForget();
         } catch (Exception ex) {
             Logger.WriteError("GKMCPPlugin.Shutdown()", ex);
             result = false;
@@ -187,7 +187,7 @@ public sealed class MCPPlugin : WidgetPlugin
         EmbeddedAssistant = ini.ReadBool("GKMCPPlugin", "EmbeddedAssistant", false);
 
         if (AutoStart) {
-            StartAsync();
+            StartAsync().SafeFireAndForget();
         }
     }
 

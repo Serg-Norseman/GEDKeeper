@@ -157,7 +157,7 @@ namespace GKPedigreeImporterPlugin
 
                 UpdateNavigation();
             } catch (Exception ex) {
-                AppHost.StdDialogs.ShowError(ex.Message, fLangMan.LS(PLS.PedigreeImporter));
+                await AppHost.StdDialogs.ShowError(ex.Message, fLangMan.LS(PLS.PedigreeImporter));
             }
         }
 

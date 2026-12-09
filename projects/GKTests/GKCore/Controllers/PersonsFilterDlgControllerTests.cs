@@ -18,6 +18,8 @@ namespace GKCore.Controllers
     [TestFixture]
     public class PersonsFilterDlgControllerTests : ControllerTest
     {
+        #region Design components
+#pragma warning disable CS0169
         private IButton _btnAccept;
         private IButton _btnCancel;
         private IButton _btnReset;
@@ -38,6 +40,8 @@ namespace GKCore.Controllers
         private IRadioButton _rbOnlyDead;
         private IRadioButton _rbAliveBefore;
         private ICheckBox _chkOnlyPatriarchs;
+#pragma warning restore CS0169
+        #endregion
 
         [Test]
         public void Test_PersonsFilterDlgController()

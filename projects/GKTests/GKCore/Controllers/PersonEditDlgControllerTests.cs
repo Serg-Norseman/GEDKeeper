@@ -20,6 +20,8 @@ namespace GKCore.Controllers
     [TestFixture]
     public class PersonEditDlgControllerTests : ControllerTest
     {
+        #region Design components
+#pragma warning disable CS0169
         private ITabControl _tabsOther;
         private ITabPage _pageEvents;
         private ITabPage _pageSpouses;
@@ -73,6 +75,8 @@ namespace GKCore.Controllers
         private ISheetList _fParentsList;
         private ISheetList _fChildrenList;
         private ISheetList _fDNATestsList;
+#pragma warning restore CS0169
+        #endregion
 
         [Test]
         public async Task Test_PersonEditDlgController()

@@ -1,4 +1,9 @@
 #!/bin/bash
-if [ "$1" = "configure" ] && [ -x "`which update-menus 2>/dev/null`" ] ; then
-update-menus
+if [ "$1" = "configure" ] ; then
+    if [ -x "/usr/bin/update-desktop-database" ] ; then
+        update-desktop-database -q /usr/share/applications || true
+    fi
+    if [ -x "/usr/bin/update-mime-database" ] ; then
+        update-mime-database /usr/share/mime || true
+    fi
 fi

@@ -57,7 +57,7 @@ namespace GEDKeeper3
                 if (tracker.IsFirstInstance) {
                     AppHost.InitSettings();
                     var appHost = (EtoAppHost)AppHost.Instance;
-                    appHost.Init(args, false);
+                    appHost.Init(args, false).SafeFireAndForget();
                     application.Run();
                 } else {
                     tracker.SendMessageToFirstInstance(args);

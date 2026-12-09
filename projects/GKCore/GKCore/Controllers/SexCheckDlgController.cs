@@ -21,7 +21,7 @@ namespace GKCore.Controllers
     public sealed class SexCheckDlgController : DialogController<ISexCheckDlg>
     {
         #region Design components
-#pragma warning disable CS0649, IDE0044
+#pragma warning disable CS0649, IDE0044, CS0169
         private ITextBox _txtName;
         private IGroupBox _grpSex;
         private IRadioButton _rbNone;
@@ -29,7 +29,7 @@ namespace GKCore.Controllers
         private IRadioButton _rbFemale;
         private IButton _btnAccept;
         private IButton _btnCancel;
-#pragma warning restore CS0649, IDE0044
+#pragma warning restore CS0649, IDE0044, CS0169
         #endregion
 
         public GDMSex Sex

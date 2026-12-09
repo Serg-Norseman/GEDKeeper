@@ -19,6 +19,7 @@ namespace GKUI.Platform.Handlers
 
         public ButtonHandler(Button control) : base(control)
         {
+            fGlyph = null;
         }
 
         public IImage Glyph

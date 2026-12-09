@@ -702,5 +702,46 @@ namespace GDModel.Providers
                 Assert.AreEqual("Иван Иванович Иванов", iRec1.GetPrimaryFullName());
             }
         }
+
+        /// <summary>
+        /// Control point of the secure GEDCOM format (GEDSEC 1.3): the artifact
+        /// committed as test_gk_utf8.geds must always be decrypted correctly,
+        /// and re-encryption with the current implementation must produce a
+        /// file that decrypts back to the same content. If this test fails,
+        /// the encryption/decryption path was broken.
+        /// </summary>
+        [Test]
+        public void Test_GK_UTF8_Secure_Roundtrip()
+        {
+            string tmpSecFile = TestUtils.GetTempFilePath("test_gk_utf8_roundtrip.geds", out bool isLocked);
+            Assert.IsFalse(isLocked);
+
+            try {
+                using (var ctx = new BaseContext(null))
+                using (var stmGed1 = TestUtils.LoadResourceStream("test_gk_utf8.geds")) {
+                    ctx.Tree.ProgressCallback = new ProgressStub();
+
+                    var gedcomProvider = new SecGEDCOMProvider(ctx.Tree, "test");
+                    gedcomProvider.LoadFromStream(stmGed1);
+
+                    gedcomProvider.SaveToFile(tmpSecFile, GEDCOMCharacterSet.csUTF8);
+                }
+
+                using (var ctx2 = new BaseContext(null))
+                using (var stmGed2 = new FileStream(tmpSecFile, FileMode.Open, FileAccess.Read)) {
+                    ctx2.Tree.ProgressCallback = new ProgressStub();
+
+                    var gedcomProvider = new SecGEDCOMProvider(ctx2.Tree, "test");
+                    gedcomProvider.LoadFromStream(stmGed2);
+
+                    GDMIndividualRecord iRec1 = ctx2.Tree.FindXRef<GDMIndividualRecord>("I1");
+                    Assert.IsNotNull(iRec1);
+
+                    Assert.AreEqual("Иван Иванович Иванов", iRec1.GetPrimaryFullName());
+                }
+            } finally {
+                TestUtils.RemoveTestFile(tmpSecFile);
+            }
+        }
     }
 }

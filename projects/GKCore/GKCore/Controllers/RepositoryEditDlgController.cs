@@ -23,7 +23,7 @@ namespace GKCore.Controllers
     public sealed class RepositoryEditDlgController : DialogController<IRepositoryEditDlg>
     {
         #region Design components
-#pragma warning disable CS0649, IDE0044
+#pragma warning disable CS0649, IDE0044, CS0169
         private IButton _btnAccept;
         private IButton _btnCancel;
         private ITabControl _tabsData;
@@ -34,7 +34,7 @@ namespace GKCore.Controllers
         private ISheetList _fNotesList;
         private ISheetList _fUserRefList;
         private ITabPage _pageUserRefs;
-#pragma warning restore CS0649, IDE0044
+#pragma warning restore CS0649, IDE0044, CS0169
         #endregion
 
         private GDMRepositoryRecord fRepositoryRecord;

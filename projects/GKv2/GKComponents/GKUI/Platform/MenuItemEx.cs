@@ -37,11 +37,13 @@ namespace GKUI.Platform
         public MenuItemEx(string text) : base(text)
         {
             fItems = new MenuSubItems(this);
+            fGlyph = null;
         }
 
         public MenuItemEx(string text, object tag) : base(text)
         {
             fItems = new MenuSubItems(this);
+            fGlyph = null;
 
             Tag = tag;
         }
@@ -49,6 +51,7 @@ namespace GKUI.Platform
         public MenuItemEx(string text, object tag, IImage image, ItemAction action) : base(text)
         {
             fItems = new MenuSubItems(this);
+            fGlyph = null;
 
             Click += Item_Click;
             Tag = tag;

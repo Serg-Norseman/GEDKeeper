@@ -23,6 +23,7 @@ namespace GKUI.Platform.Handlers
 
         public ButtonToolItemHandler(ToolStripButton control) : base(control)
         {
+            fGlyph = null;
         }
 
         public bool Enabled

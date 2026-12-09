@@ -8,8 +8,17 @@ Unicode true
 !include "DotNetChecker.nsh"
 !define MUI_ICON "..\projects\GEDKeeper_48.ico"
 
+; Keep the installer language choice between runs
+!define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
+!define MUI_LANGDLL_REGISTRY_KEY "Software\GEDKeeper2"
+!define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLang"
+
 Name "GEDKeeper"
-OutFile "gedkeeper_2.39.0_win86.exe"
+; APP_VER is passed by the packaging scripts: makensis /DAPP_VER=x.y.z
+!ifndef APP_VER
+!define APP_VER "0.0.0"
+!endif
+OutFile "gedkeeper_${APP_VER}_win86.exe"
 InstallDir $PROGRAMFILES\GEDKeeper2
 
 CRCCheck on
@@ -367,6 +376,8 @@ Section "$(gkreq)"
     ; Write the uninstall keys for Windows
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GEDKeeper2" "DisplayName" "GEDKeeper2"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GEDKeeper2" "Publisher" "Sergey V. Zhdanovskih"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GEDKeeper2" "DisplayVersion" "${APP_VER}"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GEDKeeper2" "DisplayIcon" "$INSTDIR\bin\GEDKeeper2.exe,0"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GEDKeeper2" "UninstallString" '"$INSTDIR\uninstall.exe"'
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GEDKeeper2" "NoModify" 1
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GEDKeeper2" "NoRepair" 1
@@ -384,12 +395,13 @@ Section "$(gkreg)"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\GEDKeeper2.exe" "" "$INSTDIR\bin\GEDKeeper2.exe"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\GEDKeeper2.exe" "Path" "$INSTDIR\bin"
 
-    WriteRegStr HKCR ".ged" "" "GEDCOM.File"
-    WriteRegStr HKCR "GEDCOM.File" "" "GEDCOM File"
-    WriteRegStr HKCR "GEDCOM.File\DefaultIcon" "" "$INSTDIR\bin\GEDKeeper2.exe,0"
-    WriteRegStr HKCR "GEDCOM.File\shell" "" "open"
-    WriteRegStr HKCR "GEDCOM.File\shell\open" "" "$(gk_shellopen)"
-    WriteRegStr HKCR "GEDCOM.File\shell\open\command" "" '$INSTDIR\bin\GEDKeeper2.exe "%1"'
+    ; Versioned ProgID: GEDKeeper2 and GEDKeeper3 do not overwrite each other
+    WriteRegStr HKCR ".ged" "" "GEDCOM.File.2"
+    WriteRegStr HKCR "GEDCOM.File.2" "" "GEDCOM File (GEDKeeper2)"
+    WriteRegStr HKCR "GEDCOM.File.2\DefaultIcon" "" "$INSTDIR\bin\GEDKeeper2.exe,0"
+    WriteRegStr HKCR "GEDCOM.File.2\shell" "" "open"
+    WriteRegStr HKCR "GEDCOM.File.2\shell\open" "" "$(gk_shellopen)"
+    WriteRegStr HKCR "GEDCOM.File.2\shell\open\command" "" '$INSTDIR\bin\GEDKeeper2.exe "%1"'
 SectionEnd
 
 SectionGroup /e "$(gklang)"
@@ -600,9 +612,12 @@ SectionGroup /e "$(gkplg)"
 SectionGroupEnd
 
 Section "Uninstall"
-    ; Remove registry keys
+    ; Remove registry keys; keep the other GEDKeeper's .ged association intact
+    ReadRegStr $R0 HKCR ".ged" ""
+    StrCmp $R0 "GEDCOM.File.2" 0 gk2_keep_assoc
     DeleteRegKey HKCR ".ged"
-    DeleteRegKey HKCR "GEDCOM.File"
+gk2_keep_assoc:
+    DeleteRegKey HKCR "GEDCOM.File.2"
 
     DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\GEDKeeper2.exe"
     DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GEDKeeper2"

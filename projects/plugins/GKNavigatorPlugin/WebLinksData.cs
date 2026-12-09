@@ -37,6 +37,7 @@ namespace GKNavigatorPlugin
         public LinkItem(object[] data)
         {
             Data = data;
+            Item = null;
         }
     }
 

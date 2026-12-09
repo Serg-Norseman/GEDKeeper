@@ -20,7 +20,7 @@ namespace GKCore.Controllers
     public sealed class CommunicationEditDlgController : DialogController<ICommunicationEditDlg>
     {
         #region Design components
-#pragma warning disable CS0649, IDE0044
+#pragma warning disable CS0649, IDE0044, CS0169
         private IGroupBox _GroupBox1;
         private ITabPage _pageNotes;
         private ITabPage _pageMultimedia;
@@ -38,7 +38,7 @@ namespace GKCore.Controllers
         private IButton _btnPersonAdd;
         private ISheetList _fNotesList;
         private ISheetList _fMediaList;
-#pragma warning restore CS0649, IDE0044
+#pragma warning restore CS0649, IDE0044, CS0169
         #endregion
 
         private GDMCommunicationRecord fCommunicationRecord;

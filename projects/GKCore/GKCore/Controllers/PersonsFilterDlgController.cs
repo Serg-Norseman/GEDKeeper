@@ -24,7 +24,7 @@ namespace GKCore.Controllers
     public sealed class PersonsFilterDlgController : CommonFilterDlgController<IPersonsFilterDlg>
     {
         #region Design components
-#pragma warning disable CS0649, IDE0044
+#pragma warning disable CS0649, IDE0044, CS0169
         private IComboBox _cmbEventVal;
         private IComboBox _cmbSource;
         private IComboBox _cmbGroup;
@@ -47,7 +47,7 @@ namespace GKCore.Controllers
         private ILabel _lblPlaceMask;
         private ILabel _lblNameMask;
         private ITabPage _pageSpecificFilter;
-#pragma warning restore CS0649, IDE0044
+#pragma warning restore CS0649, IDE0044, CS0169
         #endregion
 
         private readonly IndividualListModel fIndiListMan;

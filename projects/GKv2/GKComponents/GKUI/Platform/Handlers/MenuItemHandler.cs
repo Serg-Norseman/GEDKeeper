@@ -48,6 +48,7 @@ namespace GKUI.Platform.Handlers
         public MenuItemHandler(ToolStripMenuItem control) : base(control)
         {
             fItems = new MenuSubItems(control);
+            fGlyph = null;
         }
 
         public bool Checked

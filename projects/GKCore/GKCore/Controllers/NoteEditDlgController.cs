@@ -26,14 +26,14 @@ namespace GKCore.Controllers
     public class NoteEditDlgController : DialogController<INoteEdit>
     {
         #region Design components
-#pragma warning disable CS0649, IDE0044
+#pragma warning disable CS0649, IDE0044, CS0169
         private IButton _btnAccept;
         private IButton _btnCancel;
         private ITextBox _txtNote;
         private ITabControl _tabsData;
         private ISheetList _fSourcesList;
         private ISheetList _fUserRefList;
-#pragma warning restore CS0649, IDE0044
+#pragma warning restore CS0649, IDE0044, CS0169
         #endregion
 
         private GDMNoteRecord fNoteRecord;

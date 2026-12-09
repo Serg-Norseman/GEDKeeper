@@ -7,8 +7,8 @@ pkgdesc="Personal genealogical database editor"
 arch=('x86_64')
 url="https://github.com/serg-norseman/gedkeeper"
 license=('GPLv3')
-depends=('sqlite3')
+depends=('gtk3')
 
 package() {
-	cp -r * $pkgdir
+	cp -r usr "$pkgdir"
 }

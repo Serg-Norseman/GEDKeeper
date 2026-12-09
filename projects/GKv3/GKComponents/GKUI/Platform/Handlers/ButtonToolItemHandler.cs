@@ -19,6 +19,7 @@ namespace GKUI.Platform.Handlers
 
         public ButtonToolItemHandler(ToolItem control) : base(control)
         {
+            fGlyph = null;
         }
 
         public bool Enabled

@@ -11,8 +11,7 @@ BuildArch:	x86_64
 
 AutoReqProv:no
 AutoReq:	no
-Requires:	dotnet-runtime-6.0
-Requires:	sqlite
+Requires:	dotnet-runtime-8.0
 
 %install
 
@@ -22,7 +21,10 @@ cp -r bin \
 	locales \
 	plugins \
 	samples \
-	scripts %{buildroot}%{_libdir}/%{name}
+	scripts \
+	themes \
+	externals \
+	backgrounds %{buildroot}%{_libdir}/%{name}
 
 # clean multi-arch builds (TODO: fix me)
 ls -la %{buildroot}%{_libdir}/%{name}/plugins/runtimes/
@@ -35,8 +37,7 @@ mkdir -p %{buildroot}%{_bindir}
 ln -fs %{_libdir}/%{name}/bin/GEDKeeper3 %{buildroot}%{_bindir}/%{name}
 
 #rpm --eval %{_metainfodir}	# not found (TODO: check rpm version, make metainfo)
-#install -D deploy/%{name}.metainfo.xml %{buildroot}%{_metainfodir}/%{name}.metainfo.xml
-#install -D deploy/%{name}.metainfo.xml %{buildroot}%{_datadir}/metainfo/%{name}.metainfo.xml
+install -D deploy/%{name}.appdata.xml %{buildroot}%{_datadir}/metainfo/%{name}.appdata.xml
 install -D deploy/application-x-%{name}.xml %{buildroot}%{_datadir}/mime/packages/%{name}.xml
 install -D deploy/rpm/%{name}.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
 install -D deploy/%{name}.png %{buildroot}%{_datadir}/pixmaps/%{name}.png
@@ -49,6 +50,7 @@ chmod a+x %{buildroot}%{_libdir}/%{name}/bin/GEDKeeper3
 %license LICENSE
 %{_bindir}/%{name}
 %{_libdir}/%{name}
+%{_datadir}/metainfo/%{name}.appdata.xml
 %{_datadir}/mime/packages/%{name}.xml
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/pixmaps/%{name}.png
