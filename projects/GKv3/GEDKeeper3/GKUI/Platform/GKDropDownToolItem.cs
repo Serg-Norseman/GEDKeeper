@@ -122,7 +122,7 @@ namespace GKUI.Platform
 
 #if OS_LINUX || OS_FREEBSD
 
-    public class GKDropDownToolItemHandler : ToolItemHandler<Gtk.ToolButton, GKDropDownToolItem>, GKDropDownToolItem.IHandler
+    public class GKDropDownToolItemHandler : GKToolButtonHandler<GKDropDownToolItem>, GKDropDownToolItem.IHandler
     {
         ContextMenu contextMenu;
 

@@ -235,20 +235,17 @@ namespace GKUI.Platform
     }
 
 
-    public class GKButtonToolItemHandler : ToolItemHandler<Gtk.ToolButton, GKButtonToolItem>, GKButtonToolItem.IHandler
+    // The stock Gtk ToolItemHandler on Image assignment updates only the internal GtkImage cache,
+    // but not the icon of the already created tool button. This base handler replaces the icon widget,
+    // so themed glyphs are applied both before creation (from xeto) and after it (on theme change).
+    public abstract class GKToolButtonHandler<TWidget> : ToolItemHandler<Gtk.ToolButton, TWidget> where TWidget : Eto.Forms.ToolItem
     {
         Eto.Drawing.Image image;
 
         protected virtual void SetImage()
         {
             if (Control is Gtk.ToolButton button) {
-                Console.WriteLine("SetImage()");
-                if (image != null) {
-                    GtkImage = image.ToGtk(Gtk.IconSize.Button);
-                    GtkImage.Show();
-                } else {
-                    GtkImage = null;
-                }
+                GtkImage?.Show();
                 button.IconWidget = GtkImage;
             }
         }
@@ -259,12 +256,16 @@ namespace GKUI.Platform
             set {
                 if (image != value) {
                     image = value;
+                    GtkImage = image?.ToGtk(Gtk.IconSize.Button);
                     SetImage();
                 }
             }
         }
+    }
 
 
+    public class GKButtonToolItemHandler : GKToolButtonHandler<Eto.Forms.ButtonToolItem>, GKButtonToolItem.IHandler
+    {
         protected class GKButtonToolItemHandlerConnector : WeakConnector
         {
             public new GKButtonToolItemHandler Handler => (GKButtonToolItemHandler)base.Handler;

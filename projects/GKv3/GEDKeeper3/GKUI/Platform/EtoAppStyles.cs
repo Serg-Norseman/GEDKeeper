@@ -93,6 +93,12 @@ namespace GKUI.Platform
             application.Platform.Add<GKButtonToolItem.IHandler>(() => new GKButtonToolItemHandler());
             application.Platform.Add<GKDropDownToolItem.IHandler>(() => new GKDropDownToolItemHandler());
 
+#if OS_LINUX || OS_FREEBSD
+            // Gtk: use the GK handler for the standard ButtonToolItem as well,
+            // the stock Gtk handler does not update the image of the created tool button on theme change
+            application.Platform.Add<ButtonToolItem.IHandler>(() => new GKButtonToolItemHandler());
+#endif
+
 #if OS_MACOS
             application.Platform.Add<Font.IHandler>(() => new GKFontHandler());
 #endif
