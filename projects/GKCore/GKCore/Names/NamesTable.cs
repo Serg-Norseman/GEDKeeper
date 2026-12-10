@@ -13,6 +13,7 @@ using System.Text;
 using BSLib;
 using GDModel;
 using GKCore.Cultures;
+using GKCore.Utilities;
 
 namespace GKCore.Names
 {
@@ -103,13 +104,13 @@ namespace GKCore.Names
 
         public void SaveToFile(string fileName)
         {
-            using (var strd = new StreamWriter(fileName, false, Encoding.UTF8)) {
+            AtomicFile.WriteToWriter(fileName, writer => {
                 foreach (KeyValuePair<string, NameEntry> de in fNames) {
                     NameEntry nm = de.Value;
                     string st = nm.Name + ";" + nm.F_Patronymic + ";" + nm.M_Patronymic + ";" + GKData.SexData[(int)nm.Sex].Sign;
-                    strd.WriteLine(st);
+                    writer.WriteLine(st);
                 }
-            }
+            }, Encoding.UTF8);
         }
 
         #endregion

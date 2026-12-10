@@ -248,17 +248,7 @@ namespace GKCore.Events
 
                 // write to a temporary file and replace: an interrupted write
                 // cannot leave a truncated or emptied file
-                string tmpFileName = fileName + ".tmp";
-                using (var writer = new StreamWriter(tmpFileName)) {
-                    writer.Write(content);
-                    writer.Flush();
-                }
-
-                if (File.Exists(fileName)) {
-                    File.Replace(tmpFileName, fileName, null);
-                } else {
-                    File.Move(tmpFileName, fileName);
-                }
+                AtomicFile.WriteText(fileName, content);
             } catch (Exception ex) {
                 Logger.WriteError("EventDefinitions.Save()", ex);
             }

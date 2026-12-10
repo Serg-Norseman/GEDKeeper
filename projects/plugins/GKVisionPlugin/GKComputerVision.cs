@@ -104,11 +104,8 @@ namespace GKVisionPlugin
                 string[] strings = fTrainHistory.ToArray();
 
                 var fileName = GetHistoryFileName();
-                using (var writer = new StreamWriter(fileName)) {
-                    string content = YamlHelper.Serialize(strings);
-                    writer.Write(content);
-                    writer.Flush();
-                }
+                string content = YamlHelper.Serialize(strings);
+                AtomicFile.WriteText(fileName, content);
             } catch (Exception ex) {
                 Logger.WriteError("GKComputerVision.SaveHistory()", ex);
             }
