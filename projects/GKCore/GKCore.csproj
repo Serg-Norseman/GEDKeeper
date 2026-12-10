@@ -381,6 +381,7 @@
     <Compile Include="GKCore\Sync\ObjectDescriber.cs" />
     <Compile Include="GKCore\Sync\RecordDiff.cs" />
     <Compile Include="GKCore\Sync\SyncTool.cs" />
+    <Compile Include="GKCore\Utilities\AtomicFile.cs" />
     <Compile Include="GKCore\Utilities\ChecksumStream.cs" />
     <Compile Include="GKCore\Utilities\ExtObservableList.cs" />
     <Compile Include="GKCore\Utilities\GKVarCache.cs" />
