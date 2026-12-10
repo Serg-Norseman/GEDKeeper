@@ -83,12 +83,17 @@ namespace GKUI.Platform
             return new ExtSizeF(size.Width, size.Height);
         }
 
+        private static RectangleF fSharedRect = new RectangleF(0, 0, float.MaxValue, float.MaxValue);
+
         public override void DrawString(string text, IFont font, IBrush brush, float x, float y)
         {
-            SolidBrush sdBrush = (SolidBrush)((BrushHandler)brush).Handle;
+            Brush sdBrush = ((BrushHandler)brush).Handle;
             Font sdFnt = ((FontHandler)font).Handle;
 
-            fCanvas.DrawText(sdFnt, sdBrush, x, y, text);
+            // to eliminate costs associated with FormattedText and RectangleF
+            fSharedRect.Left = x;
+            fSharedRect.Top = y;
+            fCanvas.DrawText(sdFnt, sdBrush, fSharedRect, text, FormattedTextWrapMode.None, FormattedTextAlignment.Left, FormattedTextTrimming.None);
         }
 
         public override void DrawLine(IPen pen, float x1, float y1, float x2, float y2)
@@ -123,7 +128,9 @@ namespace GKUI.Platform
                 if (fillColor != null) {
                     Color sdFillColor = ((ColorHandler)fillColor).Handle;
                     sdFillColor = PrepareColor(sdFillColor);
-                    fCanvas.FillPath(new SolidBrush(sdFillColor), path);
+                    using (var brush = new SolidBrush(sdFillColor)) {
+                        fCanvas.FillPath(brush, path);
+                    }
                 }
 
                 if (pen != null) {
@@ -214,31 +221,20 @@ namespace GKUI.Platform
         public override IGfxPath CreateCirclePath(float x, float y, float width, float height)
         {
             var path = new GraphicsPath();
-            var result = new GfxCirclePathHandler(path);
-
-            result.X = x;
-            result.Y = y;
-            result.Width = width;
-            result.Height = height;
-
             path.StartFigure();
             path.AddEllipse(x, y, width, height);
             path.CloseFigure();
 
+            var result = new GfxCirclePathHandler(path);
+            result.X = x;
+            result.Y = y;
+            result.Width = width;
+            result.Height = height;
             return result;
         }
 
         public override IGfxPath CreateCircleSegmentPath(int ctX, int ctY, float inRad, float extRad, float wedgeAngle, float ang1, float ang2)
         {
-            var path = new GraphicsPath();
-            var result = new GfxCircleSegmentPathHandler(path);
-
-            result.InRad = inRad;
-            result.ExtRad = extRad;
-            result.WedgeAngle = wedgeAngle;
-            result.Ang1 = ang1;
-            result.Ang2 = ang2;
-
             float angCos, angSin;
 
             float angval1 = (float)(ang1 * Math.PI / 180.0f);
@@ -260,6 +256,7 @@ namespace GKUI.Platform
             float ir2 = inRad * 2.0f;
             float er2 = extRad * 2.0f;
 
+            var path = new GraphicsPath();
             path.StartFigure();
             path.AddLine(px2, py2, px1, py1);
             if (ir2 > 0) path.AddArc(ctX - inRad, ctY - inRad, ir2, ir2, ang1, wedgeAngle);
@@ -267,6 +264,12 @@ namespace GKUI.Platform
             path.AddArc(ctX - extRad, ctY - extRad, er2, er2, ang2, -wedgeAngle);
             path.CloseFigure();
 
+            var result = new GfxCircleSegmentPathHandler(path);
+            result.InRad = inRad;
+            result.ExtRad = extRad;
+            result.WedgeAngle = wedgeAngle;
+            result.Ang1 = ang1;
+            result.Ang2 = ang2;
             return result;
         }
 
@@ -321,11 +324,12 @@ namespace GKUI.Platform
             var mp2 = new PointF(px1, py1);
             var mp3 = new PointF(px2, py2);
 
-            GraphicsPath path = new GraphicsPath();
-            path.AddLine(mp1, mp2);
-            path.AddLine(mp2, mp3);
-            path.AddLine(mp3, mp1);
-            gfx.FillPath(fillColor, path);
+            using (var path = new GraphicsPath()) {
+                path.AddLine(mp1, mp2);
+                path.AddLine(mp2, mp3);
+                path.AddLine(mp3, mp1);
+                gfx.FillPath(fillColor, path);
+            }
         }
     }
 }

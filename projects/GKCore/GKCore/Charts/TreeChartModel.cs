@@ -118,6 +118,10 @@ namespace GKCore.Charts
         private TreeChartKind fKind;
         private TreeChartPerson fKinRoot;
         private int fLevelDistance;
+        private IPen fLineBlack;
+        private IPen fLineSelFemale;
+        private IPen fLineSelMale;
+        private IPen fLineSelUnk;
         private IPen fLinePen;
         private IPen fLineDecorativePen;
         private IPen fLineSelectedPen;
@@ -459,6 +463,12 @@ namespace GKCore.Charts
             //fKind = sourceModel.fKind;
             //fKinRoot = sourceModel.fKinRoot;
             fLevelDistance = sourceModel.fLevelDistance;
+
+            fLineBlack = sourceModel.fLineBlack;
+            fLineSelFemale = sourceModel.fLineSelFemale;
+            fLineSelMale = sourceModel.fLineSelMale;
+            fLineSelUnk = sourceModel.fLineSelUnk;
+
             fLinePen = sourceModel.fLinePen;
             fLineDecorativePen = sourceModel.fLineDecorativePen;
             fLineSelectedPen = sourceModel.fLineSelectedPen;
@@ -1226,6 +1236,11 @@ namespace GKCore.Charts
             clrDecor = ChartRenderer.GetColor(GKColors.DimGray);
 #endif
 
+            fLineBlack = fRenderer.CreatePen(fClrBlack, 1.0f);
+            fLineSelFemale = fRenderer.CreatePen(GKColors.Red, 2.0f);
+            fLineSelMale = fRenderer.CreatePen(GKColors.Blue, 2.0f);
+            fLineSelUnk = fRenderer.CreatePen(GKColors.Black, 2.0f);
+
             fLinePen = fRenderer.CreatePen(clrLine, 1f);
             fLineDecorativePen = fRenderer.CreatePen(clrDecor, 1f);
             fLineSelectedPen = fRenderer.CreatePen(clrLine, 2.4f);
@@ -1244,6 +1259,11 @@ namespace GKCore.Charts
 
         private void DoneGraphics()
         {
+            fLineBlack?.Dispose();
+            fLineSelFemale?.Dispose();
+            fLineSelMale?.Dispose();
+            fLineSelUnk?.Dispose();
+
             if (fLinePen != null) fLinePen.Dispose();
             if (fLineDecorativePen != null) fLineDecorativePen.Dispose();
             if (fLineSelectedPen != null) fLineSelectedPen.Dispose();
@@ -1369,6 +1389,25 @@ namespace GKCore.Charts
             fRenderer.DrawCoverGlass(rt.Left, rt.Top, rt.GetWidth(), rt.GetHeight(), rad);
         }
 
+        private IPen GetSelectedPen(GDMSex sex)
+        {
+            IPen result;
+            switch (sex) {
+                case GDMSex.svMale:
+                    result = fLineSelMale;
+                    break;
+
+                case GDMSex.svFemale:
+                    result = fLineSelFemale;
+                    break;
+
+                default:
+                    result = fLineSelUnk;
+                    break;
+            }
+            return result;
+        }
+
         private void DrawPerson(TreeChartPerson person, ChartDrawMode drawMode, bool isSelected)
         {
             try {
@@ -1388,10 +1427,8 @@ namespace GKCore.Charts
                     DrawBorder(null, dt, true, person);
                 }
 
-                IPen xpen = isSelected ? fRenderer.CreatePen(person.GetSelectedColor(), 2.0f) : fRenderer.CreatePen(fClrBlack, 1.0f);
-                using (xpen) {
-                    DrawBorder(xpen, persRt, false, person);
-                }
+                var xpen = isSelected ? GetSelectedPen(person.Sex) : fLineBlack;
+                DrawBorder(xpen, persRt, false, person);
 
                 ExtRect bordRt = persRt;
                 if (fGraphicsMode && person.Portrait != null) {

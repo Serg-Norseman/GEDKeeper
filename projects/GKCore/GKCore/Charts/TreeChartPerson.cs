@@ -747,27 +747,6 @@ namespace GKCore.Charts
             return str;
         }
 
-        public IColor GetSelectedColor()
-        {
-            int result;
-
-            switch (fSex) {
-                case GDMSex.svMale:
-                    result = GKColors.Blue;
-                    break;
-
-                case GDMSex.svFemale:
-                    result = GKColors.Red;
-                    break;
-
-                default:
-                    result = GKColors.Black;
-                    break;
-            }
-
-            return ChartRenderer.GetColor(result);
-        }
-
         public IColor GetFillColor(bool dead)
         {
             if (!AppHost.Instance.HasFeatureSupport(Feature.Graphics)) {
@@ -782,7 +761,7 @@ namespace GKCore.Charts
                 return ChartRenderer.GetColor(GKColors.Black);
             }
 
-            if (IsDup) {
+            if (fFlags.Contains(PersonFlag.pfIsDup)) {
                 return ChartRenderer.GetColor(GKColors.Silver);
             }
 
@@ -790,7 +769,7 @@ namespace GKCore.Charts
                 return UserColor;
             }
 
-            bool divorced = HasFlag(PersonFlag.pfDivorced);
+            bool divorced = fFlags.Contains(PersonFlag.pfDivorced);
 
             IColor result;
             TreeChartOptions options = fModel.Options;
