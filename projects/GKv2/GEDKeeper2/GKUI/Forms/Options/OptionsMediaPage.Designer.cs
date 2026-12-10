@@ -12,10 +12,14 @@
         private System.Windows.Forms.CheckBox chkRemovableMediaWarning;
         private System.Windows.Forms.ComboBox cmbMediaStoreDefault;
         private System.Windows.Forms.Label lblMediaStoreDefault;
+        private System.Windows.Forms.Label lblSlideshowInterval;
+        private System.Windows.Forms.NumericUpDown numSlideshowInterval;
 
         private void InitializeComponent()
         {
             this.cmbMediaStoreDefault = new System.Windows.Forms.ComboBox();
+            this.lblSlideshowInterval = new System.Windows.Forms.Label();
+            this.numSlideshowInterval = new System.Windows.Forms.NumericUpDown();
             this.chkDeleteMediaFileWithoutConfirm = new System.Windows.Forms.CheckBox();
             this.chkAllowDeleteMediaFileFromRefs = new System.Windows.Forms.CheckBox();
             this.chkAllowDeleteMediaFileFromStgArc = new System.Windows.Forms.CheckBox();
@@ -38,6 +42,8 @@
             this.Controls.Add(this.chkAllowMediaDirectRefs);
             this.Controls.Add(this.chkEmbeddedMediaPlayer);
             this.Controls.Add(this.chkRemovableMediaWarning);
+            this.Controls.Add(this.lblSlideshowInterval);
+            this.Controls.Add(this.numSlideshowInterval);
             this.Controls.Add(this.chkHighlightInaccessibleFiles);
             this.Location = new System.Drawing.Point(4, 26);
             this.Margin = new System.Windows.Forms.Padding(2);
@@ -146,6 +152,27 @@
             this.chkHighlightInaccessibleFiles.Size = new System.Drawing.Size(206, 21);
             this.chkHighlightInaccessibleFiles.TabIndex = 11;
             this.chkHighlightInaccessibleFiles.Text = "chkHighlightInaccessibleFiles";
+            //
+            // lblSlideshowInterval
+            //
+            this.lblSlideshowInterval.AutoSize = true;
+            this.lblSlideshowInterval.Location = new System.Drawing.Point(20, 392);
+            this.lblSlideshowInterval.Margin = new System.Windows.Forms.Padding(10);
+            this.lblSlideshowInterval.Name = "lblSlideshowInterval";
+            this.lblSlideshowInterval.Size = new System.Drawing.Size(200, 17);
+            this.lblSlideshowInterval.TabIndex = 11;
+            this.lblSlideshowInterval.Text = "lblSlideshowInterval";
+            //
+            // numSlideshowInterval
+            //
+            this.numSlideshowInterval.Location = new System.Drawing.Point(382, 390);
+            this.numSlideshowInterval.Margin = new System.Windows.Forms.Padding(2);
+            this.numSlideshowInterval.Maximum = new decimal(new int[] { 3600, 0, 0, 0 });
+            this.numSlideshowInterval.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            this.numSlideshowInterval.Name = "numSlideshowInterval";
+            this.numSlideshowInterval.Size = new System.Drawing.Size(60, 25);
+            this.numSlideshowInterval.TabIndex = 13;
+            this.numSlideshowInterval.Value = new decimal(new int[] { 1, 0, 0, 0 });
             //
             this.ResumeLayout(false);
             this.PerformLayout();

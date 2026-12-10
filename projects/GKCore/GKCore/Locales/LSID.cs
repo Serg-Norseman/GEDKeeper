@@ -1153,7 +1153,8 @@ namespace GKCore.Locales
         /* 1083 */ IncludeLocations,
         /* 1084 */ PackFragments,
         /* 1085 */ FragmentMinGenerations,
+        /* 1086 */ SlideshowInterval,
 
-        /* 0000 */ Last = FragmentMinGenerations
+        /* 0000 */ Last = SlideshowInterval
     }
 }

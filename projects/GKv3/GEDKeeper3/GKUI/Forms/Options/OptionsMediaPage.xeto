@@ -20,6 +20,11 @@
     <CheckBox x:Name="chkDeleteMediaFileWithoutConfirm" />
     <CheckBox x:Name="chkHighlightInaccessibleFiles" />
 
+    <StackLayout Orientation="Horizontal" Spacing="4">
+      <Label x:Name="lblSlideshowInterval" VerticalAlignment="Center" />
+      <NumericStepper x:Name="numSlideshowInterval" MaxValue="3600" MinValue="1" Width="60" Value="1" />
+    </StackLayout>
+
   </StackLayout>
 
 </comcom:WizardPage>

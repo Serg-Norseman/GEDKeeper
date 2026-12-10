@@ -233,18 +233,18 @@ namespace GKCore.Media
                 switch (storeStatus) {
                     case MediaStoreStatus.mssExists: {
                             if (this.StoreType == MediaStoreType.mstArchive) {
-                                if (!GlobalOptions.Instance.AllowDeleteMediaFileFromStgArc) {
+                                if (!GlobalOptions.Instance.Multimedia.AllowDeleteMediaFileFromStgArc) {
                                     return true;
                                 }
                             }
 
                             if (this.StoreType == MediaStoreType.mstReference || this.StoreType == MediaStoreType.mstRelativeReference) {
-                                if (!GlobalOptions.Instance.AllowDeleteMediaFileFromRefs) {
+                                if (!GlobalOptions.Instance.Multimedia.AllowDeleteMediaFileFromRefs) {
                                     return true;
                                 }
                             }
 
-                            if (!GlobalOptions.Instance.DeleteMediaFileWithoutConfirm) {
+                            if (!GlobalOptions.Instance.Multimedia.DeleteMediaFileWithoutConfirm) {
                                 string msg = string.Format(LangMan.LS(LSID.MediaFileDeleteQuery));
                                 var res = await AppHost.StdDialogs.ShowQuestion(msg);
                                 if (!res) {

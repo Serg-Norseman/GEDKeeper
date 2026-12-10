@@ -17,7 +17,6 @@ using GDModel;
 using GKCore.Design;
 using GKCore.Filters;
 using GKCore.Locales;
-using GKCore.Media;
 using GKCore.Names;
 using GKCore.Plugins;
 
@@ -46,6 +45,7 @@ namespace GKCore.Options
         private readonly List<LangRecord> fLanguages;
         private readonly StringList fLastBases;
         private readonly ListOptionsCollection fListOptions;
+        private readonly MultimediaOptions fMultimedia;
         private readonly List<MRUFile> fMRUFiles;
         private readonly StringList fNameFilters;
         private readonly PedigreeOptions fPedigreeOptions;
@@ -67,14 +67,6 @@ namespace GKCore.Options
             }
         }
 
-
-        public bool AllowDeleteMediaFileFromStgArc { get; set; }
-
-        public bool AllowDeleteMediaFileFromRefs { get; set; }
-
-        public bool AllowMediaStoreReferences { get; set; }
-
-        public bool AllowMediaStoreRelativeReferences { get; set; }
 
         public bool AutoCheckUpdates { get; set; }
 
@@ -112,15 +104,11 @@ namespace GKCore.Options
         public int DefFontSize { get; set; }
         public bool OverrideThemesFont { get; set; }
 
-        public bool DeleteMediaFileWithoutConfirm { get; set; }
-
         public bool DialogClosingWarn { get; set; }
 
         public bool DisableNonStdFeatures { get; set; }
 
         public bool DisplayFullFileName { get; set; }
-
-        public bool EmbeddedMediaPlayer { get; set; }
 
         public bool EnableStdValidation { get; set; }
 
@@ -178,8 +166,6 @@ namespace GKCore.Options
 
         public string LastDir { get; set; }
 
-        public bool HighlightInaccessibleFiles { get; set; }
-
         public string ImageExportLastDir { get; set; }
 
         public bool ListHighlightUnmarriedPersons { get; set; }
@@ -199,11 +185,14 @@ namespace GKCore.Options
 
         public MatchPatternMethod MatchPatternMethod { get; set; }
 
-        public MediaStoreType MediaStoreDefault { get; set; }
-
         public List<MRUFile> MRUFiles
         {
             get { return fMRUFiles; }
+        }
+
+        public MultimediaOptions Multimedia
+        {
+            get { return fMultimedia; }
         }
 
         public ExtRect MWinRect
@@ -239,8 +228,6 @@ namespace GKCore.Options
         {
             get { return fRelations; }
         }
-
-        public bool RemovableMediaWarning { get; set; }
 
         public string ReportExportLastDir { get; set; }
 
@@ -338,6 +325,7 @@ namespace GKCore.Options
             fBackups = new BackupOptions();
             fFamilyBookOptions = new FamilyBookOptions();
             fTreesAlbumOptions = new TreesAlbumOptions();
+            fMultimedia = new MultimediaOptions();
 
             ResetDefaults();
         }
@@ -361,7 +349,7 @@ namespace GKCore.Options
         public void ResetDefaults()
         {
             ResetDefaults_Common();
-            ResetDefaults_Media();
+            fMultimedia.ResetDefaults();
             ResetDefaults_Interface();
             ResetDefaults_Specials();
         }
@@ -396,19 +384,6 @@ namespace GKCore.Options
 
             // other section
             CheckTreeSize = true;
-        }
-
-        public void ResetDefaults_Media()
-        {
-            RemovableMediaWarning = true;
-            EmbeddedMediaPlayer = true;
-            AllowMediaStoreReferences = false;
-            AllowMediaStoreRelativeReferences = true;
-            MediaStoreDefault = 0;
-            AllowDeleteMediaFileFromStgArc = true;
-            AllowDeleteMediaFileFromRefs = false;
-            DeleteMediaFileWithoutConfirm = false;
-            HighlightInaccessibleFiles = false;
         }
 
         public void ResetDefaults_Interface()
@@ -793,15 +768,7 @@ namespace GKCore.Options
             InterfaceLang = (ushort)ini.ReadInteger("Common", "InterfaceLang", 0);
             ShowDatesCalendar = ini.ReadBool("Common", "ShowDatesCalendar", false);
             ShowDatesSign = ini.ReadBool("Common", "ShowDatesSigns", false);
-            RemovableMediaWarning = ini.ReadBool("Common", "RemovableMediaWarning", true);
             LoadRecentFiles = ini.ReadBool("Common", "LoadRecentFiles", false);
-            EmbeddedMediaPlayer = ini.ReadBool("Common", "EmbeddedMediaPlayer", true);
-            AllowMediaStoreReferences = ini.ReadBool("Common", "AllowMediaStoreReferences", false);
-            AllowMediaStoreRelativeReferences = ini.ReadBool("Common", "AllowMediaStoreRelativeReferences", true); // only when AllowMediaStoreReferences is true
-            MediaStoreDefault = (MediaStoreType)ini.ReadInteger("Common", "MediaStoreDefault", 0); // (int)MediaStoreType.mstReference
-            AllowDeleteMediaFileFromStgArc = ini.ReadBool("Common", "AllowDeleteMediaFileFromStgArc", true);
-            AllowDeleteMediaFileFromRefs = ini.ReadBool("Common", "AllowDeleteMediaFileFromRefs", false);
-            DeleteMediaFileWithoutConfirm = ini.ReadBool("Common", "DeleteMediaFileWithoutConfirm", false);
             AutoCheckUpdates = ini.ReadBool("Common", "AutoCheckUpdates", true);
             AutoSortChildren = ini.ReadBool("Common", "AutoSortChildren", true);
             AutoSortSpouses = ini.ReadBool("Common", "AutoSortSpouses", false);
@@ -837,6 +804,7 @@ namespace GKCore.Options
             fPedigreeOptions.LoadFromFile(ini);
             fFamilyBookOptions.LoadFromFile(ini);
             fTreesAlbumOptions.LoadFromFile(ini);
+            fMultimedia.LoadFromFile(ini);
             fProxy.LoadFromFile(ini);
 
             LoadStringList(ini, fNameFilters, "NameFilters", "Filter_");
@@ -872,7 +840,6 @@ namespace GKCore.Options
             CertaintyAlgorithm = (CertaintyAlgorithm)ini.ReadInteger("Common", "CertaintyAlgorithm", 0);
             LocalizedCalendarSignatures = ini.ReadBool("Common", "LocalizedCalendarSignatures", false);
             ChartWindowsShowMode = (ChartWindowsShowMode)ini.ReadInteger("Common", "ChartWindowsShowMode", 0);
-            HighlightInaccessibleFiles = ini.ReadBool("Common", "HighlightInaccessibleFiles", false);
 
             LoadStringList(ini, fFARPatterns, "FARPatterns");
             LoadStringList(ini, fFARReplacements, "FARReplacements");
@@ -942,15 +909,7 @@ namespace GKCore.Options
             ini.WriteInteger("Common", "InterfaceLang", InterfaceLang);
             ini.WriteBool("Common", "ShowDatesCalendar", ShowDatesCalendar);
             ini.WriteBool("Common", "ShowDatesSigns", ShowDatesSign);
-            ini.WriteBool("Common", "RemovableMediaWarning", RemovableMediaWarning);
             ini.WriteBool("Common", "LoadRecentFiles", LoadRecentFiles);
-            ini.WriteBool("Common", "EmbeddedMediaPlayer", EmbeddedMediaPlayer);
-            ini.WriteBool("Common", "AllowMediaStoreReferences", AllowMediaStoreReferences);
-            ini.WriteBool("Common", "AllowMediaStoreRelativeReferences", AllowMediaStoreRelativeReferences);
-            ini.WriteInteger("Common", "MediaStoreDefault", (int)MediaStoreDefault);
-            ini.WriteBool("Common", "AllowDeleteMediaFileFromStgArc", AllowDeleteMediaFileFromStgArc);
-            ini.WriteBool("Common", "AllowDeleteMediaFileFromRefs", AllowDeleteMediaFileFromRefs);
-            ini.WriteBool("Common", "DeleteMediaFileWithoutConfirm", DeleteMediaFileWithoutConfirm);
             ini.WriteBool("Common", "AutoCheckUpdates", AutoCheckUpdates);
             ini.WriteBool("Common", "AutoSortChildren", AutoSortChildren);
             ini.WriteBool("Common", "AutoSortSpouses", AutoSortSpouses);
@@ -985,6 +944,7 @@ namespace GKCore.Options
             fPedigreeOptions.SaveToFile(ini);
             fFamilyBookOptions.SaveToFile(ini);
             fTreesAlbumOptions.SaveToFile(ini);
+            fMultimedia.SaveToFile(ini);
             fProxy.SaveToFile(ini);
 
             fNameFilters.Sort();
@@ -1036,7 +996,6 @@ namespace GKCore.Options
             ini.WriteInteger("Common", "CertaintyAlgorithm", (int)CertaintyAlgorithm);
             ini.WriteBool("Common", "LocalizedCalendarSignatures", LocalizedCalendarSignatures);
             ini.WriteInteger("Common", "ChartWindowsShowMode", (int)ChartWindowsShowMode);
-            ini.WriteBool("Common", "HighlightInaccessibleFiles", HighlightInaccessibleFiles);
 
             SaveStringList(ini, fFARPatterns, "FARPatterns");
             SaveStringList(ini, fFARReplacements, "FARReplacements");

@@ -30,6 +30,8 @@ namespace GKCore.Controllers
         private ICheckBox _chkAllowDeleteMediaFileFromRefs;
         private ICheckBox _chkDeleteMediaFileWithoutConfirm;
         private ICheckBox _chkHighlightInaccessibleFiles;
+        private ILabel _lblSlideshowInterval;
+        private INumericBox _numSlideshowInterval;
 
         private IOptionsDlg CreateMockView()
         {
@@ -45,6 +47,8 @@ namespace GKCore.Controllers
             _chkAllowDeleteMediaFileFromRefs = SubstCtl<ICheckBox>(view, "chkAllowDeleteMediaFileFromRefs");
             _chkDeleteMediaFileWithoutConfirm = SubstCtl<ICheckBox>(view, "chkDeleteMediaFileWithoutConfirm");
             _chkHighlightInaccessibleFiles = SubstCtl<ICheckBox>(view, "chkHighlightInaccessibleFiles");
+            _lblSlideshowInterval = SubstCtl<ILabel>(view, "lblSlideshowInterval");
+            _numSlideshowInterval = SubstCtl<INumericBox>(view, "numSlideshowInterval");
 
             return view;
         }
@@ -59,14 +63,17 @@ namespace GKCore.Controllers
             controller.UpdateView();
 
             _chkRemovableMediaWarning.Checked = true;
+            _numSlideshowInterval.Value = 5;
 
             controller.AcceptChanges();
 
-            Assert.IsTrue(GlobalOptions.Instance.RemovableMediaWarning);
-            Assert.AreEqual(MediaStoreType.mstReference, GlobalOptions.Instance.MediaStoreDefault);
+            Assert.IsTrue(GlobalOptions.Instance.Multimedia.RemovableMediaWarning);
+            Assert.AreEqual(MediaStoreType.mstReference, GlobalOptions.Instance.Multimedia.MediaStoreDefault);
+            Assert.AreEqual(5, GlobalOptions.Instance.Multimedia.SlideshowInterval);
 
             controller.ResetDefaults();
-            Assert.IsTrue(GlobalOptions.Instance.RemovableMediaWarning);
+            Assert.IsTrue(GlobalOptions.Instance.Multimedia.RemovableMediaWarning);
+            Assert.AreEqual(1, GlobalOptions.Instance.Multimedia.SlideshowInterval);
         }
     }
 }

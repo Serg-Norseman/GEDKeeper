@@ -172,7 +172,7 @@ namespace GKCore.Controllers
             fIsNew = string.IsNullOrEmpty(fileRef);
             _txtFileRef.Text = fileRef;
 
-            var storeType = fIsNew ? GlobalOptions.Instance.MediaStoreDefault : MediaStore.GetStoreType(fileRef);
+            var storeType = fIsNew ? GlobalOptions.Instance.Multimedia.MediaStoreDefault : MediaStore.GetStoreType(fileRef);
             UpdateFileStore(fIsNew, storeType);
 
             _cmbRestriction.SelectedIndex = (int)fDNATest.Restriction;
@@ -206,7 +206,7 @@ namespace GKCore.Controllers
             string fileName = await AppHost.StdDialogs.GetOpenFile("", "", LangMan.LS(LSID.AllFilter), 1, "");
             if (string.IsNullOrEmpty(fileName)) return;
 
-            if (GlobalOptions.Instance.RemovableMediaWarning && FileHelper.IsRemovableDrive(fileName)) {
+            if (GlobalOptions.Instance.Multimedia.RemovableMediaWarning && FileHelper.IsRemovableDrive(fileName)) {
                 var res = await AppHost.StdDialogs.ShowQuestion(LangMan.LS(LSID.RemovableMediaWarningMessage));
                 if (!res) {
                     return;

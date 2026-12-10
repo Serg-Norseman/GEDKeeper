@@ -264,6 +264,7 @@ namespace GKCore.Controllers
             _lblMatchPatternMethod = SubstCtl<ILabel>(view, "lblMatchPatternMethod");
             SubstituteControl<ILabel>(view, "lblMediaStoreDefault");
             SubstituteControl<ILabel>(view, "lblMinutes");
+            SubstituteControl<ILabel>(view, "lblSlideshowInterval");
             _lblPadding = SubstCtl<ILabel>(view, "lblPadding");
             _lblProxyLogin = SubstCtl<ILabel>(view, "lblProxyLogin");
             _lblProxyPassword = SubstCtl<ILabel>(view, "lblProxyPassword");
@@ -388,6 +389,7 @@ namespace GKCore.Controllers
             SubstituteControl<INumericBox>(view, "numGensMin");
             _numMargins = SubstCtl<INumericBox>(view, "numMargins");
             _numPadding = SubstCtl<INumericBox>(view, "numPadding");
+            SubstituteControl<INumericBox>(view, "numSlideshowInterval");
             _numSpouseDist = SubstCtl<INumericBox>(view, "numSpouseDist");
             SubstituteControl<IRadioButton>(view, "radCompact");
             _radDMY = SubstCtl<IRadioButton>(view, "radDMY");

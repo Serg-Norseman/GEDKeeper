@@ -90,7 +90,7 @@ namespace GKCore.Lists
         public override IColor GetBackgroundColor(int itemIndex, object rowData)
         {
             GlobalOptions gOptions = GlobalOptions.Instance;
-            if (gOptions.HighlightInaccessibleFiles && fBaseContext.VerifyMediaFile(fFileRef.StringValue, out _) != MediaStoreStatus.mssExists) {
+            if (gOptions.Multimedia.HighlightInaccessibleFiles && fBaseContext.VerifyMediaFile(fFileRef.StringValue, out _) != MediaStoreStatus.mssExists) {
                 return ChartRenderer.GetColor(GKData.HighlightInaccessibleFiles);
             } else {
                 return base.GetBackgroundColor(itemIndex, rowData);

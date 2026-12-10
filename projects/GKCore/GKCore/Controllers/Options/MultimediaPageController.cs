@@ -32,6 +32,8 @@ namespace GKCore.Controllers
         private ICheckBox _chkAllowDeleteMediaFileFromRefs;
         private ICheckBox _chkDeleteMediaFileWithoutConfirm;
         private ICheckBox _chkHighlightInaccessibleFiles;
+        private ILabel _lblSlideshowInterval;
+        private INumericBox _numSlideshowInterval;
 
 #pragma warning restore CS0649, IDE0044
         #endregion
@@ -66,44 +68,53 @@ namespace GKCore.Controllers
             _chkAllowDeleteMediaFileFromRefs.Text = LangMan.LS(LSID.AllowDeleteMediaFileFromRefs);
             _chkDeleteMediaFileWithoutConfirm.Text = LangMan.LS(LSID.DeleteMediaFileWithoutConfirm);
             _chkHighlightInaccessibleFiles.Text = LangMan.LS(LSID.HighlightInaccessibleFiles);
+
+            _lblSlideshowInterval.Text = LangMan.LS(LSID.SlideshowInterval);
         }
 
         public override void UpdateView()
         {
-            _chkRemovableMediaWarning.Checked = fOptions.RemovableMediaWarning;
+            var mediaOptions = fOptions.Multimedia;
+
+            _chkRemovableMediaWarning.Checked = mediaOptions.RemovableMediaWarning;
 
             var hasMediaPlayer = AppHost.Instance.HasFeatureSupport(Feature.MediaPlayer);
-            _chkEmbeddedMediaPlayer.Checked = fOptions.EmbeddedMediaPlayer && hasMediaPlayer;
+            _chkEmbeddedMediaPlayer.Checked = mediaOptions.EmbeddedMediaPlayer && hasMediaPlayer;
             _chkEmbeddedMediaPlayer.Enabled = hasMediaPlayer;
 
-            _chkAllowMediaDirectRefs.Checked = fOptions.AllowMediaStoreReferences;
-            _chkAllowMediaStoreRelativeReferences.Checked = fOptions.AllowMediaStoreRelativeReferences;
-            _cmbMediaStoreDefault.SetSelectedTag<MediaStoreType>(fOptions.MediaStoreDefault);
-            _chkAllowDeleteMediaFileFromStgArc.Checked = fOptions.AllowDeleteMediaFileFromStgArc;
-            _chkAllowDeleteMediaFileFromRefs.Checked = fOptions.AllowDeleteMediaFileFromRefs;
-            _chkDeleteMediaFileWithoutConfirm.Checked = fOptions.DeleteMediaFileWithoutConfirm;
+            _chkAllowMediaDirectRefs.Checked = mediaOptions.AllowMediaStoreReferences;
+            _chkAllowMediaStoreRelativeReferences.Checked = mediaOptions.AllowMediaStoreRelativeReferences;
+            _cmbMediaStoreDefault.SetSelectedTag<MediaStoreType>(mediaOptions.MediaStoreDefault);
+            _chkAllowDeleteMediaFileFromStgArc.Checked = mediaOptions.AllowDeleteMediaFileFromStgArc;
+            _chkAllowDeleteMediaFileFromRefs.Checked = mediaOptions.AllowDeleteMediaFileFromRefs;
+            _chkDeleteMediaFileWithoutConfirm.Checked = mediaOptions.DeleteMediaFileWithoutConfirm;
 
             var hasGridCellFormat = AppHost.Instance.HasFeatureSupport(Feature.GridCellFormat);
-            _chkHighlightInaccessibleFiles.Checked = fOptions.HighlightInaccessibleFiles && hasGridCellFormat;
+            _chkHighlightInaccessibleFiles.Checked = mediaOptions.HighlightInaccessibleFiles && hasGridCellFormat;
             _chkHighlightInaccessibleFiles.Enabled = hasGridCellFormat;
+
+            _numSlideshowInterval.Value = mediaOptions.SlideshowInterval;
         }
 
         public override void AcceptChanges()
         {
-            fOptions.RemovableMediaWarning = _chkRemovableMediaWarning.Checked;
-            fOptions.EmbeddedMediaPlayer = _chkEmbeddedMediaPlayer.Checked;
-            fOptions.AllowMediaStoreReferences = _chkAllowMediaDirectRefs.Checked;
-            fOptions.AllowMediaStoreRelativeReferences = _chkAllowMediaStoreRelativeReferences.Checked;
-            fOptions.MediaStoreDefault = _cmbMediaStoreDefault.GetSelectedTag<MediaStoreType>();
-            fOptions.AllowDeleteMediaFileFromStgArc = _chkAllowDeleteMediaFileFromStgArc.Checked;
-            fOptions.AllowDeleteMediaFileFromRefs = _chkAllowDeleteMediaFileFromRefs.Checked;
-            fOptions.DeleteMediaFileWithoutConfirm = _chkDeleteMediaFileWithoutConfirm.Checked;
-            fOptions.HighlightInaccessibleFiles = _chkHighlightInaccessibleFiles.Checked;
+            var mediaOptions = fOptions.Multimedia;
+
+            mediaOptions.RemovableMediaWarning = _chkRemovableMediaWarning.Checked;
+            mediaOptions.EmbeddedMediaPlayer = _chkEmbeddedMediaPlayer.Checked;
+            mediaOptions.AllowMediaStoreReferences = _chkAllowMediaDirectRefs.Checked;
+            mediaOptions.AllowMediaStoreRelativeReferences = _chkAllowMediaStoreRelativeReferences.Checked;
+            mediaOptions.MediaStoreDefault = _cmbMediaStoreDefault.GetSelectedTag<MediaStoreType>();
+            mediaOptions.AllowDeleteMediaFileFromStgArc = _chkAllowDeleteMediaFileFromStgArc.Checked;
+            mediaOptions.AllowDeleteMediaFileFromRefs = _chkAllowDeleteMediaFileFromRefs.Checked;
+            mediaOptions.DeleteMediaFileWithoutConfirm = _chkDeleteMediaFileWithoutConfirm.Checked;
+            mediaOptions.HighlightInaccessibleFiles = _chkHighlightInaccessibleFiles.Checked;
+            mediaOptions.SlideshowInterval = (int)_numSlideshowInterval.Value;
         }
 
         public override void ResetDefaults()
         {
-            fOptions.ResetDefaults_Media();
+            fOptions.Multimedia.ResetDefaults();
             UpdateView();
         }
     }

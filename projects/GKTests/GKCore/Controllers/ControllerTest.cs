@@ -32,7 +32,7 @@ namespace GKCore.Controllers
 
             // required for testing, otherwise the engine will require saving
             // the database (requires path of files for the archive and storage)
-            GlobalOptions.Instance.AllowMediaStoreReferences = true;
+            GlobalOptions.Instance.Multimedia.AllowMediaStoreReferences = true;
         }
 
         protected static IBaseWindow GetBaseSubst()

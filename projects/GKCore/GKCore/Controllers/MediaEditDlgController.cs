@@ -173,9 +173,9 @@ namespace GKCore.Controllers
                     storeType = MediaStoreType.mstReference;
                     RefreshStoreTypes(true, false, false, storeType);
                 } else {
-                    storeType = GlobalOptions.Instance.MediaStoreDefault;
-                    RefreshStoreTypes(GlobalOptions.Instance.AllowMediaStoreReferences, true,
-                                      GlobalOptions.Instance.AllowMediaStoreRelativeReferences,
+                    storeType = GlobalOptions.Instance.Multimedia.MediaStoreDefault;
+                    RefreshStoreTypes(GlobalOptions.Instance.Multimedia.AllowMediaStoreReferences, true,
+                                      GlobalOptions.Instance.Multimedia.AllowMediaStoreRelativeReferences,
                                       storeType);
                 }
             } else {
@@ -229,7 +229,7 @@ namespace GKCore.Controllers
             string fileName = await AppHost.StdDialogs.GetOpenFile("", "", LangMan.LS(LSID.AllFilter), 1, "");
             if (string.IsNullOrEmpty(fileName)) return;
 
-            if (GlobalOptions.Instance.RemovableMediaWarning && FileHelper.IsRemovableDrive(fileName)) {
+            if (GlobalOptions.Instance.Multimedia.RemovableMediaWarning && FileHelper.IsRemovableDrive(fileName)) {
                 var res = await AppHost.StdDialogs.ShowQuestion(LangMan.LS(LSID.RemovableMediaWarningMessage));
                 if (!res) {
                     return;
@@ -239,8 +239,8 @@ namespace GKCore.Controllers
             var storeType = _cmbStoreType.GetSelectedTag<MediaStoreType>();
             _txtFile.Text = fileName;
             bool canArc = GKUtils.FileCanBeArchived(fileName);
-            RefreshStoreTypes(GlobalOptions.Instance.AllowMediaStoreReferences, canArc,
-                              GlobalOptions.Instance.AllowMediaStoreRelativeReferences,
+            RefreshStoreTypes(GlobalOptions.Instance.Multimedia.AllowMediaStoreReferences, canArc,
+                              GlobalOptions.Instance.Multimedia.AllowMediaStoreRelativeReferences,
                               storeType);
             _cmbStoreType.Enabled = true;
         }

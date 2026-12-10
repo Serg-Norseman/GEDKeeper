@@ -23,6 +23,11 @@
         <comcom:CheckBox x:Name="chkDeleteMediaFileWithoutConfirm" />
         <comcom:CheckBox x:Name="chkHighlightInaccessibleFiles" />
 
+        <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, Auto" RowDefinitions="Auto">
+            <Label x:Name="lblSlideshowInterval" Grid.Column="0" Grid.Row="0" />
+            <comcom:NumericStepper x:Name="numSlideshowInterval" Grid.Column="1" Grid.Row="0" MaxValue="3600" MinValue="1" WidthRequest="60" Value="1" />
+        </Grid>
+
     </StackLayout>
 
 </opt:OptionsBasePage>

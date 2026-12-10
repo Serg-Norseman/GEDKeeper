@@ -21,7 +21,7 @@ namespace GKCore.Controllers
     {
         public MediaViewerControllerTests() : base()
         {
-            GlobalOptions.Instance.AllowMediaStoreReferences = true;
+            GlobalOptions.Instance.Multimedia.AllowMediaStoreReferences = true;
         }
 
         [Test]

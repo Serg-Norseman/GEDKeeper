@@ -605,6 +605,7 @@
     <Compile Include="GKCore\Lists\MediaFilesListModel.cs" />
     <Compile Include="GKCore\Options\FamilyBookOptions.cs" />
     <Compile Include="GKCore\Options\TreesAlbumOptions.cs" />
+    <Compile Include="GKCore\Options\MultimediaOptions.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\GKMap\GKMap.Core\GKMap.Core.csproj">

@@ -16,6 +16,7 @@ using GKCore.Design.Graphics;
 using GKCore.Design.Views;
 using GKCore.Locales;
 using GKCore.Media;
+using GKCore.Options;
 using GKUI.Themes;
 
 namespace GKCore.Controllers
@@ -82,7 +83,12 @@ namespace GKCore.Controllers
         public override void InitView(IBaseWindow baseWin)
         {
             base.InitView(baseWin);
-            fTimer = AppHost.Instance.CreateTimer(1000, Timer1Tick);
+            fTimer = AppHost.Instance.CreateTimer(GetSlideshowInterval(), Timer1Tick);
+        }
+
+        private static double GetSlideshowInterval()
+        {
+            return GlobalOptions.Instance.Multimedia.SlideshowInterval * 1000;
         }
 
         private void Timer1Tick(object sender, EventArgs e)
@@ -157,6 +163,7 @@ namespace GKCore.Controllers
             if (!fActive) {
                 _tbStart.Text = LangMan.LS(LSID.Stop);
                 _tbStart.Glyph = AppHost.ThemeManager.GetThemeImage(ThemeElement.Glyph_Stop, true);
+                fTimer.Interval = GetSlideshowInterval();
                 fTimer.Start();
             } else {
                 _tbStart.Text = LangMan.LS(LSID.Start);

@@ -1389,7 +1389,7 @@ namespace GKCore.Controllers
                 string[] fileNames = await AppHost.StdDialogs.GetOpenFiles("", string.Empty, LangMan.LS(LSID.ImagesFilter), 1, "");
                 if (fileNames.IsEmpty()) return;
 
-                var defaultStoreType = GlobalOptions.Instance.MediaStoreDefault;
+                var defaultStoreType = GlobalOptions.Instance.Multimedia.MediaStoreDefault;
                 var timestamp = DateTime.Now;
 
                 int added = 0;

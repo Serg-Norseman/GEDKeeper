@@ -8,4 +8,11 @@
     <NoWarn>$(NoWarn);NETSDK1206</NoWarn>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' != 'true'">
+    <RestoreNoCache>false</RestoreNoCache>
+    <RestoreSources Condition="'$(NuGetPackageRoot)' != ''">$(NuGetPackageRoot)</RestoreSources>
+    <RestoreSources Condition="'$(NuGetPackageRoot)' == ''">$(UserProfile)\.nuget\packages</RestoreSources>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+
 </Project>
