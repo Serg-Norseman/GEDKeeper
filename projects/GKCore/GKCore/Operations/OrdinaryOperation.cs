@@ -274,7 +274,9 @@ namespace GKCore.Operations
                 redo = !redo;
             }
             if (redo) {
-                famRec.AddSpouse(spouseRec);
+                // the result of the attachment is honest: a rejected attachment
+                // (occupied slot) rolls back the operation without committing it
+                return famRec.AddSpouse(spouseRec);
             } else {
                 famRec.RemoveSpouse(spouseRec);
             }

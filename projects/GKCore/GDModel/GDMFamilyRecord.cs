@@ -222,18 +222,46 @@ namespace GDModel
                 return false;
             }
 
+            // a record without XRef is not in the tree, there is nothing to link
+            if (string.IsNullOrEmpty(spouse.XRef)) {
+                return false;
+            }
+
+            // reattachment of an existing spouse is idempotent
+            if (HasSpouse(spouse)) {
+                return true;
+            }
+
             switch (spouse.Sex) {
                 case GDMSex.svMale:
+                    // the husband slot is strictly reserved for a man
+                    if (!fHusband.IsEmpty()) {
+                        return false;
+                    }
                     fHusband.XRef = spouse.XRef;
                     break;
 
                 case GDMSex.svFemale:
+                    // the wife slot is strictly reserved for a woman
+                    if (!fWife.IsEmpty()) {
+                        return false;
+                    }
                     fWife.XRef = spouse.XRef;
                     break;
 
-                case GDMSex.svUnknown:
-                case GDMSex.svIntersex:
-                    return false;
+                default:
+                    // svUnknown, svIntersex: a person of undetermined sex is allowed
+                    // only into a free slot, to continue a genealogical branch over
+                    // gaps in sources (unknown father/mother in a census, lost records).
+                    // This is not a way to join two persons of known identical sexes.
+                    if (fHusband.IsEmpty()) {
+                        fHusband.XRef = spouse.XRef;
+                    } else if (fWife.IsEmpty()) {
+                        fWife.XRef = spouse.XRef;
+                    } else {
+                        return false;
+                    }
+                    break;
             }
 
             spouse.SpouseToFamilyLinks.Add(new GDMSpouseToFamilyLink(this.XRef));
@@ -247,14 +275,13 @@ namespace GDModel
 
             spouse.DeleteSpouseToFamilyLink(this);
 
-            switch (spouse.Sex) {
-                case GDMSex.svMale:
-                    fHusband.XRef = string.Empty;
-                    break;
-
-                case GDMSex.svFemale:
-                    fWife.XRef = string.Empty;
-                    break;
+            // the slot is determined by the fact of occupation, not by the sex of the
+            // record: this also clears slots occupied by records of undetermined sex
+            // and fixes pre-existing inconsistencies when the sex does not match the slot
+            if (fHusband.XRef == spouse.XRef) {
+                fHusband.XRef = string.Empty;
+            } else if (fWife.XRef == spouse.XRef) {
+                fWife.XRef = string.Empty;
             }
         }
 

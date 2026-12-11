@@ -835,9 +835,26 @@ namespace GKCore.Charts
                                 break;
                             }
 
-                        default:
-                            // sex of spouse is undetermined
-                            continue;
+                        default: {
+                                // sex of the person is undetermined: the descendants branch
+                                // is continued only through a family without a spouse record
+                                // (gaps of sources); a couple with a known-sex spouse
+                                // keeps the strict layout mode
+                                GDMIndividualRecord sp = (fTree.GetPtrValue(family.Husband) == indiRec)
+                                    ? fTree.GetPtrValue(family.Wife)
+                                    : fTree.GetPtrValue(family.Husband);
+
+                                if (sp == null) {
+                                    // no spouse: children are attached directly to the person
+                                    resParent = null;
+                                    ft = result;
+                                    ft.IsDup = isDup;
+                                    descFlag = PersonFlag.pfDescByFather;
+                                    break;
+                                } else {
+                                    continue;
+                                }
+                            }
                     }
 
                     if (resParent != null) {

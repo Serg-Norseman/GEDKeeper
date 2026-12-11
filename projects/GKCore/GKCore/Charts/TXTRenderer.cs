@@ -224,6 +224,13 @@ namespace GKCore.Charts
         private int fHeight, fWidth;
         private StreamWriter fWriter;
         private char[] fImage;
+        private string[] fTextLines;
+
+        // in-memory mode: the drawing result is available as an array of strings
+        // (GetLines), used for golden-reference tests and terminal UIs
+        public TXTRenderer()
+        {
+        }
 
         public TXTRenderer(string fileName)
         {
@@ -238,10 +245,13 @@ namespace GKCore.Charts
 
         public override void BeginDrawing()
         {
-            fWriter = new StreamWriter(new FileStream(fFileName, FileMode.Create, FileAccess.Write), Encoding.UTF8);
             int size = fHeight * fWidth;
             fImage = new char[size];
             for (int i = 0; i < size; i++) fImage[i] = ' ';
+
+            if (fFileName != null) {
+                fWriter = new StreamWriter(new FileStream(fFileName, FileMode.Create, FileAccess.Write), Encoding.UTF8);
+            }
         }
 
         public override void EndDrawing()
@@ -256,7 +266,22 @@ namespace GKCore.Charts
                 fWriter.Flush();
                 fWriter.Close();
                 fWriter = null;
+            } else {
+                fTextLines = new string[fHeight];
+                int start = 0;
+                for (int i = 0; i < fHeight; i++) {
+                    fTextLines[i] = new string(fImage, start, fWidth);
+                    start += fWidth;
+                }
             }
+        }
+
+        /// <summary>
+        /// The drawing result as an array of strings (in-memory mode).
+        /// </summary>
+        public string[] GetLines()
+        {
+            return fTextLines;
         }
 
         protected override void DrawChar(int x, int y, char chr)

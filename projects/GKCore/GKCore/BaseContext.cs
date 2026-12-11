@@ -1474,12 +1474,6 @@ namespace GKCore
             if (spouse == null)
                 throw new ArgumentNullException(nameof(spouse));
 
-            GDMSex sex = spouse.Sex;
-            if (sex < GDMSex.svMale || sex > GDMSex.svFemale) {
-                AppHost.StdDialogs.ShowError(LangMan.LS(LSID.IsNotDefinedSex));
-                return null;
-            }
-
             GDMFamilyRecord family = fTree.CreateFamily();
             family.AddSpouse(spouse);
             return family;

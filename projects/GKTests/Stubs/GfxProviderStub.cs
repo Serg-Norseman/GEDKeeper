@@ -82,7 +82,11 @@ namespace GKTests.Stubs
 
         public IFont CreateFont(string fontName, float size, bool bold)
         {
-            return Substitute.For<IFont>();
+            // one character row per text line, as in the terminal rendering
+            // (golden tests via TXTRenderer)
+            var result = Substitute.For<IFont>();
+            result.Height.Returns(1f);
+            return result;
         }
 
         public IColor CreateColor(int argb)
@@ -107,7 +111,11 @@ namespace GKTests.Stubs
 
         public IPen CreatePen(IColor color, float width)
         {
-            return Substitute.For<IPen>();
+            // the real width is needed by TXTRenderer: the border style of the
+            // box-drawing characters is chosen by the pen width
+            var result = Substitute.For<IPen>();
+            result.Width.Returns(width);
+            return result;
         }
 
         public ExtSizeF GetTextSize(string text, IFont font, object target)

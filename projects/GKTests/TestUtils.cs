@@ -7,6 +7,7 @@
  */
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -231,6 +232,51 @@ namespace GKTests
             }
 
             return fileName;
+        }
+
+        /// <summary>
+        /// Golden-reference comparison of a text rendering (an array of strings,
+        /// usually TXTRenderer.GetLines()) with the reference embedded in the test.
+        /// Trailing whitespace is insignificant; on a mismatch the report contains
+        /// the first differing line and both blocks for visual comparison.
+        /// </summary>
+        public static void AssertGoldenText(string[] actual, string golden)
+        {
+            string[] act = NormalizeLines(actual);
+            string[] exp = NormalizeLines(golden.Split('\n'));
+
+            int common = Math.Min(act.Length, exp.Length);
+            for (int i = 0; i < common; i++) {
+                if (act[i] != exp[i]) {
+                    throw new AssertionException(string.Format(
+                        "Golden text mismatch on line {0} (1-based):\r\n  expected: \"{1}\"\r\n  actual:   \"{2}\"\r\n\r\n--- expected ---\r\n{3}\r\n--- actual ---\r\n{4}",
+                        i + 1, exp[i], act[i],
+                        FormatBlock(exp), FormatBlock(act)));
+                }
+            }
+
+            if (act.Length != exp.Length) {
+                throw new AssertionException(string.Format(
+                    "Golden text line count mismatch: expected {0}, actual {1}\r\n--- expected ---\r\n{2}\r\n--- actual ---\r\n{3}",
+                    exp.Length, act.Length, FormatBlock(exp), FormatBlock(act)));
+            }
+        }
+
+        private static string[] NormalizeLines(string[] lines)
+        {
+            var result = new List<string>(lines.Length);
+            foreach (var ln in lines) {
+                result.Add((ln ?? "").TrimEnd());
+            }
+            while (result.Count > 0 && result[result.Count - 1].Length == 0) {
+                result.RemoveAt(result.Count - 1);
+            }
+            return result.ToArray();
+        }
+
+        private static string FormatBlock(string[] lines)
+        {
+            return string.Join("\r\n", lines);
         }
 
         public static string PrepareTestFile(string resName)

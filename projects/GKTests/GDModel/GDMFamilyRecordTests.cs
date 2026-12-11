@@ -138,6 +138,9 @@ namespace GDModel
 
                 GDMIndividualRecord unkInd = new GDMIndividualRecord(null);
                 unkInd.Sex = GDMSex.svUnknown;
+                // a record outside of the tree (without XRef) cannot be linked;
+                // the slot logic for undetermined sex is concentrated
+                // in the UndeterminedSexFamilyTests
                 Assert.IsFalse(famRec.AddSpouse(unkInd));
 
                 GDMIndividualRecord child1 = tree.CreateIndividual(); // for pointer need a proper object

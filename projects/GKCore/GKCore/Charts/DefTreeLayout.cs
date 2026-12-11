@@ -533,9 +533,11 @@ namespace GKCore.Charts
                 SetEdge(person);
             }
 
-            // FIXME: Temporary hack: if this person does not specify a particular sex,
-            // then breaks the normal sequence of formation of coordinates.
+            // a person of undetermined sex has no spouse nodes (the walk attaches
+            // children directly to the person), so the children are laid out here,
+            // breaking the normal male/female sequence of coordinate formation
             if (person.Sex == GDMSex.svUnknown || person.Sex == GDMSex.svIntersex) {
+                RecalcDescChilds(person);
                 SetEdge(person);
             }
 

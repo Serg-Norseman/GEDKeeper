@@ -828,13 +828,8 @@ namespace GKCore.Controllers
                 GDMTree tree = baseWin.Context.Tree;
 
                 if (targetType == TargetMode.tmSpouse && target != null) {
-                    GDMSex sex = target.Sex;
-                    if (sex < GDMSex.svMale || sex > GDMSex.svFemale) {
-                        await AppHost.StdDialogs.ShowError(LangMan.LS(LSID.IsNotDefinedSex));
-                        result.Record = familyRec;
-                        result.Result = false;
-                        return result;
-                    }
+                    // the target spouse of undetermined sex is allowed: the slot of the
+                    // family is chosen by GDMFamilyRecord.AddSpouse() from the free slots
                 }
 
                 bool exists = (familyRec != null);
@@ -1696,8 +1691,10 @@ namespace GKCore.Controllers
                     break;
 
                 default:
-                    await AppHost.StdDialogs.ShowError(LangMan.LS(LSID.IsNotDefinedSex));
-                    return null;
+                    // for a person of undetermined sex the spouse is selected without
+                    // a sex restriction; the slot is chosen by GDMFamilyRecord.AddSpouse()
+                    needSex = GDMSex.svUnknown;
+                    break;
             }
 
             return await SelectPerson(owner, baseWin, iRec, TargetMode.tmSpouse, needSex);

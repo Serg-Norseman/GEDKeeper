@@ -128,8 +128,17 @@ namespace GKCore.Controllers
                 if (iSpouse == null) return;
 
                 GDMFamilyRecord fam = fBase.Context.Tree.CreateFamily();
-                fam.AddSpouse(iRec);
-                fam.AddSpouse(iSpouse);
+
+                // the spouse of known sex occupies its canonical slot first,
+                // the person of undetermined sex takes the remaining free slot
+                if (iRec.Sex == GDMSex.svMale || iRec.Sex == GDMSex.svFemale) {
+                    fam.AddSpouse(iRec);
+                    fam.AddSpouse(iSpouse);
+                } else {
+                    fam.AddSpouse(iSpouse);
+                    fam.AddSpouse(iRec);
+                }
+
                 UpdateChart();
             } catch (Exception ex) {
                 Logger.WriteError("TreeChartWinController.AddSpouse()", ex);
