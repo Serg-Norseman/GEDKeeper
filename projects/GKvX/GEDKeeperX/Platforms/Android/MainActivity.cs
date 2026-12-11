@@ -19,7 +19,7 @@ namespace GEDKeeperX.Droid
     [Activity(Label = "GEDKeeperX", Theme = "@style/Maui.MainTheme.NoActionBar", MainLauncher = true,
           ConfigurationChanges =
             ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode |
-            ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density, ScreenOrientation = ScreenOrientation.FullSensor)]
+            ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density, ScreenOrientation = ScreenOrientation.FullUser)]
     public class MainActivity : MauiAppCompatActivity, IPlatformSpecifics
     {
         protected override void OnCreate(Bundle savedInstanceState)
