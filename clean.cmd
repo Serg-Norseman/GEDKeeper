@@ -24,7 +24,7 @@ for /f "tokens=*" %%G in ('dir /b /ad /s .vs') do rmdir /s /q "%%G"
 rem <<< Main assemblies cleaning >>>
 
 rmdir .\locales\.vs /s /q
-
+rmdir .\.vs /s /q
 rmdir .\projects\.vs /s /q
 rmdir .\projects\.idea /s /q
 

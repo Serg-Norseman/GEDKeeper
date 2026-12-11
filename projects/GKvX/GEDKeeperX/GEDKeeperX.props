@@ -2,49 +2,201 @@
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 
     <ItemGroup>
-        <EmbeddedResource Include="Resources\btn_accept@2x.png" />
-        <EmbeddedResource Include="Resources\btn_cancel@2x.png" />
-        <EmbeddedResource Include="Resources\btn_copy@2x.png" />
-        <EmbeddedResource Include="Resources\btn_cut@2x.png" />
-        <EmbeddedResource Include="Resources\btn_paste@2x.png" />
-        <EmbeddedResource Include="Resources\btn_create_new@2x.png" />
-        <EmbeddedResource Include="Resources\btn_down@2x.png" />
-        <EmbeddedResource Include="Resources\btn_excel@2x.png" />
-        <EmbeddedResource Include="Resources\btn_filter@2x.png" />
-        <EmbeddedResource Include="Resources\btn_jump@2x.png" />
-        <EmbeddedResource Include="Resources\btn_left@2x.png" />
-        <EmbeddedResource Include="Resources\btn_load@2x.png" />
-        <EmbeddedResource Include="Resources\btn_preview@2x.png" />
-        <EmbeddedResource Include="Resources\btn_print@2x.png" />
-        <EmbeddedResource Include="Resources\btn_rec_delete@2x.png" />
-        <EmbeddedResource Include="Resources\btn_rec_edit@2x.png" />
-        <EmbeddedResource Include="Resources\btn_rec_new@2x.png" />
-        <EmbeddedResource Include="Resources\btn_redo@2x.png" />
-        <EmbeddedResource Include="Resources\btn_right@2x.png" />
-        <EmbeddedResource Include="Resources\btn_save@2x.png" />
-        <EmbeddedResource Include="Resources\btn_save_image@2x.png" />
-        <EmbeddedResource Include="Resources\btn_scroll@2x.png" />
-        <EmbeddedResource Include="Resources\btn_size_to_fit@2x.png" />
-        <EmbeddedResource Include="Resources\btn_start@2x.png" />
-        <EmbeddedResource Include="Resources\btn_stop@2x.png" />
-        <EmbeddedResource Include="Resources\btn_table@2x.png" />
-        <EmbeddedResource Include="Resources\btn_tools@2x.png" />
-        <EmbeddedResource Include="Resources\btn_tree_ancestry@2x.png" />
-        <EmbeddedResource Include="Resources\btn_tree_both@2x.png" />
-        <EmbeddedResource Include="Resources\btn_tree_descendants@2x.png" />
-        <EmbeddedResource Include="Resources\btn_undo@2x.png" />
-        <EmbeddedResource Include="Resources\btn_up@2x.png" />
-        <EmbeddedResource Include="Resources\btn_zoom_in@2x.png" />
-        <EmbeddedResource Include="Resources\btn_zoom_out@2x.png" />
-        <EmbeddedResource Include="Resources\btn_organizer@2x.png" />
-        <EmbeddedResource Include="Resources\btn_slideshow@2x.png" />
-        <EmbeddedResource Include="Resources\btn_mail@2x.png" />
-        <EmbeddedResource Include="Resources\btn_properties@2x.png" />
-        <EmbeddedResource Include="Resources\btn_help@2x.png" />
-        <EmbeddedResource Include="Resources\btn_export@2x.png" />
-        <EmbeddedResource Include="Resources\btn_exit@2x.png" />
-        <EmbeddedResource Include="Resources\btn_search@2x.png" />
-        <EmbeddedResource Include="Resources\btn_chart@2x.png" />
+        <MauiIcon Include="Resources\AppIcon\appicon.png" ForegroundScale="0.85" Color="#FFFFFF" />
+
+        <EmbeddedResource Include="Resources\gk_logo.png">
+            <LogicalName>Resources.gk_logo.png</LogicalName>
+        </EmbeddedResource>
+
+        <EmbeddedResource Include="..\..\..\locales\Afrikaans.lng" Link="Resources\locales\Afrikaans.lng">
+            <LogicalName>Resources.locales.Afrikaans.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Belarusian.lng" Link="Resources\locales\Belarusian.lng">
+            <LogicalName>Resources.locales.Belarusian.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Chinese Simplified.lng" Link="Resources\locales\Chinese Simplified.lng">
+            <LogicalName>Resources.locales.Chinese Simplified.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\czech.lng" Link="Resources\locales\czech.lng">
+            <LogicalName>Resources.locales.czech.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Dutch.lng" Link="Resources\locales\Dutch.lng">
+            <LogicalName>Resources.locales.Dutch.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\English.lng" Link="Resources\locales\English.lng">
+            <LogicalName>Resources.locales.English.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\french.lng" Link="Resources\locales\french.lng">
+            <LogicalName>Resources.locales.french.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\german.lng" Link="Resources\locales\german.lng">
+            <LogicalName>Resources.locales.german.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Hungarian.lng" Link="Resources\locales\Hungarian.lng">
+            <LogicalName>Resources.locales.Hungarian.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Icelandic.lng" Link="Resources\locales\Icelandic.lng">
+            <LogicalName>Resources.locales.Icelandic.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\italian.lng" Link="Resources\locales\italian.lng">
+            <LogicalName>Resources.locales.italian.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Japanese.lng" Link="Resources\locales\Japanese.lng">
+            <LogicalName>Resources.locales.Japanese.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Kazakh (Cyrillic).lng" Link="Resources\locales\Kazakh %28Cyrillic%29.lng">
+            <LogicalName>Resources.locales.Kazakh (Cyrillic).lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\polish.lng" Link="Resources\locales\polish.lng">
+            <LogicalName>Resources.locales.polish.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Portuguese.lng" Link="Resources\locales\Portuguese.lng">
+            <LogicalName>Resources.locales.Portuguese.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\russian.lng" Link="Resources\locales\russian.lng">
+            <LogicalName>Resources.locales.russian.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Serbian (Latin).lng" Link="Resources\locales\Serbian %28Latin%29.lng">
+            <LogicalName>Resources.locales.Serbian (Latin).lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Spanish.lng" Link="Resources\locales\Spanish.lng">
+            <LogicalName>Resources.locales.Spanish.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Turkish.lng" Link="Resources\locales\Turkish.lng">
+            <LogicalName>Resources.locales.Turkish.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\ukrainian.lng" Link="Resources\locales\ukrainian.lng">
+            <LogicalName>Resources.locales.ukrainian.lng</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\locales\Vietnamese.lng" Link="Resources\locales\Vietnamese.lng">
+            <LogicalName>Resources.locales.Vietnamese.lng</LogicalName>
+        </EmbeddedResource>
+    </ItemGroup>
+
+    <!--
+      Toolbar/button icons are embedded from the shared themes/Modern set
+      (the same files GKv2/GKv3 ship in their themes folder). The explicit
+      LogicalName = "Resources.<legacy-name>@2x.png" is the lookup contract of
+      UIHelper.LoadResourceImage (remap of "Resources.<legacy-name>.gif/.png").
+      Mapping follows the default glyph table of WFThemeManager/EtoThemeManager
+      and themes/Modern.yaml.
+    -->
+    <ItemGroup>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Accept.png" Link="Resources\btn_accept@2x.png">
+            <LogicalName>Resources.btn_accept@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Cancel.png" Link="Resources\btn_cancel@2x.png">
+            <LogicalName>Resources.btn_cancel@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Stats.png" Link="Resources\btn_chart@2x.png">
+            <LogicalName>Resources.btn_chart@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Copy.png" Link="Resources\btn_copy@2x.png">
+            <LogicalName>Resources.btn_copy@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\GEDNew.png" Link="Resources\btn_create_new@2x.png">
+            <LogicalName>Resources.btn_create_new@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Cut.png" Link="Resources\btn_cut@2x.png">
+            <LogicalName>Resources.btn_cut@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\MoveDown.png" Link="Resources\btn_down@2x.png">
+            <LogicalName>Resources.btn_down@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\ExportTable.png" Link="Resources\btn_excel@2x.png">
+            <LogicalName>Resources.btn_excel@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Filter.png" Link="Resources\btn_filter@2x.png">
+            <LogicalName>Resources.btn_filter@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Help.png" Link="Resources\btn_help@2x.png">
+            <LogicalName>Resources.btn_help@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\LinkJump.png" Link="Resources\btn_jump@2x.png">
+            <LogicalName>Resources.btn_jump@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Prev.png" Link="Resources\btn_left@2x.png">
+            <LogicalName>Resources.btn_left@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\GEDLoad.png" Link="Resources\btn_load@2x.png">
+            <LogicalName>Resources.btn_load@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Organizer.png" Link="Resources\btn_organizer@2x.png">
+            <LogicalName>Resources.btn_organizer@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Paste.png" Link="Resources\btn_paste@2x.png">
+            <LogicalName>Resources.btn_paste@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\FileProperties.png" Link="Resources\btn_properties@2x.png">
+            <LogicalName>Resources.btn_properties@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\RecordDelete.png" Link="Resources\btn_rec_delete@2x.png">
+            <LogicalName>Resources.btn_rec_delete@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\RecordEdit.png" Link="Resources\btn_rec_edit@2x.png">
+            <LogicalName>Resources.btn_rec_edit@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\RecordAdd.png" Link="Resources\btn_rec_new@2x.png">
+            <LogicalName>Resources.btn_rec_new@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Next.png" Link="Resources\btn_right@2x.png">
+            <LogicalName>Resources.btn_right@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\GEDSave.png" Link="Resources\btn_save@2x.png">
+            <LogicalName>Resources.btn_save@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\ImageSave.png" Link="Resources\btn_save_image@2x.png">
+            <LogicalName>Resources.btn_save_image@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Pedigree.png" Link="Resources\btn_scroll@2x.png">
+            <LogicalName>Resources.btn_scroll@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Search.png" Link="Resources\btn_search@2x.png">
+            <LogicalName>Resources.btn_search@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\SizeToFit.png" Link="Resources\btn_size_to_fit@2x.png">
+            <LogicalName>Resources.btn_size_to_fit@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Slideshow.png" Link="Resources\btn_slideshow@2x.png">
+            <LogicalName>Resources.btn_slideshow@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Start.png" Link="Resources\btn_start@2x.png">
+            <LogicalName>Resources.btn_start@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Stop.png" Link="Resources\btn_stop@2x.png">
+            <LogicalName>Resources.btn_stop@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Tools.png" Link="Resources\btn_tools@2x.png">
+            <LogicalName>Resources.btn_tools@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\TreeAncestors.png" Link="Resources\btn_tree_ancestry@2x.png">
+            <LogicalName>Resources.btn_tree_ancestry@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\TreeBoth.png" Link="Resources\btn_tree_both@2x.png">
+            <LogicalName>Resources.btn_tree_both@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\TreeDescendants.png" Link="Resources\btn_tree_descendants@2x.png">
+            <LogicalName>Resources.btn_tree_descendants@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\MoveUp.png" Link="Resources\btn_up@2x.png">
+            <LogicalName>Resources.btn_up@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\ZoomIn.png" Link="Resources\btn_zoom_in@2x.png">
+            <LogicalName>Resources.btn_zoom_in@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\ZoomOut.png" Link="Resources\btn_zoom_out@2x.png">
+            <LogicalName>Resources.btn_zoom_out@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\CircleAncestors.png" Link="Resources\btn_circle_ancestry@2x.png">
+            <LogicalName>Resources.btn_circle_ancestry@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\CircleDescendants.png" Link="Resources\btn_circle_descendants@2x.png">
+            <LogicalName>Resources.btn_circle_descendants@2x.png</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="..\..\..\themes\Modern\Maps.png" Link="Resources\btn_maps@2x.png">
+            <LogicalName>Resources.btn_maps@2x.png</LogicalName>
+        </EmbeddedResource>
+
     </ItemGroup>
 
 </Project>

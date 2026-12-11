@@ -26,27 +26,27 @@
         <ToolbarItem x:Name="tbTreeDescendants" Order="Primary" Priority="10" IconImageSource="{plat:ImageResourceExt Resources.btn_tree_descendants.gif}" Clicked="miTreeDescendants_Click" />
         <ToolbarItem x:Name="tbTreeBoth" Order="Primary" Priority="11" IconImageSource="{plat:ImageResourceExt Resources.btn_tree_both.gif}" Clicked="miTreeBoth_Click" />
 
-        <ToolbarItem x:Name="miCircleAncestors" Order="Primary" Priority="12" IconImageSource="{plat:ImageResourceExt Resources.btn_circle.png}" Clicked="miAncestorsCircle_Click" />
-        <ToolbarItem x:Name="miCircleDescendants" Order="Primary" Priority="13" IconImageSource="{plat:ImageResourceExt Resources.btn_circle.png}" Clicked="miDescendantsCircle_Click" />
+        <ToolbarItem x:Name="miCircleAncestors" Order="Primary" Priority="12" IconImageSource="{plat:ImageResourceExt Resources.btn_circle_ancestry.png}" Clicked="miAncestorsCircle_Click" />
+        <ToolbarItem x:Name="miCircleDescendants" Order="Primary" Priority="13" IconImageSource="{plat:ImageResourceExt Resources.btn_circle_descendants.png}" Clicked="miDescendantsCircle_Click" />
 
         <ToolbarItem x:Name="tbPedigree" Order="Primary" Priority="14" IconImageSource="{plat:ImageResourceExt Resources.btn_scroll.gif}" Clicked="miPedigreeAscend_Click" />
     </ContentPage.ToolbarItems>
 
-    <StackLayout VerticalOptions="FillAndExpand" Spacing="0" Padding="0">
-        <comcom:GKTabControl x:Name="tabsRecords" VerticalOptions="FillAndExpand" />
+    <Grid VerticalOptions="Fill" RowSpacing="0" Padding="0" RowDefinitions="*, Auto, Auto">
+        <comcom:GKTabControl x:Name="tabsRecords" VerticalOptions="Fill" Grid.Row="0" />
 
-        <ContentView x:Name="qsVertPlaceholder">
+        <ContentView x:Name="qsVertPlaceholder" Grid.Row="1">
 
         </ContentView>
 
-        <StackLayout x:Name="StatusBar" Orientation="Horizontal" Spacing="1" HorizontalOptions="FillAndExpand" VerticalOptions="End" Padding="1">
-            <Label x:Name="panStatusText" Text="-" HorizontalOptions="FillAndExpand" />
-            <Image x:Name="panStatusShieldImage" HeightRequest="18" WidthRequest="18" HorizontalOptions="End">
+        <Grid x:Name="StatusBar" Grid.Row="2" ColumnSpacing="2" HorizontalOptions="Fill" VerticalOptions="End" Padding="1" ColumnDefinitions="*, Auto">
+            <Label x:Name="panStatusText" Text="-" HorizontalOptions="Fill" Grid.Column="0" />
+            <Image x:Name="panStatusShieldImage" HeightRequest="18" WidthRequest="18" HorizontalOptions="End" Grid.Column="1">
                 <Image.GestureRecognizers>
                     <TapGestureRecognizer Tapped="StatusBar_MouseDoubleClick" NumberOfTapsRequired="2" />
                 </Image.GestureRecognizers>
             </Image>
-        </StackLayout>
-    </StackLayout>
+        </Grid>
+    </Grid>
 
 </forms:CommonWindow>

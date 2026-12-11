@@ -26,19 +26,19 @@ public class HyperLabel : Label
     public static readonly BindableProperty CommandParameterProperty =
         BindableProperty.Create(nameof(CommandParameter), typeof(object), typeof(HyperLabel), null);
 
-    public string? Url
+    public string Url
     {
-        get => (string?)GetValue(UrlProperty);
+        get => (string)GetValue(UrlProperty);
         set => SetValue(UrlProperty, value);
     }
 
-    public ICommand? Command
+    public ICommand Command
     {
-        get => (ICommand?)GetValue(CommandProperty);
+        get => (ICommand)GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
-    public object? CommandParameter
+    public object CommandParameter
     {
         get => GetValue(CommandParameterProperty);
         set => SetValue(CommandParameterProperty, value);
@@ -54,7 +54,7 @@ public class HyperLabel : Label
         GestureRecognizers.Add(tapGesture);
     }
 
-    private async void OnTapped(object? sender, TappedEventArgs e)
+    private async void OnTapped(object sender, TappedEventArgs e)
     {
         if (Command?.CanExecute(CommandParameter) == true) {
             Command.Execute(CommandParameter);

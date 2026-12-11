@@ -53,7 +53,6 @@ namespace GKUI.Platform
 
             try {
                 var customFileType = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>> {
-                    { DevicePlatform.UWP, ConvertFilePickerFilters(filter) },
                     { DevicePlatform.iOS, ConvertFilePickerFilters(filter, true) },
                     { DevicePlatform.Android, new string[] { } /*ConvertFilePickerFilters(filter, true)*/ },
                 });
@@ -74,7 +73,7 @@ namespace GKUI.Platform
         public async Task<string[]> GetOpenFiles(string title, string context, string filter,
                                   int filterIndex, string defaultExt)
         {
-            return new string[0];
+            return Array.Empty<string>();
         }
 
         public async Task<string> GetSaveFile(string filter)

@@ -117,7 +117,7 @@ namespace GKUI.Forms
             }
 
             var servicesItems = new List<LaunchItem>() {
-                new LaunchItem(LangMan.LS(LSID.MIPedigree), LangMan.LS(LSID.MIMap), async (item) => {
+                new LaunchItem(LangMan.LS(LSID.MIPedigree), LangMan.LS(LSID.MIMap), UIHelper.LoadResourceImage("Resources.btn_maps.png"), async (item) => {
                     var win = await XFAppHost.Workspace.EnsureWindowForContextAsync();
                     win?.Controller.ShowMap();
                 }),

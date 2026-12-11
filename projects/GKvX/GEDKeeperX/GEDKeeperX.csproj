@@ -20,6 +20,19 @@
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'tizen'">6.5</SupportedOSPlatformVersion>
     </PropertyGroup>
 
+    <!-- Fast debugging -->
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Android'">
+        <EmbedAssembliesIntoApk>false</EmbedAssembliesIntoApk>
+        <RuntimeIdentifiers>android-x64</RuntimeIdentifiers>
+        <AndroidPackageFormat>apk</AndroidPackageFormat>
+        <RunAOTCompilation>false</RunAOTCompilation>
+        <PublishTrimmed>false</PublishTrimmed>
+        <AndroidLinkMode>None</AndroidLinkMode>
+        <AndroidEnableProguard>false</AndroidEnableProguard>
+        <MauiEnableXamlCBindingWithSourceCompilation>false</MauiEnableXamlCBindingWithSourceCompilation>
+        <AndroidUseAapt2>true</AndroidUseAapt2>
+    </PropertyGroup>
+
     <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
         <Optimize>False</Optimize>
         <CheckForOverflowUnderflow>True</CheckForOverflowUnderflow>
@@ -76,77 +89,6 @@
         <Reference Include="BSLib.DataViz.Model">
             <HintPath>..\..\libs\netstd\BSLib.DataViz.Model.dll</HintPath>
         </Reference>
-    </ItemGroup>
-
-    <ItemGroup>
-        <MauiIcon Include="Resources\AppIcon\appicon.png" ForegroundScale="0.85" Color="#FFFFFF" />
-
-        <EmbeddedResource Include="Resources\gk_logo.png">
-            <LogicalName>Resources.gk_logo.png</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Afrikaans.lng" Link="Resources\locales\Afrikaans.lng">
-            <LogicalName>Resources.locales.Afrikaans.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Belarusian.lng" Link="Resources\locales\Belarusian.lng">
-            <LogicalName>Resources.locales.Belarusian.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Chinese Simplified.lng" Link="Resources\locales\Chinese Simplified.lng">
-            <LogicalName>Resources.locales.Chinese Simplified.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\czech.lng" Link="Resources\locales\czech.lng">
-            <LogicalName>Resources.locales.czech.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Dutch.lng" Link="Resources\locales\Dutch.lng">
-            <LogicalName>Resources.locales.Dutch.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\English.lng" Link="Resources\locales\English.lng">
-            <LogicalName>Resources.locales.English.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\french.lng" Link="Resources\locales\french.lng">
-            <LogicalName>Resources.locales.french.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\german.lng" Link="Resources\locales\german.lng">
-            <LogicalName>Resources.locales.german.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Hungarian.lng" Link="Resources\locales\Hungarian.lng">
-            <LogicalName>Resources.locales.Hungarian.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Icelandic.lng" Link="Resources\locales\Icelandic.lng">
-            <LogicalName>Resources.locales.Icelandic.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\italian.lng" Link="Resources\locales\italian.lng">
-            <LogicalName>Resources.locales.italian.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Japanese.lng" Link="Resources\locales\Japanese.lng">
-            <LogicalName>Resources.locales.Japanese.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Kazakh (Cyrillic).lng" Link="Resources\locales\Kazakh %28Cyrillic%29.lng">
-            <LogicalName>Resources.locales.Kazakh (Cyrillic).lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\polish.lng" Link="Resources\locales\polish.lng">
-            <LogicalName>Resources.locales.polish.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Portuguese.lng" Link="Resources\locales\Portuguese.lng">
-            <LogicalName>Resources.locales.Portuguese.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\russian.lng" Link="Resources\locales\russian.lng">
-            <LogicalName>Resources.locales.russian.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Serbian (Latin).lng" Link="Resources\locales\Serbian %28Latin%29.lng">
-            <LogicalName>Resources.locales.Serbian (Latin).lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Spanish.lng" Link="Resources\locales\Spanish.lng">
-            <LogicalName>Resources.locales.Spanish.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Turkish.lng" Link="Resources\locales\Turkish.lng">
-            <LogicalName>Resources.locales.Turkish.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\ukrainian.lng" Link="Resources\locales\ukrainian.lng">
-            <LogicalName>Resources.locales.ukrainian.lng</LogicalName>
-        </EmbeddedResource>
-        <EmbeddedResource Include="..\..\..\locales\Vietnamese.lng" Link="Resources\locales\Vietnamese.lng">
-            <LogicalName>Resources.locales.Vietnamese.lng</LogicalName>
-        </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>

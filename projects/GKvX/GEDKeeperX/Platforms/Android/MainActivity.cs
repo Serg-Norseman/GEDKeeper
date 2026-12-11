@@ -22,7 +22,7 @@ namespace GEDKeeperX.Droid
             ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density, ScreenOrientation = ScreenOrientation.FullSensor)]
     public class MainActivity : MauiAppCompatActivity, IPlatformSpecifics
     {
-        protected override void OnCreate(Bundle? savedInstanceState)
+        protected override void OnCreate(Bundle savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
 
