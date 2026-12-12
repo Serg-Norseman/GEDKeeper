@@ -9,10 +9,7 @@
 using System;
 using System.IO;
 using GKCore;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Bmp;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using ImageMagick;
 
 namespace GKUI.Platform
 {
@@ -25,14 +22,98 @@ namespace GKUI.Platform
         /// </summary>
         public static Stream PrepareImage(Stream inputStream)
         {
-            var outputStream = new MemoryStream();
-            using (var image = Image.Load<Bgr565>(inputStream)) {
-                image.Mutate(x => x.AutoOrient());
-
-                var encoder = new BmpEncoder() { BitsPerPixel = BmpBitsPerPixel.Pixel16 };
-                image.SaveAsBmp(outputStream, encoder);
+            using (var image = new MagickImage(inputStream)) {
+                if (image.ColorSpace != ColorSpace.sRGB) {
+                    // IM7 performs a real colorspace conversion here (CMYK/Gray → sRGB)
+                    image.ColorSpace = ColorSpace.sRGB;
+                }
+                image.ColorType = ColorType.TrueColor;
+                image.Alpha(AlphaAction.Off);
+                image.AutoOrient();
+                return WriteBmp16(image);
             }
+        }
+
+        private static Stream WriteBmp16(MagickImage image)
+        {
+            int width = (int)image.Width;
+            int height = (int)image.Height;
+            int rowStride = (width * 2 + 3) & ~3;   // 16bpp rows padded to 4 bytes
+            int dataSize = rowStride * height;
+
+            var outputStream = new MemoryStream(54 + dataSize);
+
+            WriteFileHeader(outputStream, 54 + dataSize);
+            WriteInfoHeader(outputStream, width, height, rowStride, image.Density);
+
+            var data = new byte[dataSize];
+            using (var pixels = image.GetPixels()) {
+                for (int y = 0; y < height; y++) {
+                    // BMP rows are bottom-up; Q8 quantum gives one byte per channel,
+                    // "RGB" mapping drops alpha exactly like the previous Bgr565 buffer
+                    byte[] row = pixels.ToByteArray(0, height - 1 - y, (uint)width, 1, PixelMapping.RGB.ToString());
+                    int o = y * rowStride;
+                    for (int x = 0; x < width; x++) {
+                        int i = x * 3;
+                        ushort rgb555 = (ushort)(0x8000 | ((row[i] >> 3) << 10) | ((row[i + 1] >> 3) << 5) | (row[i + 2] >> 3));
+                        data[o + x * 2] = (byte)(rgb555 & 0xFF);
+                        data[o + x * 2 + 1] = (byte)((rgb555 >> 8) & 0xFF);
+                    }
+                }
+            }
+            outputStream.Write(data, 0, dataSize);
+
+            outputStream.Seek(0, SeekOrigin.Begin);
             return outputStream;
+        }
+
+        private static void WriteFileHeader(Stream stream, int fileSize)
+        {
+            stream.WriteByte((byte)'B');
+            stream.WriteByte((byte)'M');
+            WriteInt32(stream, fileSize);   // bfSize
+            WriteInt32(stream, 0);          // bfReserved1/2
+            WriteInt32(stream, 54);         // bfOffBits
+        }
+
+        private static void WriteInfoHeader(Stream stream, int width, int height, int rowStride, Density density)
+        {
+            GetPixelsPerMeter(density, out int xppm, out int yppm);
+            WriteInt32(stream, 40);                 // biSize
+            WriteInt32(stream, width);              // biWidth
+            WriteInt32(stream, height);             // biHeight (positive = bottom-up)
+            stream.WriteByte(1); stream.WriteByte(0);   // biPlanes
+            stream.WriteByte(16); stream.WriteByte(0);  // biBitCount
+            WriteInt32(stream, 0);                  // biCompression = BI_RGB
+            WriteInt32(stream, rowStride * height); // biSizeImage
+            WriteInt32(stream, xppm);               // biXPelsPerMeter
+            WriteInt32(stream, yppm);               // biYPelsPerMeter
+            WriteInt32(stream, 0);                  // biClrUsed
+            WriteInt32(stream, 0);                  // biClrImportant
+        }
+
+        private static void GetPixelsPerMeter(Density density, out int xppm, out int yppm)
+        {
+            xppm = 0;
+            yppm = 0;
+            switch (density.Units) {
+                case DensityUnit.PixelsPerInch:
+                    if (density.X > 0) xppm = (int)Math.Round(density.X * 39.3701);
+                    if (density.Y > 0) yppm = (int)Math.Round(density.Y * 39.3701);
+                    break;
+                case DensityUnit.PixelsPerCentimeter:
+                    if (density.X > 0) xppm = (int)Math.Round(density.X * 100.0);
+                    if (density.Y > 0) yppm = (int)Math.Round(density.Y * 100.0);
+                    break;
+            }
+        }
+
+        private static void WriteInt32(Stream stream, int value)
+        {
+            stream.WriteByte((byte)(value & 0xFF));
+            stream.WriteByte((byte)((value >> 8) & 0xFF));
+            stream.WriteByte((byte)((value >> 16) & 0xFF));
+            stream.WriteByte((byte)((value >> 24) & 0xFF));
         }
 
         /// <summary>
