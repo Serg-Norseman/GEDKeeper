@@ -1,0 +1,27 @@
+;1033,eng,English
+01=Document Scanner
+02=Select image...
+03=Language:
+04=Recognize text
+05=Models...
+06=Download Tesseract models from GitHub
+07=Recognizing text... Please wait.
+08=Recognition result will appear here...
+09=[No text detected]
+10=Select a document scan
+11=Images
+12=Image loading error: {0}
+13=OCR error: {0}
+14=Model file is missing: {0}. Download models via the "Models" button.
+15=Recognition models
+16=Download
+17=Close
+18=Downloading: {0}...
+19=Download completed.
+20=Download error of {0}: {1}
+21=Models description file not found: {0}
+22=installed
+23=not installed
+24=Pre-revolutionary Russian (18th-19th cc.)
+25=Modern Russian
+26=English / Latin

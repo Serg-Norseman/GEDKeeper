@@ -1,0 +1,20 @@
+{
+    "comment": "Tesseract OCR models for GKDocScannerPlugin. Files are downloaded into this folder (externals/tessdata).",
+    "models": [
+        {
+            "name": "ru-petr1708.traineddata",
+            "url": "https://raw.githubusercontent.com/slavenica/tessdata_contrib/main/ru-petr1708/models/ru-petr1708.traineddata",
+            "note": "Russian pre-revolutionary, civil font of XVIII-XIX cc. (petr1708)"
+        },
+        {
+            "name": "rus.traineddata",
+            "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/rus.traineddata",
+            "note": "Modern Russian (tessdata_best)"
+        },
+        {
+            "name": "eng.traineddata",
+            "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/eng.traineddata",
+            "note": "English / Latin (tessdata_best)"
+        }
+    ]
+}

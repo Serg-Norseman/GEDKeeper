@@ -29,6 +29,8 @@ adb-copy.cmd
 /projects/GKv2/packages/**/
 /projects/GKv3/packages/**/
 
+/externals/tessdata/*.traineddata
+
 AGENTS.md
 **/.agents/
 **/.zcode/
