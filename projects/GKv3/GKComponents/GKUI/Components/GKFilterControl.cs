@@ -15,9 +15,8 @@ using GKCore.Locales;
 
 namespace GKUI.Components
 {
-    public class GKFilterControl : Panel, IFilterControl, ILocalizable
+    public class GKFilterControl : PopupHost, IFilterControl, ILocalizable
     {
-        private bool fPopupShown;
         private QuickFilterParams fParams;
 
         public QuickFilterParams Params
@@ -48,25 +47,9 @@ namespace GKUI.Components
             chkIndistinctMatching.Text = LangMan.LS(LSID.RM_IndistinctMatching);
         }
 
-        private void Control_LostFocus(object sender, EventArgs e)
-        {
-            if (fPopupShown && !frmPopup.HasFocus) {
-                frmPopup.Visible = false;
-                fPopupShown = !fPopupShown;
-            }
-        }
-
         private void PopupButton_Click(object sender, EventArgs e)
         {
-            if (!fPopupShown) {
-                //frmPopup.Width = this.Width;
-                //fPopupForm.Height = 100;
-                frmPopup.Location = Point.Round(PointToScreen(Content.Bounds.BottomLeft));
-                frmPopup.Visible = true;
-            } else {
-                frmPopup.Visible = false;
-            }
-            fPopupShown = !fPopupShown;
+            TogglePopup();
         }
 
         private void chkIndistinctMatching_CheckedChanged(object sender, EventArgs e)
@@ -104,7 +87,6 @@ namespace GKUI.Components
         #region Design
 
         private Button btnSettings;
-        private Form frmPopup;
         private CheckBox chkIndistinctMatching;
         private NumericStepper numIndistinctThreshold;
 
@@ -121,13 +103,7 @@ namespace GKUI.Components
             numIndistinctThreshold.Width = 60;
             numIndistinctThreshold.ValueChanged += numIndistinctThreshold_ValueChanged;
 
-            frmPopup = new Form();
-            frmPopup.WindowStyle = WindowStyle.None;
-            frmPopup.ShowActivated = false;
-            frmPopup.Resizable = false;
-            //fPopupForm.CanFocus = false;
-            frmPopup.ShowInTaskbar = false;
-            frmPopup.Content = new Scrollable() {
+            PopupForm.Content = new Scrollable() {
                 Border = BorderType.Bezel,
                 Content = new StackLayout() {
                     Padding = 8,
@@ -145,8 +121,11 @@ namespace GKUI.Components
             btnSettings.Image = UIHelper.LoadResourceImage("Resources.btn_tools.gif");
             btnSettings.Click += PopupButton_Click;
 
+            RegisterFocusControl(btnSettings);
+            RegisterFocusControl(chkIndistinctMatching);
+            RegisterFocusControl(numIndistinctThreshold);
+
             Content = btnSettings;
-            LostFocus += Control_LostFocus;
 
             ResumeLayout();
         }

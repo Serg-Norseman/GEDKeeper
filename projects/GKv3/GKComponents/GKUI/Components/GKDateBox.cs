@@ -18,13 +18,10 @@ namespace GKUI.Components
     /// <summary>
     /// 
     /// </summary>
-    public class GKDateBox : Panel
+    public class GKDateBox : PopupHost
     {
         private static readonly string fRegionalDatePattern;
         private static string fSourceYear;
-
-        private bool fPopupShown;
-
 
         public new Color BackgroundColor
         {
@@ -116,14 +113,6 @@ namespace GKUI.Components
             txtMaskedDate.Provider = new FixedMaskedTextProvider(mask, CultureInfo.InvariantCulture);
         }
 
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing) {
-                if (frmPopup != null && !frmPopup.IsDisposed) frmPopup.Dispose();
-            }
-            base.Dispose(disposing);
-        }
-
         private void txtYear_TextChanged(object sender, EventArgs e)
         {
             int sourceYear, ageAtYear;
@@ -145,29 +134,21 @@ namespace GKUI.Components
             }
         }
 
-        private void GKDateBox_LostFocus(object sender, EventArgs e)
+        protected override bool SizedToHostWidth
         {
-            if (fPopupShown && !frmPopup.HasFocus) {
-                frmPopup.Visible = false;
-                fPopupShown = !fPopupShown;
-            }
+            get { return true; }
+        }
+
+        protected override void OnBeforeShowPopup()
+        {
+            txtSourceYear.TextChanged -= txtYear_TextChanged;
+            txtSourceYear.Text = fSourceYear;
+            txtSourceYear.TextChanged += txtYear_TextChanged;
         }
 
         private void PopupButton_Click(object sender, EventArgs e)
         {
-            if (!fPopupShown) {
-                txtSourceYear.TextChanged -= txtYear_TextChanged;
-                txtSourceYear.Text = fSourceYear;
-                txtSourceYear.TextChanged += txtYear_TextChanged;
-
-                frmPopup.Width = this.Width;
-                //fPopupForm.Height = 100;
-                frmPopup.Location = Point.Round(PointToScreen(Content.Bounds.BottomLeft));
-                frmPopup.Visible = true;
-            } else {
-                frmPopup.Visible = false;
-            }
-            fPopupShown = !fPopupShown;
+            TogglePopup();
         }
 
         public void SetYear(string year)
@@ -189,7 +170,6 @@ namespace GKUI.Components
         #region Design
 
         private Button btnPopup;
-        private Form frmPopup;
         private MaskedTextBox txtMaskedDate;
         private TextBox txtSourceYear;
         private TextBox txtAgeAtYear;
@@ -208,13 +188,7 @@ namespace GKUI.Components
             txtAgeAtYear.MaxLength = 3;
             txtAgeAtYear.Width = 30;
 
-            frmPopup = new Form();
-            frmPopup.WindowStyle = WindowStyle.None;
-            frmPopup.ShowActivated = false;
-            frmPopup.Resizable = false;
-            //fPopupForm.CanFocus = false;
-            frmPopup.ShowInTaskbar = false;
-            frmPopup.Content = new Scrollable() {
+            PopupForm.Content = new Scrollable() {
                 Border = BorderType.Bezel,
                 Content = new TabControl() {
                     Pages = {
@@ -253,6 +227,11 @@ namespace GKUI.Components
                 btnPopup.Height = txtMaskedDate.Height;
             };
 
+            RegisterFocusControl(txtMaskedDate);
+            RegisterFocusControl(btnPopup);
+            RegisterFocusControl(txtSourceYear);
+            RegisterFocusControl(txtAgeAtYear);
+
             Content = new StackLayout() {
                 Orientation = Orientation.Horizontal,
                 Items = {
@@ -260,7 +239,6 @@ namespace GKUI.Components
                     new StackLayoutItem(btnPopup, false)
                 }
             };
-            LostFocus += GKDateBox_LostFocus;
 
             ResumeLayout();
         }
