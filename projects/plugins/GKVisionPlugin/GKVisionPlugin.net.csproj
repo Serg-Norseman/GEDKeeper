@@ -12,7 +12,7 @@
         <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 
         <Configurations>Debug;Release</Configurations>
-        <Platforms>AnyCPU</Platforms>
+        <Platforms>MSWin64;Linux;Linux_ARM;MacOS;FreeBSD</Platforms>
         <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
     </PropertyGroup>
 
@@ -37,7 +37,7 @@
 
 
     <ItemGroup Condition=" '$(Platform)' == 'MSWin64' ">
-        <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.10.0.20241108" />
+        <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.10.0.20241108" ExcludeAssets="runtime" />
     </ItemGroup>
 
     <ItemGroup Condition=" '$(Platform)' == 'Linux' or '$(Platform)' == 'Linux_ARM' ">

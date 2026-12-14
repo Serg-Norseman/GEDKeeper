@@ -14,4 +14,15 @@
         </None>
     </ItemGroup>
 
+    <!-- Native library goes flat to the output root: OpenCvSharp probes the
+         application base directory (DllImportSearchPath.SafeDirectories
+         disables the default executing-assembly probing). ExcludeAssets=runtime
+         on the package reference prevents the runtimes/ layout copy. -->
+    <ItemGroup Condition=" '$(Platform)' == 'MSWin64' ">
+        <Content Include="$(OpenCvSharp4ExternalNativeDlls)\win-x64\native\OpenCvSharpExtern.dll">
+            <Link>OpenCvSharpExtern.dll</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+
 </Project>

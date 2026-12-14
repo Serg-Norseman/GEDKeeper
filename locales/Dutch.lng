@@ -101,7 +101,7 @@
 100=Sluit
 101=Selecteer
 102=Toevoegen
-103=Name
+103=Naam
 104=Bewerk
 105=Gender controle
 106=Selecteer verslag
@@ -259,7 +259,7 @@
 258=Gebruik proxy
 259=Server
 260=Poort
-261=User name
+261=Gebruikersnaam
 262=Wachtwoord
 263=Wachtwoord onjuist
 264=Toon tips bij opstarten
@@ -1025,12 +1025,12 @@
 1012=Cursor coordinates
 1013=contains mask
 1014=not contains mask
-1015=Move files
+1015=Bestanden verplaatsen
 1016=Invalid link: identical records!
 1017=Display full file name in window title
 1018=The maximum size allowed for a GEDCOM note has been exceeded!
-1019=Weighted average
-1020=Average
+1019=Gewogen gemiddelde
+1020=Gemiddelde
 1021=Minimum
 1022=Maximum
 1023=Regular expressions
@@ -1045,12 +1045,12 @@
 1032=Include source citations
 1033=Source citations
 
-1034=DNA tests
+1034=DNA testen
 1035=DNA test
-1036=Test name
-1037=Laboratory, company
-1038=Are you sure you want to remove the DNA test?
-1039=File format
+1036=Testnaam
+1037=Laboratorium, bedrijf
+1038=Weet u zeker dat u de DNA test wilt verwijderen?
+1039=Bestandsformaat
 
 1040=Husband's age
 1041=Wife's age
@@ -1060,17 +1060,17 @@
 1044=Today is {2} wedding anniversary of {0} and {1}
 1045=Tomorrow is {2} wedding anniversary of {0} and {1}
 1046={2} days remain before the {3} wedding anniversary of {0} and {1}
-1047=Wedding anniversaries
+1047=Huwelijksjubilea
 
 1048=Uitgebreide back-up
 1049=Map
-1050=Backup on save
+1050=Back-up maken bij opslaan
 
 1051=Create a calculated birth event
 1052=No age on event date
 1053=Persoon
 1054=Override themes font
-1055=Files
+1055=Bestanden
 1056=Sort events
 1057=Herladen
 1058=Multiple lines of spouses
@@ -1101,3 +1101,6 @@
 1081=Include groups
 1082=Include researches
 1083=Include locations
+1084=Compact packing of fragments
+1085=Minimum generations for a separate fragment
+1086=Slideshow: image switching interval, sec

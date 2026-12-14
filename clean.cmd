@@ -14,6 +14,8 @@ del .\appdata\GEDKeeper2.log
 del .\appdata\GEDKeeper2.nms
 del .\appdata\*.tmp
 
+del .\externals\tessdata\*.traineddata
+
 del .\TestResult.xml
 del .\coverageResults.txt
 del .\NUnitResults.xml
@@ -137,3 +139,6 @@ rmdir .\projects\plugins\GKGenetixPlugin\obj /s /q
 
 rmdir .\projects\plugins\GKMCPPlugin\bin /s /q
 rmdir .\projects\plugins\GKMCPPlugin\obj /s /q
+
+rmdir .\projects\plugins\GKDocScannerPlugin\bin /s /q
+rmdir .\projects\plugins\GKDocScannerPlugin\obj /s /q

@@ -15,8 +15,20 @@
        because it also contacts api.nuget.org and stalls the restore. -->
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' != 'true'">
     <RestoreNoCache>false</RestoreNoCache>
-    <RestoreSources Condition="'$(NuGetPackageRoot)' != ''">$(NuGetPackageRoot);https://www.nuget.org/api/v2/</RestoreSources>
-    <RestoreSources Condition="'$(NuGetPackageRoot)' == ''">$(UserProfile)\.nuget\packages;https://www.nuget.org/api/v2/</RestoreSources>
+    <!-- Offline-first: probe the global packages cache as a source first, then
+         the v3 endpoint (fast downloads) and the legacy v2 endpoint as a
+         fallback (v3 is intermittently unreachable from local machines; v2
+         downloads may stall until cancellation). The cache location is
+         resolved per platform ($(OS) is 'Windows_NT' or 'Unix'):
+         NuGetPackageRoot is defined only in IDE/restore sessions, otherwise
+         the OS default applies. Do NOT merge the branches into $(UserProfile)
+         alone: it is undefined on Unix and would yield the bogus source
+         '/.nuget/packages' (NU1301). -->
+    <_GKPkgCacheDir Condition="'$(NuGetPackageRoot)' != ''">$(NuGetPackageRoot)</_GKPkgCacheDir>
+    <_GKPkgCacheDir Condition="'$(_GKPkgCacheDir)' == '' and '$(OS)' == 'Windows_NT'">$(UserProfile)\.nuget\packages</_GKPkgCacheDir>
+    <_GKPkgCacheDir Condition="'$(_GKPkgCacheDir)' == '' and '$(OS)' == 'Unix'">$(HOME)/.nuget/packages</_GKPkgCacheDir>
+    <RestoreSources Condition="'$(_GKPkgCacheDir)' != ''">$(_GKPkgCacheDir);https://api.nuget.org/v3/index.json;https://www.nuget.org/api/v2/</RestoreSources>
+    <RestoreSources Condition="'$(_GKPkgCacheDir)' == ''">https://api.nuget.org/v3/index.json;https://www.nuget.org/api/v2/</RestoreSources>
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
 

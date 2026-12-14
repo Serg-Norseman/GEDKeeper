@@ -451,11 +451,7 @@ Section "$(gkreq)"
 
     CreateDirectory "$INSTDIR\themes"
     SetOutPath "$INSTDIR\themes"
-    File "..\themes\*.*"
-
-    CreateDirectory "$INSTDIR\themes\Modern"
-    SetOutPath "$INSTDIR\themes\Modern"
-    File "..\themes\Modern\*.*"
+    File /r "..\themes\*.*"
 
     CreateDirectory "$INSTDIR\externals"
     SetOutPath "$INSTDIR\externals"

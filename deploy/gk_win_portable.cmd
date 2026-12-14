@@ -39,7 +39,12 @@ rem Clean the application data and build outputs for a clean portable image
 del ..\appdata\*.* /q
 for /d %%p in (..\appdata\*) do rd "%%p" /s /q
 for /d %%p in (..\bin\*) do rd "%%p" /s /q
-for /d %%p in (..\plugins\*) do rd "%%p" /s /q
+rem Strip non-Windows native runtimes from the plugins folder; keep win-x64/win
+rem (plugin natives: SQLite, Skia, Lua, ONNX, Magick) and the legacy x64/x86
+rem Tesseract folders - the plugins need them at runtime
+for /d %%p in ("..\plugins\runtimes\*") do (
+    if /i not "%%~nxp"=="win-x64" if /i not "%%~nxp"=="win" rd "%%p" /s /q
+)
 
 echo "..\LICENSE" >> %lstfile%
 echo ".\make_desktop_link.bat" >> %lstfile%

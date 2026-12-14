@@ -31,6 +31,22 @@ cp $DEV_PATH/deploy/gedkeeper.appdata.xml ~/$PACK_PATH/usr/share/metainfo/
 
 cp $DEV_PATH/LICENSE ~/$LIB_PATH
 
+# Strip non-Linux native runtimes from the plugins build output before
+# copying; the folder packs recursively (~0.5 GB of foreign platforms).
+# linux-x64 keeps the real plugin natives; "linux" is kept for any
+# arch-neutral ones. Missing folders are re-copied by the next build.
+for entry in "$DEV_PATH"/plugins/runtimes/*; do
+    if [ -d "$entry" ]; then
+        name="$(basename "$entry")"
+        if [ "$name" != "linux-x64" ] && [ "$name" != "linux" ]; then
+            rm -rf "$entry"
+        fi
+    fi
+done
+
+# Windows-only legacy Tesseract natives are dead weight on Linux.
+rm -rf "$DEV_PATH/plugins/x64" "$DEV_PATH/plugins/x86"
+
 cp -r $DEV_PATH/bin/ ~/$LIB_PATH/
 cp -r $DEV_PATH/plugins/ ~/$LIB_PATH/
 

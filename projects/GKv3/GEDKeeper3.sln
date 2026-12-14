@@ -78,12 +78,28 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GKGenetixPlugin.net", "..\p
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GKTests.net", "..\GKTests\GKTests.net.csproj", "{32521FE6-112C-4095-B0A8-755C5C94D00A}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GKVisionPlugin.net", "..\plugins\GKVisionPlugin\GKVisionPlugin.net.csproj", "{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GKDocScannerPlugin.net", "..\plugins\GKDocScannerPlugin\GKDocScannerPlugin.net.csproj", "{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GKMCPPlugin", "..\plugins\GKMCPPlugin\GKMCPPlugin.csproj", "{2370809A-2667-4698-8153-4B27A020C5E2}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "llm", "llm", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 	ProjectSection(SolutionItems) = preProject
 		..\..\externals\assistants\Genus.md = ..\..\externals\assistants\Genus.md
 		..\..\externals\assistants\README_ru.md = ..\..\externals\assistants\README_ru.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "themes", "themes", "{D944C271-1DAA-4A5B-9D85-642BABB32210}"
+	ProjectSection(SolutionItems) = preProject
+		..\..\themes\gk_dark.yaml = ..\..\themes\gk_dark.yaml
+		..\..\themes\gk_forest.yaml = ..\..\themes\gk_forest.yaml
+		..\..\themes\gk_light.yaml = ..\..\themes\gk_light.yaml
+		..\..\themes\gk_light_clb.yaml = ..\..\themes\gk_light_clb.yaml
+		..\..\themes\gk_light_nsw.yaml = ..\..\themes\gk_light_nsw.yaml
+		..\..\themes\gk_light_sui.yaml = ..\..\themes\gk_light_sui.yaml
+		..\..\themes\Modern.yaml = ..\..\themes\Modern.yaml
+		..\..\themes\Predistoria.yaml = ..\..\themes\Predistoria.yaml
 	EndProjectSection
 EndProject
 Global
@@ -460,6 +476,46 @@ Global
 		{32521FE6-112C-4095-B0A8-755C5C94D00A}.Release|MacOS.Build.0 = Release|Any CPU
 		{32521FE6-112C-4095-B0A8-755C5C94D00A}.Release|MSWin64.ActiveCfg = Release|Any CPU
 		{32521FE6-112C-4095-B0A8-755C5C94D00A}.Release|MSWin64.Build.0 = Release|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Debug|FreeBSD.ActiveCfg = Debug|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Debug|FreeBSD.Build.0 = Debug|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Debug|Linux.ActiveCfg = Debug|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Debug|Linux.Build.0 = Debug|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Debug|Linux_ARM.ActiveCfg = Debug|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Debug|Linux_ARM.Build.0 = Debug|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Debug|MacOS.ActiveCfg = Debug|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Debug|MacOS.Build.0 = Debug|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Debug|MSWin64.ActiveCfg = Debug|MSWin64
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Debug|MSWin64.Build.0 = Debug|MSWin64
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Release|FreeBSD.ActiveCfg = Release|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Release|FreeBSD.Build.0 = Release|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Release|Linux.ActiveCfg = Release|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Release|Linux.Build.0 = Release|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Release|Linux_ARM.ActiveCfg = Release|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Release|Linux_ARM.Build.0 = Release|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Release|MacOS.ActiveCfg = Release|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Release|MacOS.Build.0 = Release|Any CPU
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Release|MSWin64.ActiveCfg = Release|MSWin64
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17}.Release|MSWin64.Build.0 = Release|MSWin64
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Debug|FreeBSD.ActiveCfg = Debug|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Debug|FreeBSD.Build.0 = Debug|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Debug|Linux.ActiveCfg = Debug|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Debug|Linux.Build.0 = Debug|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Debug|Linux_ARM.ActiveCfg = Debug|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Debug|Linux_ARM.Build.0 = Debug|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Debug|MacOS.ActiveCfg = Debug|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Debug|MacOS.Build.0 = Debug|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Debug|MSWin64.ActiveCfg = Debug|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Debug|MSWin64.Build.0 = Debug|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Release|FreeBSD.ActiveCfg = Release|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Release|FreeBSD.Build.0 = Release|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Release|Linux.ActiveCfg = Release|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Release|Linux.Build.0 = Release|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Release|Linux_ARM.ActiveCfg = Release|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Release|Linux_ARM.Build.0 = Release|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Release|MacOS.ActiveCfg = Release|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Release|MacOS.Build.0 = Release|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Release|MSWin64.ActiveCfg = Release|Any CPU
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41}.Release|MSWin64.Build.0 = Release|Any CPU
 		{2370809A-2667-4698-8153-4B27A020C5E2}.Debug|FreeBSD.ActiveCfg = Debug|Any CPU
 		{2370809A-2667-4698-8153-4B27A020C5E2}.Debug|FreeBSD.Build.0 = Debug|Any CPU
 		{2370809A-2667-4698-8153-4B27A020C5E2}.Debug|Linux.ActiveCfg = Debug|Any CPU
@@ -499,6 +555,8 @@ Global
 		{88D5D8A9-8495-40DB-A53A-EEBA47312751} = {B8B3F590-CF25-40FC-8454-D673B594DBF3}
 		{751A8DFC-D527-45B0-AF9A-0F2FB9C9251E} = {B8B3F590-CF25-40FC-8454-D673B594DBF3}
 		{D2BCF181-9B1A-4A37-B197-9CB39359BE18} = {B8B3F590-CF25-40FC-8454-D673B594DBF3}
+		{9C574C30-C083-4B59-ACD4-FDFA42D3BA17} = {B8B3F590-CF25-40FC-8454-D673B594DBF3}
+		{7B5E3A21-4C9D-4F8B-A1D6-93E2C0F85B41} = {B8B3F590-CF25-40FC-8454-D673B594DBF3}
 		{2370809A-2667-4698-8153-4B27A020C5E2} = {B8B3F590-CF25-40FC-8454-D673B594DBF3}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
