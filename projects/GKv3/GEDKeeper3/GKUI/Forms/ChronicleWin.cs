@@ -7,6 +7,7 @@
  */
 
 using System;
+using Eto.Forms;
 using Eto.Serialization.Xaml;
 using GKCore.Controllers;
 using GKCore.Design;
@@ -27,6 +28,11 @@ namespace GKUI.Forms
         private void WidgetForm_Load(object sender, EventArgs e)
         {
             fController.UpdateView();
+        }
+
+        private void Form_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Keys.Escape) Close();
         }
     }
 }

@@ -163,6 +163,9 @@ namespace GKUI.Themes
 
                 { ThemeElement.Glyph_SlideExpand, "Resources.btn_slide_expand.png" },
                 { ThemeElement.Glyph_SlideCollapse, "Resources.btn_slide_collapse.png" },
+
+                { ThemeElement.Highlight, SystemColors.Highlight },
+                { ThemeElement.HighlightText, SystemColors.HighlightText },
             }, true);
         }
 

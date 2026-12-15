@@ -7,6 +7,7 @@
  */
 
 using System;
+using System.Windows.Forms;
 using GKCore.Controllers;
 using GKCore.Design;
 using GKCore.Design.Views;
@@ -26,6 +27,11 @@ namespace GKUI.Forms
         private void WidgetForm_Load(object sender, EventArgs e)
         {
             fController.UpdateView();
+        }
+
+        private void Form_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape) Close();
         }
     }
 }

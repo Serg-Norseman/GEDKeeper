@@ -77,6 +77,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "themes", "themes", "{E39F79
 		..\..\themes\gk_forest.yaml = ..\..\themes\gk_forest.yaml
 		..\..\themes\gk_jungle.yaml = ..\..\themes\gk_jungle.yaml
 		..\..\themes\gk_light.yaml = ..\..\themes\gk_light.yaml
+		..\..\themes\gk_light_clb.yaml = ..\..\themes\gk_light_clb.yaml
+		..\..\themes\gk_light_nsw.yaml = ..\..\themes\gk_light_nsw.yaml
+		..\..\themes\gk_light_sui.yaml = ..\..\themes\gk_light_sui.yaml
 		..\..\themes\gk_matrix.yaml = ..\..\themes\gk_matrix.yaml
 		..\..\themes\gk_rome.yaml = ..\..\themes\gk_rome.yaml
 		..\..\themes\gk_tron.yaml = ..\..\themes\gk_tron.yaml
@@ -86,8 +89,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "themes", "themes", "{E39F79
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{C7284E21-903C-4D37-8C78-E40925369649}"
 	ProjectSection(SolutionItems) = preProject
+		..\GKConfigurations.targets = ..\GKConfigurations.targets
 		..\..\locales\help_enu\gkhHistory.html = ..\..\locales\help_enu\gkhHistory.html
 		..\..\locales\help_rus\gkhHistory.html = ..\..\locales\help_rus\gkhHistory.html
+		NOTES.md = NOTES.md
 		..\..\README.md = ..\..\README.md
 	EndProjectSection
 EndProject

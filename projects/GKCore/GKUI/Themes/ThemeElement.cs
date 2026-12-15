@@ -154,6 +154,9 @@ namespace GKUI.Themes
 
         Glyph_SlideExpand,
         Glyph_SlideCollapse,
+
+        Highlight,
+        HighlightText,
     }
 
 

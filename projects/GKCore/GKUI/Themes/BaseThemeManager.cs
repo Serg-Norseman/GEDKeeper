@@ -20,7 +20,7 @@ namespace GKUI.Themes
 {
     public abstract class BaseThemeManager : IThemeManager
     {
-        protected const string DefaultThemeName = "Default";
+        public const string DefaultThemeName = "Default";
 
         protected static ThemeElementType[] fThemeElementTypes;
 
@@ -31,6 +31,11 @@ namespace GKUI.Themes
         public List<Theme> Themes
         {
             get { return fThemes.Values.ToList(); }
+        }
+
+        public Theme CurrentTheme
+        {
+            get { return fCurrentTheme; }
         }
 
         public BaseThemeManager()
@@ -177,6 +182,9 @@ namespace GKUI.Themes
 
                 ThemeElementType.Image, // ThemeElement.Glyph_SlideExpand
                 ThemeElementType.Image, // ThemeElement.Glyph_SlideCollapse
+
+                ThemeElementType.Color, // ThemeElement.Highlight
+                ThemeElementType.Color, // ThemeElement.HighlightText
             };
         }
 

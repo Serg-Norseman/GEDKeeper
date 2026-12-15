@@ -259,6 +259,12 @@ namespace GKUI.Components
             Color selColor = EtoThemeManager.GetThemeColor(ThemeElement.ButtonFace);
             Color selTextColor = EtoThemeManager.GetThemeColor(ThemeElement.ButtonText);
 
+            var curTheme = AppHost.ThemeManager.CurrentTheme;
+            if (curTheme != null && curTheme.Name == BaseThemeManager.DefaultThemeName) {
+                selColor = EtoThemeManager.GetThemeColor(ThemeElement.Highlight);
+                selTextColor = EtoThemeManager.GetThemeColor(ThemeElement.HighlightText);
+            }
+
             int y = 0;
 
             foreach (var item in fItems) {

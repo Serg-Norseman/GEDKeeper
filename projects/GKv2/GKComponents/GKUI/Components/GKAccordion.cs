@@ -235,6 +235,12 @@ namespace GKUI.Components
             Color clrSelBack = WFThemeManager.GetThemeColor(ThemeElement.ButtonFace);
             Color clrSelText = WFThemeManager.GetThemeColor(ThemeElement.ButtonText);
 
+            var curTheme = AppHost.ThemeManager.CurrentTheme;
+            if (curTheme != null && curTheme.Name == BaseThemeManager.DefaultThemeName) {
+                clrSelBack = WFThemeManager.GetThemeColor(ThemeElement.Highlight);
+                clrSelText = WFThemeManager.GetThemeColor(ThemeElement.HighlightText);
+            }
+
             if (item.IsGroup) {
                 using (var backBrush = new SolidBrush(clrStrip)) {
                     e.Graphics.FillRectangle(backBrush, rt);

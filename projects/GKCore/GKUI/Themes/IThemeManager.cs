@@ -13,6 +13,7 @@ namespace GKUI.Themes
 {
     public interface IThemeManager
     {
+        Theme CurrentTheme { get; }
         List<Theme> Themes { get; }
 
         void ApplyTheme(IThemedView view);

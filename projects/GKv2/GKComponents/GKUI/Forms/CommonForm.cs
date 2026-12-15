@@ -60,8 +60,16 @@ namespace GKUI.Forms
 
         public object GetControl(string controlName)
         {
-            var field = this.GetType().GetField(controlName, BindingFlags.NonPublic | BindingFlags.Instance);
-            object result = (field == null) ? null : field.GetValue(this);
+            object result = null;
+            Type type = this.GetType();
+            while (type != null && type != typeof(object)) {
+                var field = type.GetField(controlName, BindingFlags.NonPublic | BindingFlags.Instance);
+                if (field != null) {
+                    result = field.GetValue(this);
+                    break;
+                }
+                type = type.BaseType;
+            }
             if (result == null) {
                 Control[] controls = this.Controls.Find(controlName, true);
                 result = (controls != null && controls.Length > 0) ? controls[0] : null;
