@@ -16,7 +16,7 @@ namespace GKUI.Platform.Handlers
     /// <summary>
     /// 
     /// </summary>
-    public class ButtonToolItemHandler : ControlHandler<ToolStripButton, ButtonToolItemHandler>, IToolItem
+    public class ButtonToolItemHandler : ControlHandler<ToolStripButton, ButtonToolItemHandler>, IToolItem, IButton
     {
         private IImage fGlyph;
 
@@ -51,6 +51,11 @@ namespace GKUI.Platform.Handlers
         {
             get { return Control.Visible; }
             set { Control.Visible = value; }
+        }
+
+        public void Activate()
+        {
+            // dummy
         }
     }
 }

@@ -112,17 +112,10 @@ namespace GKCore.Controllers
             _lblLocName.Text = "Location name:";
             _lblTopLink.Text = "Top link:";
 
-#if NETCOREAPP
             _btnLocNameAdd.Text = LangMan.LS(LSID.DoAdd);
             _btnLocNameEdit.Text = LangMan.LS(LSID.DoEdit);
             _btnTopLinkAdd.Text = LangMan.LS(LSID.DoAdd);
             _btnTopLinkEdit.Text = LangMan.LS(LSID.DoEdit);
-#else
-            GetControl<IToolItem>("btnLocNameAdd").Text = LangMan.LS(LSID.DoAdd);
-            GetControl<IToolItem>("btnLocNameEdit").Text = LangMan.LS(LSID.DoEdit);
-            GetControl<IToolItem>("btnTopLinkAdd").Text = LangMan.LS(LSID.DoAdd);
-            GetControl<IToolItem>("btnTopLinkEdit").Text = LangMan.LS(LSID.DoEdit);
-#endif
         }
 
         public override void ApplyTheme()
@@ -147,17 +140,10 @@ namespace GKCore.Controllers
             var entry = GetSelectedEntry();
             if (entry == null) return;
 
-#if NETCOREAPP
             _btnLocNameAdd.Enabled = entry.Pair == null;
             _btnLocNameEdit.Enabled = entry.Pair != null;
             _btnTopLinkAdd.Enabled = entry.Pair != null && entry.TopLevelLink == null;
             _btnTopLinkEdit.Enabled = entry.Pair != null && entry.TopLevelLink != null;
-#else
-            GetControl<IToolItem>("btnLocNameAdd").Enabled = entry.Pair == null;
-            GetControl<IToolItem>("btnLocNameEdit").Enabled = entry.Pair != null;
-            GetControl<IToolItem>("btnTopLinkAdd").Enabled = entry.Pair != null && entry.TopLevelLink == null;
-            GetControl<IToolItem>("btnTopLinkEdit").Enabled = entry.Pair != null && entry.TopLevelLink != null;
-#endif
         }
 
         public void Analyze()

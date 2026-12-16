@@ -41,6 +41,11 @@ namespace GKUI.Forms
             fController.ChangeCutMode();
         }
 
+        private void chkHideDatesAfterBoundary_CheckedChanged(object sender, EventArgs e)
+        {
+            txtDateBoundary.Enabled = chkHideDatesAfterBoundary.Checked;
+        }
+
         private void TreeFilterDlg_Load(object sender, EventArgs e)
         {
             fController.UpdateView();

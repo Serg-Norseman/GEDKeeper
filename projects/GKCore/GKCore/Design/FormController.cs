@@ -21,6 +21,13 @@ namespace GKCore.Design
     }
 
 
+    [AttributeUsage(AttributeTargets.Field)]
+    public class IgnoreBindAttribute : Attribute
+    {
+        public IgnoreBindAttribute() { }
+    }
+
+
     /// <summary>
     /// Manager of the named controls of a bound view: resolves them by name
     /// and caches the type handlers.
@@ -98,10 +105,13 @@ namespace GKCore.Design
                 if (!fieldName.StartsWith("_"))
                     continue;
 
-                var attr = field.GetCustomAttribute<ControlAttribute>();
-                string controlName = attr?.Name ?? fieldName.TrimStart('_');
+                var attrName = field.GetCustomAttribute<ControlAttribute>();
+                string controlName = attrName?.Name ?? fieldName.TrimStart('_');
 
-                var controlInstance = GetControl(controlName, field.FieldType, skipNulls);
+                var attrIgnore = field.GetCustomAttribute<IgnoreBindAttribute>();
+                var skipIt = (attrIgnore != null) || skipNulls;
+
+                var controlInstance = GetControl(controlName, field.FieldType, skipIt);
                 field.SetValue(this, controlInstance);
             }
         }

@@ -280,7 +280,7 @@
             // 
             // btnAddress
             // 
-            this.btnAddress.Location = new System.Drawing.Point(11, 448);
+            this.btnAddress.Location = new System.Drawing.Point(11, 508);
             this.btnAddress.Name = "btnAddress";
             this.btnAddress.Size = new System.Drawing.Size(114, 30);
             this.btnAddress.TabIndex = 1;

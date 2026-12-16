@@ -30,8 +30,12 @@ namespace GKCore.Controllers
         private IButton _btnAccept;
         private IButton _btnCancel;
         private ITextBox _txtNote;
-        private ITabControl _tabsData;
+
+        //private ITabControl _tabsData;
+
+        [IgnoreBind]
         private ISheetList _fSourcesList;
+        [IgnoreBind]
         private ISheetList _fUserRefList;
 #pragma warning restore CS0649, IDE0044, CS0169
         #endregion
@@ -59,6 +63,9 @@ namespace GKCore.Controllers
             base.InitView(baseWin);
 
             if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
+                _fSourcesList = GetControl<ISheetList>("fSourcesList");
+                _fUserRefList = GetControl<ISheetList>("fUserRefList");
+
                 _fSourcesList.ListModel = new SourceCitationsListModel(fView, baseWin, fLocalUndoman);
                 _fUserRefList.ListModel = new URefsListModel(fView, baseWin, fLocalUndoman);
             }

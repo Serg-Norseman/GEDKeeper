@@ -101,17 +101,15 @@ namespace GKCore.Controllers
                     }
                 }
 
-                if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                    fFilter.HideDatesAfterBoundary = _chkHideDatesAfterBoundary.Checked;
-                    if (fFilter.HideDatesAfterBoundary) {
-                        try {
-                            DateTime.Parse(_txtDateBoundary.Text);
-                        } catch {
-                            AppHost.StdDialogs.ShowError(LangMan.LS(LSID.DateInvalid));
-                            return false;
-                        }
-                        fFilter.DateBoundary = GDMDate.GetUDNByFormattedStr(_txtDateBoundary.Text, GDMCalendar.dcGregorian);
+                fFilter.HideDatesAfterBoundary = _chkHideDatesAfterBoundary.Checked;
+                if (fFilter.HideDatesAfterBoundary) {
+                    try {
+                        DateTime.Parse(_txtDateBoundary.Text);
+                    } catch {
+                        AppHost.StdDialogs.ShowError(LangMan.LS(LSID.DateInvalid));
+                        return false;
                     }
+                    fFilter.DateBoundary = GDMDate.GetUDNByFormattedStr(_txtDateBoundary.Text, GDMCalendar.dcGregorian);
                 }
 
                 return true;
@@ -141,14 +139,12 @@ namespace GKCore.Controllers
                 _cmbSource.AddItem<GDMRecord>(item.ShortTitle, item);
             }
 
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                _chkHideDatesAfterBoundary.Checked = fFilter.HideDatesAfterBoundary;
-                _txtDateBoundary.Enabled = fFilter.HideDatesAfterBoundary;
-                if (fFilter.HideDatesAfterBoundary) {
-                    _txtDateBoundary.Text = PatchDateFormatSimple(fFilter.DateBoundary.ToString());
-                } else {
-                    _txtDateBoundary.Text = string.Empty;
-                }
+            _chkHideDatesAfterBoundary.Checked = fFilter.HideDatesAfterBoundary;
+            _txtDateBoundary.Enabled = fFilter.HideDatesAfterBoundary;
+            if (fFilter.HideDatesAfterBoundary) {
+                _txtDateBoundary.Text = PatchDateFormatSimple(fFilter.DateBoundary.ToString());
+            } else {
+                _txtDateBoundary.Text = string.Empty;
             }
 
             UpdateControls();
@@ -259,10 +255,7 @@ namespace GKCore.Controllers
             _lblYear.Text = LangMan.LS(LSID.Year);
             _rbCutPersons.Text = LangMan.LS(LSID.BCut_Persons);
             _lblRPSources.Text = LangMan.LS(LSID.RPSources);
-
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                _chkHideDatesAfterBoundary.Text = LangMan.LS(LSID.HideDatesAfterBoundary);
-            }
+            _chkHideDatesAfterBoundary.Text = LangMan.LS(LSID.HideDatesAfterBoundary);
         }
 
         public override void ApplyTheme()
