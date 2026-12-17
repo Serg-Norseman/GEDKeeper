@@ -272,7 +272,7 @@ namespace GKCalendarPlugin
             cmbCalendar.SelectedIndexChanged += cmbCalendar_SelectedIndexChanged;
 
             lblDay = new Label();
-            txtDay = new MaskedTextBox();
+            txtDay = new GKMaskedTextBox();
             txtDay.Provider = new FixedMaskedTextProvider("00", CultureInfo.InvariantCulture);
             txtDay.TextChanged += field_TextChanged;
 
@@ -282,7 +282,7 @@ namespace GKCalendarPlugin
             cmbMonth.SelectedIndexChanged += field_TextChanged;
 
             lblYear = new Label();
-            txtYear = new MaskedTextBox();
+            txtYear = new GKMaskedTextBox();
             txtYear.Provider = new FixedMaskedTextProvider("0000", CultureInfo.InvariantCulture);
             txtYear.TextChanged += field_TextChanged;
 

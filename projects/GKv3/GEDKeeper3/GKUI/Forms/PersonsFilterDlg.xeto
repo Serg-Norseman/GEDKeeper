@@ -34,7 +34,7 @@
                       <RadioButton x:Name="rbOnlyDead" CheckedChanged="rgLife_CheckedChanged" />
                       <StackLayout Orientation="Horizontal" Spacing="8">
                         <RadioButton x:Name="rbAliveBefore" CheckedChanged="rgLife_CheckedChanged" />
-                        <MaskedTextBox x:Name="txtAliveBeforeDate" Enabled="False" />
+                        <comcom:GKMaskedTextBox x:Name="txtAliveBeforeDate" Enabled="False" />
                       </StackLayout>
                     </StackLayout>
                   </GroupBox>

@@ -222,7 +222,7 @@ namespace GKUI.Components
             btnPopup.Click += PopupButton_Click;
             btnPopup.Visible = false;
 
-            txtMaskedDate = new MaskedTextBox();
+            txtMaskedDate = new GKMaskedTextBox();
             txtMaskedDate.SizeChanged += (object sender, EventArgs e) => {
                 btnPopup.Height = txtMaskedDate.Height;
             };

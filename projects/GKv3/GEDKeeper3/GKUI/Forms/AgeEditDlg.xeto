@@ -12,13 +12,13 @@
           <TableRow>
             <Label x:Name="lblAge1" />
             <ComboBox x:Name="cmbRel1" Width="50" />
-            <MaskedTextBox x:Name="txtVal1" Width="200" />
+            <comcom:GKMaskedTextBox x:Name="txtVal1" Width="200" />
           </TableRow>
 
           <TableRow>
             <Label x:Name="lblAge2" />
             <ComboBox x:Name="cmbRel2" Width="50" />
-            <MaskedTextBox x:Name="txtVal2" Width="200" />
+            <comcom:GKMaskedTextBox x:Name="txtVal2" Width="200" />
           </TableRow>
         </TableLayout>
       </GroupBox>
