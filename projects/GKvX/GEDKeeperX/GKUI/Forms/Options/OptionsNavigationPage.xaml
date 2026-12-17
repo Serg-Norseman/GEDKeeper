@@ -17,6 +17,8 @@
         </StackLayout>
 
         <comcom:CheckBox x:Name="chkSAFByAllNames" />
+        <comcom:CheckBox x:Name="chkSourceFilterChecksEvents" />
+        <comcom:CheckBox x:Name="chkConvenientSourcesFormat" />
 
     </StackLayout>
 

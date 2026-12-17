@@ -40,6 +40,7 @@ namespace GKCore.Controllers
             SubstituteControl<ITextBox>(view, "txtProxyPass");
             SubstituteControl<IGroupBox>(view, "grpOther");
             _chkShowOnStart = SubstCtl<ICheckBox>(view, "chkShowOnStart");
+            SubstituteControl<ICheckBox>(view, "chkShowEventsOnlyAlive");
             SubstituteControl<ICheckBox>(view, "chkLoadRecentFiles");
             _chkAutoCheckUpdates = SubstCtl<ICheckBox>(view, "chkAutoCheckUpdates");
             SubstituteControl<ICheckBox>(view, "chkDialogClosingWarn");

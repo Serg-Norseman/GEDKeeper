@@ -6,6 +6,8 @@
  *  See LICENSE file in the project root for full license information.
  */
 
+using System;
+using GKCore.Controllers;
 using GKCore.Locales;
 
 namespace GKUI.Forms.Options
@@ -21,6 +23,11 @@ namespace GKUI.Forms.Options
 
             PageName = "pageComOther";
             HeaderText = LangMan.LS(LSID.Common);
+        }
+
+        private void chkOtherOption_CheckedChanged(object sender, EventArgs e)
+        {
+            GetPageController<CommonPageController>()?.ChangeOtherOption();
         }
     }
 }

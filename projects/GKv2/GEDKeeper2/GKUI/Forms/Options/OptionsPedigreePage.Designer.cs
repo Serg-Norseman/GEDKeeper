@@ -7,6 +7,7 @@
         private System.Windows.Forms.CheckBox chkGenerations;
         private System.Windows.Forms.CheckBox chkNotes;
         private System.Windows.Forms.CheckBox chkPortraits;
+        private System.Windows.Forms.CheckBox chkSortEvents;
         private System.Windows.Forms.CheckBox chkSourceCitations;
         private System.Windows.Forms.CheckBox chkSourcePages;
         private System.Windows.Forms.CheckBox chkSources;
@@ -37,6 +38,7 @@
             this.chkSourcePages = new System.Windows.Forms.CheckBox();
             this.chkPortraits = new System.Windows.Forms.CheckBox();
             this.chkSourceCitations = new System.Windows.Forms.CheckBox();
+            this.chkSortEvents = new System.Windows.Forms.CheckBox();
             this.SuspendLayout();
             this.grpPedigree.SuspendLayout();
             this.grpPedigreeFormat.SuspendLayout();
@@ -65,12 +67,13 @@
             this.grpPedigree.Controls.Add(this.chkSourceCitations);
             this.grpPedigree.Controls.Add(this.chkPortraits);
             this.grpPedigree.Controls.Add(this.chkAssociations);
+            this.grpPedigree.Controls.Add(this.chkSortEvents);
             this.grpPedigree.Controls.Add(this.grpPedigreeFormat);
             this.grpPedigree.Location = new System.Drawing.Point(12, 12);
             this.grpPedigree.Margin = new System.Windows.Forms.Padding(2);
             this.grpPedigree.Name = "grpPedigree";
             this.grpPedigree.Padding = new System.Windows.Forms.Padding(10);
-            this.grpPedigree.Size = new System.Drawing.Size(480, 432);
+            this.grpPedigree.Size = new System.Drawing.Size(480, 456);
             this.grpPedigree.TabIndex = 0;
             this.grpPedigree.TabStop = false;
             this.grpPedigree.Text = "grpPedigree";
@@ -125,6 +128,16 @@
             this.chkAssociations.TabIndex = 2;
             this.chkAssociations.Text = "chkAssociations";
             //
+            // chkSortEvents
+            //
+            this.chkSortEvents.AutoSize = true;
+            this.chkSortEvents.Location = new System.Drawing.Point(20, 220);
+            this.chkSortEvents.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
+            this.chkSortEvents.Name = "chkSortEvents";
+            this.chkSortEvents.Size = new System.Drawing.Size(349, 21);
+            this.chkSortEvents.TabIndex = 2;
+            this.chkSortEvents.Text = "chkSortEvents";
+            //
             // chkSources
             //
             this.chkSources.AutoSize = true;
@@ -159,7 +172,7 @@
             //
             this.grpPedigreeFormat.Controls.Add(this.radExcess);
             this.grpPedigreeFormat.Controls.Add(this.radCompact);
-            this.grpPedigreeFormat.Location = new System.Drawing.Point(20, 228);
+            this.grpPedigreeFormat.Location = new System.Drawing.Point(20, 252);
             this.grpPedigreeFormat.Margin = new System.Windows.Forms.Padding(2);
             this.grpPedigreeFormat.Name = "grpPedigreeFormat";
             this.grpPedigreeFormat.Padding = new System.Windows.Forms.Padding(10);
@@ -191,7 +204,7 @@
             // lblAscendNumbering
             //
             this.lblAscendNumbering.AutoSize = true;
-            this.lblAscendNumbering.Location = new System.Drawing.Point(17, 361);
+            this.lblAscendNumbering.Location = new System.Drawing.Point(17, 385);
             this.lblAscendNumbering.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblAscendNumbering.Name = "lblAscendNumbering";
             this.lblAscendNumbering.Size = new System.Drawing.Size(164, 21);
@@ -201,7 +214,7 @@
             // cmbAscendNumbering
             //
             this.cmbAscendNumbering.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbAscendNumbering.Location = new System.Drawing.Point(233, 358);
+            this.cmbAscendNumbering.Location = new System.Drawing.Point(233, 382);
             this.cmbAscendNumbering.Margin = new System.Windows.Forms.Padding(2);
             this.cmbAscendNumbering.Name = "cmbAscendNumbering";
             this.cmbAscendNumbering.Size = new System.Drawing.Size(230, 25);
@@ -210,7 +223,7 @@
             // lblDescendNumbering
             //
             this.lblDescendNumbering.AutoSize = true;
-            this.lblDescendNumbering.Location = new System.Drawing.Point(17, 390);
+            this.lblDescendNumbering.Location = new System.Drawing.Point(17, 414);
             this.lblDescendNumbering.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblDescendNumbering.Name = "lblDescendNumbering";
             this.lblDescendNumbering.Size = new System.Drawing.Size(175, 21);
@@ -220,7 +233,7 @@
             // cmbDescendNumbering
             //
             this.cmbDescendNumbering.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbDescendNumbering.Location = new System.Drawing.Point(233, 387);
+            this.cmbDescendNumbering.Location = new System.Drawing.Point(233, 411);
             this.cmbDescendNumbering.Margin = new System.Windows.Forms.Padding(2);
             this.cmbDescendNumbering.Name = "cmbDescendNumbering";
             this.cmbDescendNumbering.Size = new System.Drawing.Size(230, 25);

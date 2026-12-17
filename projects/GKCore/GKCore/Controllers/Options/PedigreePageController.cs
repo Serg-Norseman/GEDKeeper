@@ -16,7 +16,6 @@ namespace GKCore.Controllers
 {
     /// <summary>
     /// Page controller of the options dialog (pagePedigree).
-    /// The control `chkSortEvents` exists only in GKv3 — it is string-kept.
     /// </summary>
     public sealed class PedigreePageController : OptionsPageController
     {
@@ -35,6 +34,7 @@ namespace GKCore.Controllers
         private ICheckBox _chkGenerations;
         private ICheckBox _chkPortraits;
         private ICheckBox _chkAssociations;
+        private ICheckBox _chkSortEvents;
         private ILabel _lblAscendNumbering;
         private IComboBox _cmbAscendNumbering;
         private ILabel _lblDescendNumbering;
@@ -64,10 +64,7 @@ namespace GKCore.Controllers
             _chkGenerations.Text = LangMan.LS(LSID.IncludeGenerations);
             _chkPortraits.Text = LangMan.LS(LSID.IncludePortraits);
             _chkAssociations.Text = LangMan.LS(LSID.IncludeAssociations);
-
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkSortEvents").Text = LangMan.LS(LSID.SortEvents);
-            }
+            _chkSortEvents.Text = LangMan.LS(LSID.SortEvents);
 
             _grpPedigreeFormat.Text = LangMan.LS(LSID.PedigreeFormat);
             _radExcess.Text = LangMan.LS(LSID.PF1);
@@ -99,10 +96,7 @@ namespace GKCore.Controllers
             _chkGenerations.Checked = fOptions.PedigreeOptions.IncludeGenerations;
             _chkPortraits.Checked = fOptions.PedigreeOptions.IncludePortraits;
             _chkAssociations.Checked = fOptions.PedigreeOptions.IncludeAssociations;
-
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkSortEvents").Checked = fOptions.PedigreeOptions.SortEvents;
-            }
+            _chkSortEvents.Checked = fOptions.PedigreeOptions.SortEvents;
 
             switch (fOptions.PedigreeOptions.Format) {
                 case PedigreeFormat.Excess:
@@ -127,10 +121,7 @@ namespace GKCore.Controllers
             fOptions.PedigreeOptions.IncludeGenerations = _chkGenerations.Checked;
             fOptions.PedigreeOptions.IncludePortraits = _chkPortraits.Checked;
             fOptions.PedigreeOptions.IncludeAssociations = _chkAssociations.Checked;
-
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                fOptions.PedigreeOptions.SortEvents = GetControl<ICheckBox>("chkSortEvents").Checked;
-            }
+            fOptions.PedigreeOptions.SortEvents = _chkSortEvents.Checked;
 
             if (_radExcess.Checked) {
                 fOptions.PedigreeOptions.Format = PedigreeFormat.Excess;

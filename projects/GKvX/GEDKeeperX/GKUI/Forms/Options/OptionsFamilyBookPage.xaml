@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsFamilyBookPage">
+
+    <ScrollView>
+        <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
+
+            <comcom:CheckBox x:Name="chkFBIncludeEvents" />
+            <comcom:CheckBox x:Name="chkFBIncludeFamilyEvents" Margin="20,0,0,0" />
+
+            <comcom:CheckBox x:Name="chkFBIncludeNotes" />
+            <comcom:CheckBox x:Name="chkFBMergeNotes" Margin="20,0,0,0" />
+
+        </StackLayout>
+    </ScrollView>
+
+</opt:OptionsBasePage>

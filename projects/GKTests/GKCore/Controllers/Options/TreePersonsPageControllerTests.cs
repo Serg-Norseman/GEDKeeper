@@ -62,6 +62,7 @@ namespace GKCore.Controllers
             SubstituteControl<ICheckBox>(view, "chkMourningEdges");
             _chkExtendedTree = SubstCtl<ICheckBox>(view, "chkExtendedTree");
             SubstituteControl<ICheckBox>(view, "chkUseInlineImagesInSvg");
+            SubstituteControl<ICheckBox>(view, "chkMultipleSpouseLines");
 
             return view;
         }

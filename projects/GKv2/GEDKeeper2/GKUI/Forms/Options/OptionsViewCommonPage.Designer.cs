@@ -4,6 +4,7 @@
     {
         private System.Windows.Forms.CheckBox chkAutoSortChildren;
         private System.Windows.Forms.CheckBox chkAutoSortSpouses;
+        private System.Windows.Forms.CheckBox chkAutoSortEvents;
         private System.Windows.Forms.CheckBox chkHighlightUnmarried;
         private System.Windows.Forms.CheckBox chkHighlightUnparented;
         private System.Windows.Forms.CheckBox chkLocalizedCalendarSignatures;
@@ -31,6 +32,7 @@
             this.chkShowDatesSigns = new System.Windows.Forms.CheckBox();
             this.chkShowDatesCalendar = new System.Windows.Forms.CheckBox();
             this.chkAutoSortSpouses = new System.Windows.Forms.CheckBox();
+            this.chkAutoSortEvents = new System.Windows.Forms.CheckBox();
             this.chkAutoSortChildren = new System.Windows.Forms.CheckBox();
             this.chkHighlightUnmarried = new System.Windows.Forms.CheckBox();
             this.chkShortenDateRanges = new System.Windows.Forms.CheckBox();
@@ -52,6 +54,7 @@
             this.Controls.Add(this.chkShowDatesSigns);
             this.Controls.Add(this.chkShowDatesCalendar);
             this.Controls.Add(this.chkAutoSortSpouses);
+            this.Controls.Add(this.chkAutoSortEvents);
             this.Controls.Add(this.chkAutoSortChildren);
             this.Controls.Add(this.chkHighlightUnmarried);
             this.Controls.Add(this.lblUIFontTitle);
@@ -68,7 +71,7 @@
             // lblUIFontTitle
             //
             this.lblUIFontTitle.AutoSize = true;
-            this.lblUIFontTitle.Location = new System.Drawing.Point(11, 420);
+            this.lblUIFontTitle.Location = new System.Drawing.Point(11, 424);
             this.lblUIFontTitle.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
             this.lblUIFontTitle.Name = "lblUIFontTitle";
             this.lblUIFontTitle.Size = new System.Drawing.Size(100, 20);
@@ -80,7 +83,7 @@
             this.panUIFont.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.panUIFont.Controls.Add(this.lblUIFont);
             this.panUIFont.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.panUIFont.Location = new System.Drawing.Point(100, 414);
+            this.panUIFont.Location = new System.Drawing.Point(100, 418);
             this.panUIFont.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
             this.panUIFont.Name = "panUIFont";
             this.panUIFont.Size = new System.Drawing.Size(215, 32);
@@ -102,7 +105,7 @@
             // chkOverrideThemesFont
             //
             this.chkOverrideThemesFont.AutoSize = true;
-            this.chkOverrideThemesFont.Location = new System.Drawing.Point(11, 450);
+            this.chkOverrideThemesFont.Location = new System.Drawing.Point(11, 456);
             this.chkOverrideThemesFont.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
             this.chkOverrideThemesFont.Name = "chkOverrideThemesFont";
             this.chkOverrideThemesFont.Size = new System.Drawing.Size(600, 22);
@@ -112,7 +115,7 @@
             // chkShowNumberOfSubstructures
             //
             this.chkShowNumberOfSubstructures.AutoSize = true;
-            this.chkShowNumberOfSubstructures.Location = new System.Drawing.Point(11, 372);
+            this.chkShowNumberOfSubstructures.Location = new System.Drawing.Point(11, 398);
             this.chkShowNumberOfSubstructures.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
             this.chkShowNumberOfSubstructures.Name = "chkShowNumberOfSubstructures";
             this.chkShowNumberOfSubstructures.Size = new System.Drawing.Size(600, 22);
@@ -241,6 +244,16 @@
             this.chkAutoSortSpouses.Size = new System.Drawing.Size(302, 21);
             this.chkAutoSortSpouses.TabIndex = 9;
             this.chkAutoSortSpouses.Text = "chkAutoSortSpouses";
+            //
+            // chkAutoSortEvents
+            //
+            this.chkAutoSortEvents.AutoSize = true;
+            this.chkAutoSortEvents.Location = new System.Drawing.Point(11, 372);
+            this.chkAutoSortEvents.Margin = new System.Windows.Forms.Padding(2);
+            this.chkAutoSortEvents.Name = "chkAutoSortEvents";
+            this.chkAutoSortEvents.Size = new System.Drawing.Size(302, 21);
+            this.chkAutoSortEvents.TabIndex = 9;
+            this.chkAutoSortEvents.Text = "chkAutoSortEvents";
             //
             this.ResumeLayout(false);
             this.grpDateFormat.ResumeLayout(false);

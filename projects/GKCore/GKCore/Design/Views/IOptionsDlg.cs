@@ -16,6 +16,7 @@ namespace GKCore.Design.Views
         ISheetList EventTypesList { get; }
 
         void AcceptCircleChartsOptions();
+        void UpdateAccordionCaptions();
         void UpdateCircleChartsOptions();
         void SetPage(OptionsPage page);
     }

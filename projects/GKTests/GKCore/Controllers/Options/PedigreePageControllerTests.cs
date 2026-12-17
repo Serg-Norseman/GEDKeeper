@@ -43,6 +43,7 @@ namespace GKCore.Controllers
             SubstituteControl<ICheckBox>(view, "chkGenerations");
             SubstituteControl<ICheckBox>(view, "chkPortraits");
             _chkAssociations = SubstCtl<ICheckBox>(view, "chkAssociations");
+            SubstituteControl<ICheckBox>(view, "chkSortEvents");
             SubstituteControl<ILabel>(view, "lblAscendNumbering");
             _cmbAscendNumbering = SubstCtl<IComboBox>(view, "cmbAscendNumbering");
             SubstituteControl<ILabel>(view, "lblDescendNumbering");

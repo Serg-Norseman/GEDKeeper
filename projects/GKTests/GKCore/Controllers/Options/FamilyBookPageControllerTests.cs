@@ -7,6 +7,7 @@
  */
 
 using GKCore.Design;
+using GKCore.Design.Controls;
 using GKCore.Design.Views;
 using GKCore.Options;
 using GKTests;
@@ -21,14 +22,19 @@ namespace GKCore.Controllers
         private IOptionsDlg CreateMockView()
         {
             var view = Substitute.For<IOptionsDlg>();
+
+            SubstituteControl<ITabPage>(view, "pageFamilyBook");
+            SubstituteControl<ICheckBox>(view, "chkFBIncludeEvents");
+            SubstituteControl<ICheckBox>(view, "chkFBIncludeFamilyEvents");
+            SubstituteControl<ICheckBox>(view, "chkFBIncludeNotes");
+            SubstituteControl<ICheckBox>(view, "chkFBMergeNotes");
+
             return view;
         }
 
         [Test]
         public void Test_FamilyBookOptions()
         {
-            // in test environment, the DesktopV3 feature is off,
-            // the page exists only in GKv3
             IOptionsDlg view = CreateMockView();
             var controller = new FamilyBookPageController(view, GlobalOptions.Instance);
 

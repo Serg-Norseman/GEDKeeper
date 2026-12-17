@@ -40,6 +40,7 @@
                 <comcom:CheckBox x:Name="chkSameCardsWidth" CheckChanged="chkTreeChartOption_CheckedChanged" />
                 <comcom:CheckBox x:Name="chkUseInlineImagesInSvg" />
                 <comcom:CheckBox x:Name="chkExtendedTree" />
+                <comcom:CheckBox x:Name="chkMultipleSpouseLines" />
                 <comcom:CheckBox x:Name="chkFullNameOnOneLine" CheckChanged="chkTreeChartOption_CheckedChanged" />
                 <comcom:CheckBox x:Name="chkDateDesignations" CheckChanged="chkTreeChartOption_CheckedChanged" />
                 <comcom:CheckBox x:Name="chkMourningEdges" CheckChanged="chkTreeChartOption_CheckedChanged" />

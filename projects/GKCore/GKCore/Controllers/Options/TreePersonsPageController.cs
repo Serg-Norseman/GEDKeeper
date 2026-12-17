@@ -15,7 +15,6 @@ namespace GKCore.Controllers
 {
     /// <summary>
     /// Page controller of the options dialog (pageTreePersons).
-    /// The control `chkMultipleSpouseLines` exists only in GKv3 — string-kept.
     /// </summary>
     public sealed class TreePersonsPageController : OptionsPageController
     {
@@ -56,6 +55,7 @@ namespace GKCore.Controllers
         private ICheckBox _chkMourningEdges;
         private ICheckBox _chkExtendedTree;
         private ICheckBox _chkUseInlineImagesInSvg;
+        private ICheckBox _chkMultipleSpouseLines;
 
 #pragma warning restore CS0649, IDE0044
         #endregion
@@ -102,10 +102,7 @@ namespace GKCore.Controllers
             _chkMourningEdges.Text = LangMan.LS(LSID.MourningEdges);
             _chkExtendedTree.Text = LangMan.LS(LSID.ExtendedTree);
             _chkUseInlineImagesInSvg.Text = LangMan.LS(LSID.UseInlineImagesInSvg);
-
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkMultipleSpouseLines").Text = LangMan.LS(LSID.MultipleSpouseLines);
-            }
+            _chkMultipleSpouseLines.Text = LangMan.LS(LSID.MultipleSpouseLines);
         }
 
         public void ChangeTreeChartOption()
@@ -160,10 +157,7 @@ namespace GKCore.Controllers
             _chkDateDesignations.Checked = fOptions.TreeChartOptions.DateDesignations;
             _chkMourningEdges.Checked = fOptions.TreeChartOptions.MourningEdges;
             _chkUseAdditionalDates.Checked = fOptions.TreeChartOptions.UseAdditionalDates;
-
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkMultipleSpouseLines").Checked = fOptions.TreeChartOptions.MultipleSpouseLines;
-            }
+            _chkMultipleSpouseLines.Checked = fOptions.TreeChartOptions.MultipleSpouseLines;
 
             _chkUseInlineImagesInSvg.Checked = fOptions.TreeChartOptions.UseInlineImagesInSvg;
             _chkExtendedTree.Checked = fOptions.TreeChartOptions.ExtendedTree;
@@ -205,10 +199,7 @@ namespace GKCore.Controllers
             fOptions.TreeChartOptions.DateDesignations = _chkDateDesignations.Checked;
             fOptions.TreeChartOptions.MourningEdges = _chkMourningEdges.Checked;
             fOptions.TreeChartOptions.UseAdditionalDates = _chkUseAdditionalDates.Checked;
-
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                fOptions.TreeChartOptions.MultipleSpouseLines = GetControl<ICheckBox>("chkMultipleSpouseLines").Checked;
-            }
+            fOptions.TreeChartOptions.MultipleSpouseLines = _chkMultipleSpouseLines.Checked;
 
             fOptions.TreeChartOptions.UseInlineImagesInSvg = _chkUseInlineImagesInSvg.Checked;
             fOptions.TreeChartOptions.ExtendedTree = _chkExtendedTree.Checked;

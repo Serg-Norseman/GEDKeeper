@@ -15,44 +15,48 @@ namespace GKCore.Controllers
 {
     /// <summary>
     /// Page controller of the options dialog (pageFamilyBook).
-    /// The page and its checkboxes exist only in GKv3 — access by string name
-    /// with the `DesktopV3` guard.
     /// </summary>
     public sealed class FamilyBookPageController : OptionsPageController
     {
+        #region Design components
+#pragma warning disable CS0649, IDE0044
+
+        private ICheckBox _chkFBIncludeEvents;
+        private ICheckBox _chkFBIncludeFamilyEvents;
+        private ICheckBox _chkFBIncludeNotes;
+        private ICheckBox _chkFBMergeNotes;
+
+#pragma warning restore CS0649, IDE0044
+        #endregion
+
         public FamilyBookPageController(IControlHost view, GlobalOptions options) : base(view, options)
         {
         }
 
         public override void SetLocale()
         {
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ITabPage>("pageFamilyBook").Text = LangMan.LS(LSID.FamilyBook);
-                GetControl<ICheckBox>("chkFBIncludeEvents").Text = LangMan.LS(LSID.IncludeEvents);
-                GetControl<ICheckBox>("chkFBIncludeFamilyEvents").Text = LangMan.LS(LSID.IncludeFamilyEvents);
-                GetControl<ICheckBox>("chkFBIncludeNotes").Text = LangMan.LS(LSID.IncludeNotes);
-                GetControl<ICheckBox>("chkFBMergeNotes").Text = LangMan.LS(LSID.MergeNotes);
-            }
+            GetControl<ITabPage>("pageFamilyBook").Text = LangMan.LS(LSID.FamilyBook);
+
+            _chkFBIncludeEvents.Text = LangMan.LS(LSID.IncludeEvents);
+            _chkFBIncludeFamilyEvents.Text = LangMan.LS(LSID.IncludeFamilyEvents);
+            _chkFBIncludeNotes.Text = LangMan.LS(LSID.IncludeNotes);
+            _chkFBMergeNotes.Text = LangMan.LS(LSID.MergeNotes);
         }
 
         public override void UpdateView()
         {
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkFBIncludeEvents").Checked = fOptions.FamilyBookOptions.IncludeEvents;
-                GetControl<ICheckBox>("chkFBIncludeFamilyEvents").Checked = fOptions.FamilyBookOptions.IncludeFamilyEvents;
-                GetControl<ICheckBox>("chkFBIncludeNotes").Checked = fOptions.FamilyBookOptions.IncludeNotes;
-                GetControl<ICheckBox>("chkFBMergeNotes").Checked = fOptions.FamilyBookOptions.MergeNotes;
-            }
+            _chkFBIncludeEvents.Checked = fOptions.FamilyBookOptions.IncludeEvents;
+            _chkFBIncludeFamilyEvents.Checked = fOptions.FamilyBookOptions.IncludeFamilyEvents;
+            _chkFBIncludeNotes.Checked = fOptions.FamilyBookOptions.IncludeNotes;
+            _chkFBMergeNotes.Checked = fOptions.FamilyBookOptions.MergeNotes;
         }
 
         public override void AcceptChanges()
         {
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                fOptions.FamilyBookOptions.IncludeEvents = GetControl<ICheckBox>("chkFBIncludeEvents").Checked;
-                fOptions.FamilyBookOptions.IncludeFamilyEvents = GetControl<ICheckBox>("chkFBIncludeFamilyEvents").Checked;
-                fOptions.FamilyBookOptions.IncludeNotes = GetControl<ICheckBox>("chkFBIncludeNotes").Checked;
-                fOptions.FamilyBookOptions.MergeNotes = GetControl<ICheckBox>("chkFBMergeNotes").Checked;
-            }
+            fOptions.FamilyBookOptions.IncludeEvents = _chkFBIncludeEvents.Checked;
+            fOptions.FamilyBookOptions.IncludeFamilyEvents = _chkFBIncludeFamilyEvents.Checked;
+            fOptions.FamilyBookOptions.IncludeNotes = _chkFBIncludeNotes.Checked;
+            fOptions.FamilyBookOptions.MergeNotes = _chkFBMergeNotes.Checked;
         }
 
         public override void ResetDefaults()

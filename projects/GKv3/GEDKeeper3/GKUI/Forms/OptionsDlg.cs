@@ -7,6 +7,7 @@
  */
 
 using System;
+using System.Collections.Generic;
 using Eto.Forms;
 using Eto.Serialization.Xaml;
 using GKCore;
@@ -51,6 +52,9 @@ namespace GKUI.Forms
 #pragma warning restore CS0169, CS0649, IDE0044, IDE0051
         #endregion
 
+        private readonly List<(AccordionItem Item, LSID Lsid)> fAccGroupItems = new List<(AccordionItem, LSID)>();
+        private readonly List<AccordionItem> fAccPageItems = new List<AccordionItem>();
+
 
         #region View Interface
 
@@ -78,37 +82,47 @@ namespace GKUI.Forms
             fController.TreeDesignPage.ChangeSeparateDepth();
         }
 
+        private void AddCategoryGroup(LSID lsid)
+        {
+            fAccGroupItems.Add((accCategories.AddGroup(LangMan.LS(lsid)), lsid));
+        }
+
+        private void AddCategoryItem(WizardPage page)
+        {
+            fAccPageItems.Add(accCategories.AddItem(page.Text, page));
+        }
+
         private void BuildAccordion()
         {
             // the header texts of the pages are localized by the controller in SetLocale() before this
 
-            accCategories.AddGroup(LangMan.LS(LSID.Common));
-            accCategories.AddItem(pageComOther.Text, pageComOther);
-            accCategories.AddItem(pageComBackup.Text, pageComBackup);
-            accCategories.AddItem(pageGEDCOM.Text, pageGEDCOM);
-            accCategories.AddItem(pageMultimedia.Text, pageMultimedia);
+            AddCategoryGroup(LSID.Common);
+            AddCategoryItem(pageComOther);
+            AddCategoryItem(pageComBackup);
+            AddCategoryItem(pageGEDCOM);
+            AddCategoryItem(pageMultimedia);
 
-            accCategories.AddGroup(LangMan.LS(LSID.Charts));
-            accCategories.AddItem(pageTreePersons.Text, pageTreePersons);
-            accCategories.AddItem(pageTreeDesign.Text, pageTreeDesign);
-            accCategories.AddItem(pageAncCircle.Text, pageAncCircle);
+            AddCategoryGroup(LSID.Charts);
+            AddCategoryItem(pageTreePersons);
+            AddCategoryItem(pageTreeDesign);
+            AddCategoryItem(pageAncCircle);
 
-            accCategories.AddGroup(LangMan.LS(LSID.Interface));
-            accCategories.AddItem(pageViewCommon.Text, pageViewCommon);
-            accCategories.AddItem(pageNames.Text, pageNames);
-            accCategories.AddItem(pageViewPersons.Text, pageViewPersons);
-            accCategories.AddItem(pageNavigation.Text, pageNavigation);
-            accCategories.AddItem(pageGeo.Text, pageGeo);
+            AddCategoryGroup(LSID.Interface);
+            AddCategoryItem(pageViewCommon);
+            AddCategoryItem(pageNames);
+            AddCategoryItem(pageViewPersons);
+            AddCategoryItem(pageNavigation);
+            AddCategoryItem(pageGeo);
 
-            accCategories.AddGroup(LangMan.LS(LSID.Reports));
-            accCategories.AddItem(pagePedigree.Text, pagePedigree);
-            accCategories.AddItem(pageFamilyBook.Text, pageFamilyBook);
-            accCategories.AddItem(pageTreesAlbum.Text, pageTreesAlbum);
+            AddCategoryGroup(LSID.Reports);
+            AddCategoryItem(pagePedigree);
+            AddCategoryItem(pageFamilyBook);
+            AddCategoryItem(pageTreesAlbum);
 
-            accCategories.AddGroup(LangMan.LS(LSID.Other));
-            accCategories.AddItem(pageSpecials.Text, pageSpecials);
-            accCategories.AddItem(pageEventTypes.Text, pageEventTypes);
-            accCategories.AddItem(pagePlugins.Text, pagePlugins);
+            AddCategoryGroup(LSID.Other);
+            AddCategoryItem(pageSpecials);
+            AddCategoryItem(pageEventTypes);
+            AddCategoryItem(pagePlugins);
 
             accCategories.SelectItem(pageComOther);
             wizPages.SelectedPage = pageComOther;
@@ -131,6 +145,19 @@ namespace GKUI.Forms
             }
 
             btnResetDefaults.Enabled = page != pageEventTypes && page != pagePlugins;
+        }
+
+        void IOptionsDlg.UpdateAccordionCaptions()
+        {
+            foreach (var (item, lsid) in fAccGroupItems) {
+                item.Text = LangMan.LS(lsid);
+            }
+
+            foreach (AccordionItem item in fAccPageItems) {
+                item.Text = ((WizardPage)item.Data).Text;
+            }
+
+            accCategories.RefreshCaptions();
         }
 
         void IOptionsDlg.UpdateCircleChartsOptions()

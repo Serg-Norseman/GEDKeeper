@@ -98,6 +98,15 @@ namespace GKUI.Components
             fCanvas.Invalidate();
         }
 
+        /// <summary>
+        /// Repaints the owner-drawn captions after their texts have been updated
+        /// in place (e.g. after a language change).
+        /// </summary>
+        public void RefreshCaptions()
+        {
+            fCanvas.Invalidate();
+        }
+
         private static Image GetThemeGlyph(ThemeElement element)
         {
             var themeImage = AppHost.ThemeManager.GetThemeImage(element, true) as ImageHandler;

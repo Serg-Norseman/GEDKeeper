@@ -25,6 +25,7 @@
             <comcom:CheckBox x:Name="chkHighlightUnmarried" />
             <comcom:CheckBox x:Name="chkAutoSortChildren" />
             <comcom:CheckBox x:Name="chkAutoSortSpouses" />
+            <comcom:CheckBox x:Name="chkAutoSortEvents" />
             <comcom:CheckBox x:Name="chkShowNumberOfSubstructures" />
 
         </StackLayout>

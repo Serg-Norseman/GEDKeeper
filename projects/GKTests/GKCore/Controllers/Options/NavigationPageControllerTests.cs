@@ -32,6 +32,8 @@ namespace GKCore.Controllers
             SubstituteControl<ILabel>(view, "lblMatchPatternMethod");
             _cmbMatchPatternMethod = SubstCtl<IComboBox>(view, "cmbMatchPatternMethod");
             SubstituteControl<ICheckBox>(view, "chkSAFByAllNames");
+            SubstituteControl<ICheckBox>(view, "chkSourceFilterChecksEvents");
+            SubstituteControl<ICheckBox>(view, "chkConvenientSourcesFormat");
 
             return view;
         }

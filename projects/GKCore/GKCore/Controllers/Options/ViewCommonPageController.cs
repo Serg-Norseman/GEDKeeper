@@ -16,8 +16,8 @@ namespace GKCore.Controllers
 {
     /// <summary>
     /// Page controller of the options dialog (pageViewCommon).
-    /// The controls `chkAutoSortEvents` (GKv3 only) and `chkOverrideThemesFont`,
-    /// `lblUIFontTitle`, `lblUIFont` (absent in GKvX) are string-kept.
+    /// The controls `chkOverrideThemesFont`, `lblUIFontTitle`, `lblUIFont`
+    /// (absent in GKvX) are string-kept.
     /// The control `chkShortenDateRanges` (a tree chart option, moved here on
     /// user request) is handled by this controller since 2026-12-06.
     /// </summary>
@@ -38,6 +38,7 @@ namespace GKCore.Controllers
         private ICheckBox _chkHighlightUnmarried;
         private ICheckBox _chkAutoSortChildren;
         private ICheckBox _chkAutoSortSpouses;
+        private ICheckBox _chkAutoSortEvents;
         private ICheckBox _chkShowNumberOfSubstructures;
 
 #pragma warning restore CS0649, IDE0044
@@ -63,9 +64,7 @@ namespace GKCore.Controllers
 
             _chkAutoSortChildren.Text = LangMan.LS(LSID.AutoSortChildren);
             _chkAutoSortSpouses.Text = LangMan.LS(LSID.AutoSortSpouses);
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkAutoSortEvents").Text = LangMan.LS(LSID.AutoSortEvents);
-            }
+            _chkAutoSortEvents.Text = LangMan.LS(LSID.AutoSortEvents);
 
             _chkShowNumberOfSubstructures.Text = LangMan.LS(LSID.ShowNumberOfSubstructures);
 
@@ -107,9 +106,7 @@ namespace GKCore.Controllers
 
             _chkAutoSortChildren.Checked = fOptions.AutoSortChildren;
             _chkAutoSortSpouses.Checked = fOptions.AutoSortSpouses;
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkAutoSortEvents").Checked = fOptions.AutoSortEvents;
-            }
+            _chkAutoSortEvents.Checked = fOptions.AutoSortEvents;
 
             _chkShowNumberOfSubstructures.Checked = fOptions.ShowNumberOfSubstructures;
 
@@ -137,9 +134,7 @@ namespace GKCore.Controllers
 
             fOptions.AutoSortChildren = _chkAutoSortChildren.Checked;
             fOptions.AutoSortSpouses = _chkAutoSortSpouses.Checked;
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                fOptions.AutoSortEvents = GetControl<ICheckBox>("chkAutoSortEvents").Checked;
-            }
+            fOptions.AutoSortEvents = _chkAutoSortEvents.Checked;
 
             fOptions.ShowNumberOfSubstructures = _chkShowNumberOfSubstructures.Checked;
 

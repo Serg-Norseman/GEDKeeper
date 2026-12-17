@@ -41,6 +41,12 @@ namespace GKUI.Forms
             fController.TreeDesignPage.ChangeSeparateDepth();
         }
 
+        void IOptionsDlg.UpdateAccordionCaptions()
+        {
+            // the dialog has no navigation accordion; the tab headers are bound
+            // to the page headers and update themselves
+        }
+
         void IOptionsDlg.UpdateCircleChartsOptions()
         {
             pageAncCircle.Options = fController.Options.CircleChartOptions;
@@ -69,10 +75,11 @@ namespace GKUI.Forms
                     break;
 
                 case 5: // pedigrees
-                case 6: // specials
-                case 7: // gedcom
-                case 8: // event types
-                case 9: // trees album
+                case 6: // family book
+                case 7: // specials
+                case 8: // gedcom
+                case 9: // event types
+                case 10: // trees album
                     break;
             }
         }
@@ -141,20 +148,25 @@ namespace GKUI.Forms
                     break;
 
                 case 6:
+                    // family book
+                    fController.FamilyBookPage.ResetDefaults();
+                    break;
+
+                case 7:
                     // specials
                     fController.SpecialsPage.ResetDefaults();
                     break;
 
-                case 7:
+                case 8:
                     // gedcom
                     fController.GEDCOMPage.ResetDefaults();
                     break;
 
-                case 8:
+                case 9:
                     // event types
                     break;
 
-                case 9:
+                case 10:
                     // trees album
                     fController.TreesAlbumPage.ResetDefaults();
                     break;

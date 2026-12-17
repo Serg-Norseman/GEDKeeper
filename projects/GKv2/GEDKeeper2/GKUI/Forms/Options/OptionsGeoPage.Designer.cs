@@ -65,7 +65,7 @@
             // lblGeoSearchCountry
             //
             this.lblGeoSearchCountry.AutoSize = true;
-            this.lblGeoSearchCountry.Location = new System.Drawing.Point(11, 34);
+            this.lblGeoSearchCountry.Location = new System.Drawing.Point(11, 36);
             this.lblGeoSearchCountry.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblGeoSearchCountry.Name = "lblGeoSearchCountry";
             this.lblGeoSearchCountry.Size = new System.Drawing.Size(216, 17);
@@ -78,7 +78,7 @@
             "Google",
             "Yandex",
             "OSM"});
-            this.cmbGeoSearchCountry.Location = new System.Drawing.Point(300, 34);
+            this.cmbGeoSearchCountry.Location = new System.Drawing.Point(300, 36);
             this.cmbGeoSearchCountry.Margin = new System.Windows.Forms.Padding(2);
             this.cmbGeoSearchCountry.Name = "cmbGeoSearchCountry";
             this.cmbGeoSearchCountry.Size = new System.Drawing.Size(138, 25);

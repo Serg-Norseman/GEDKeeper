@@ -37,6 +37,7 @@ namespace GKCore.Controllers
             SubstituteControl<ICheckBox>(view, "chkHighlightUnmarried");
             SubstituteControl<ICheckBox>(view, "chkAutoSortChildren");
             SubstituteControl<ICheckBox>(view, "chkAutoSortSpouses");
+            SubstituteControl<ICheckBox>(view, "chkAutoSortEvents");
             SubstituteControl<ICheckBox>(view, "chkShowNumberOfSubstructures");
 
             return view;

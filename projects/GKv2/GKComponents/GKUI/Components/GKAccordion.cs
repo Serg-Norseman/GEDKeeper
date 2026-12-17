@@ -66,6 +66,15 @@ namespace GKUI.Components
             Invalidate();
         }
 
+        /// <summary>
+        /// Repaints the owner-drawn captions after their texts have been updated
+        /// in place (e.g. after a language change).
+        /// </summary>
+        public void RefreshCaptions()
+        {
+            Invalidate();
+        }
+
         #region Public members
 
         public AccordionItem AddGroup(string text)

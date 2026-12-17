@@ -19,6 +19,7 @@
         private System.Windows.Forms.CheckBox chkKinship;
         private System.Windows.Forms.CheckBox chkMarriagesDates;
         private System.Windows.Forms.CheckBox chkMinimizingWidth;
+        private System.Windows.Forms.CheckBox chkMultipleSpouseLines;
         private System.Windows.Forms.CheckBox chkMourningEdges;
         private System.Windows.Forms.CheckBox chkName;
         private System.Windows.Forms.CheckBox chkOnlyLocality;
@@ -75,6 +76,7 @@
             this.chkDateDesignations = new System.Windows.Forms.CheckBox();
             this.chkMourningEdges = new System.Windows.Forms.CheckBox();
             this.chkUseAdditionalDates = new System.Windows.Forms.CheckBox();
+            this.chkMultipleSpouseLines = new System.Windows.Forms.CheckBox();
             this.panTreePersons.SuspendLayout();
             this.SuspendLayout();
             // pageTreePersons
@@ -126,6 +128,7 @@
             this.panTreePersons.Controls.Add(this.chkUseAdditionalDates);
             this.panTreePersons.Controls.Add(this.chkExtendedTree);
             this.panTreePersons.Controls.Add(this.chkUseInlineImagesInSvg);
+            this.panTreePersons.Controls.Add(this.chkMultipleSpouseLines);
             this.panTreePersons.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panTreePersons.Location = new System.Drawing.Point(0, 0);
             this.panTreePersons.Margin = new System.Windows.Forms.Padding(10);
@@ -507,6 +510,16 @@
             this.chkExtendedTree.Size = new System.Drawing.Size(600, 22);
             this.chkExtendedTree.TabIndex = 12;
             this.chkExtendedTree.Text = "chkExtendedTree";
+            //
+            // chkMultipleSpouseLines
+            //
+            this.chkMultipleSpouseLines.AutoSize = true;
+            this.chkMultipleSpouseLines.Location = new System.Drawing.Point(6, 902);
+            this.chkMultipleSpouseLines.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
+            this.chkMultipleSpouseLines.Name = "chkMultipleSpouseLines";
+            this.chkMultipleSpouseLines.Size = new System.Drawing.Size(600, 22);
+            this.chkMultipleSpouseLines.TabIndex = 12;
+            this.chkMultipleSpouseLines.Text = "chkMultipleSpouseLines";
             //
             this.ResumeLayout(false);
             this.panTreePersons.ResumeLayout(false);

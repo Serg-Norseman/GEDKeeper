@@ -3,6 +3,8 @@
     partial class OptionsNavigationPage
     {
         private System.Windows.Forms.CheckBox chkSAFByAllNames;
+        private System.Windows.Forms.CheckBox chkSourceFilterChecksEvents;
+        private System.Windows.Forms.CheckBox chkConvenientSourcesFormat;
         private System.Windows.Forms.CheckBox chkUseBirthDatesInPSF;
         private System.Windows.Forms.CheckBox chkUseSurnamesInPSF;
         private System.Windows.Forms.ComboBox cmbMatchPatternMethod;
@@ -11,6 +13,8 @@
         private void InitializeComponent()
         {
             this.chkSAFByAllNames = new System.Windows.Forms.CheckBox();
+            this.chkSourceFilterChecksEvents = new System.Windows.Forms.CheckBox();
+            this.chkConvenientSourcesFormat = new System.Windows.Forms.CheckBox();
             this.chkUseSurnamesInPSF = new System.Windows.Forms.CheckBox();
             this.chkUseBirthDatesInPSF = new System.Windows.Forms.CheckBox();
             this.lblMatchPatternMethod = new System.Windows.Forms.Label();
@@ -23,6 +27,8 @@
             this.Controls.Add(this.lblMatchPatternMethod);
             this.Controls.Add(this.cmbMatchPatternMethod);
             this.Controls.Add(this.chkSAFByAllNames);
+            this.Controls.Add(this.chkSourceFilterChecksEvents);
+            this.Controls.Add(this.chkConvenientSourcesFormat);
             this.Location = new System.Drawing.Point(4, 26);
             this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "pageNavigation";
@@ -78,6 +84,26 @@
             this.chkSAFByAllNames.Size = new System.Drawing.Size(600, 22);
             this.chkSAFByAllNames.TabIndex = 9;
             this.chkSAFByAllNames.Text = "chkSAFByAllNames";
+            //
+            // chkSourceFilterChecksEvents
+            //
+            this.chkSourceFilterChecksEvents.AutoSize = true;
+            this.chkSourceFilterChecksEvents.Location = new System.Drawing.Point(11, 132);
+            this.chkSourceFilterChecksEvents.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
+            this.chkSourceFilterChecksEvents.Name = "chkSourceFilterChecksEvents";
+            this.chkSourceFilterChecksEvents.Size = new System.Drawing.Size(600, 22);
+            this.chkSourceFilterChecksEvents.TabIndex = 10;
+            this.chkSourceFilterChecksEvents.Text = "chkSourceFilterChecksEvents";
+            //
+            // chkConvenientSourcesFormat
+            //
+            this.chkConvenientSourcesFormat.AutoSize = true;
+            this.chkConvenientSourcesFormat.Location = new System.Drawing.Point(11, 162);
+            this.chkConvenientSourcesFormat.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
+            this.chkConvenientSourcesFormat.Name = "chkConvenientSourcesFormat";
+            this.chkConvenientSourcesFormat.Size = new System.Drawing.Size(600, 22);
+            this.chkConvenientSourcesFormat.TabIndex = 11;
+            this.chkConvenientSourcesFormat.Text = "chkConvenientSourcesFormat";
             //
             this.ResumeLayout(false);
         }

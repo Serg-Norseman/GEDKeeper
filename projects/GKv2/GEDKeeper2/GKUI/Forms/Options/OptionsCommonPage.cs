@@ -6,6 +6,9 @@
  *  See LICENSE file in the project root for full license information.
  */
 
+using System;
+using GKCore.Controllers;
+
 namespace GKUI.Forms.Options
 {
     /// <summary>
@@ -16,6 +19,11 @@ namespace GKUI.Forms.Options
         public OptionsCommonPage()
         {
             InitializeComponent();
+        }
+
+        private void chkOtherOption_CheckedChanged(object sender, EventArgs e)
+        {
+            GetPageController<CommonPageController>()?.ChangeOtherOption();
         }
     }
 }

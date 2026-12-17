@@ -58,11 +58,13 @@ namespace GKCore.Controllers
             _lblMediaStoreDefault.Text = LangMan.LS(LSID.MediaStoreDefault);
 
             var combo = _cmbMediaStoreDefault;
+            var mediaStoreDefault = combo.GetSelectedTag<MediaStoreType>();
             combo.Clear();
             for (MediaStoreType mst = MediaStoreType.mstReference; mst <= MediaStoreType.mstURL; mst++) {
                 var storeType = GKData.GKStoreTypes[(int)mst];
                 combo.AddItem(LangMan.LS(storeType.Name), mst);
             }
+            combo.SetSelectedTag(mediaStoreDefault);
 
             _chkAllowDeleteMediaFileFromStgArc.Text = LangMan.LS(LSID.AllowDeleteMediaFileFromStgArc);
             _chkAllowDeleteMediaFileFromRefs.Text = LangMan.LS(LSID.AllowDeleteMediaFileFromRefs);

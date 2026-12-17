@@ -7,6 +7,7 @@
         private System.Windows.Forms.CheckBox chkDisplayFullFileName;
         private System.Windows.Forms.CheckBox chkKeepInfoPansOverallSize;
         private System.Windows.Forms.CheckBox chkLoadRecentFiles;
+        private System.Windows.Forms.CheckBox chkShowEventsOnlyAlive;
         private System.Windows.Forms.CheckBox chkShowOnStart;
         private System.Windows.Forms.CheckBox chkUseProxy;
         private System.Windows.Forms.ComboBox cmbCertaintyAlgorithm;
@@ -45,6 +46,7 @@
             this.chkDialogClosingWarn = new System.Windows.Forms.CheckBox();
             this.chkAutoCheckUpdates = new System.Windows.Forms.CheckBox();
             this.chkLoadRecentFiles = new System.Windows.Forms.CheckBox();
+            this.chkShowEventsOnlyAlive = new System.Windows.Forms.CheckBox();
             this.chkShowOnStart = new System.Windows.Forms.CheckBox();
             this.cmbLanguages = new System.Windows.Forms.ComboBox();
             this.lblChartWindowsShowMode = new System.Windows.Forms.Label();
@@ -222,6 +224,7 @@
             this.grpOther.Controls.Add(this.chkAutoCheckUpdates);
             this.grpOther.Controls.Add(this.chkLoadRecentFiles);
             this.grpOther.Controls.Add(this.chkShowOnStart);
+            this.grpOther.Controls.Add(this.chkShowEventsOnlyAlive);
             this.grpOther.Location = new System.Drawing.Point(11, 222);
             this.grpOther.Margin = new System.Windows.Forms.Padding(2);
             this.grpOther.Name = "grpOther";
@@ -234,7 +237,7 @@
             // chkKeepInfoPansOverallSize
             //
             this.chkKeepInfoPansOverallSize.AutoSize = true;
-            this.chkKeepInfoPansOverallSize.Location = new System.Drawing.Point(20, 223);
+            this.chkKeepInfoPansOverallSize.Location = new System.Drawing.Point(20, 254);
             this.chkKeepInfoPansOverallSize.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
             this.chkKeepInfoPansOverallSize.Name = "chkKeepInfoPansOverallSize";
             this.chkKeepInfoPansOverallSize.Size = new System.Drawing.Size(600, 22);
@@ -244,7 +247,7 @@
             // lblChartWindowsShowMode
             //
             this.lblChartWindowsShowMode.AutoSize = true;
-            this.lblChartWindowsShowMode.Location = new System.Drawing.Point(20, 192);
+            this.lblChartWindowsShowMode.Location = new System.Drawing.Point(20, 223);
             this.lblChartWindowsShowMode.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
             this.lblChartWindowsShowMode.Name = "lblChartWindowsShowMode";
             this.lblChartWindowsShowMode.Size = new System.Drawing.Size(300, 22);
@@ -254,7 +257,7 @@
             // cmbChartWindowsShowMode
             //
             this.cmbChartWindowsShowMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbChartWindowsShowMode.Location = new System.Drawing.Point(300, 189);
+            this.cmbChartWindowsShowMode.Location = new System.Drawing.Point(300, 220);
             this.cmbChartWindowsShowMode.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
             this.cmbChartWindowsShowMode.Name = "cmbChartWindowsShowMode";
             this.cmbChartWindowsShowMode.Size = new System.Drawing.Size(220, 22);
@@ -264,7 +267,7 @@
             // chkDisplayFullFileName
             //
             this.chkDisplayFullFileName.AutoSize = true;
-            this.chkDisplayFullFileName.Location = new System.Drawing.Point(20, 161);
+            this.chkDisplayFullFileName.Location = new System.Drawing.Point(20, 192);
             this.chkDisplayFullFileName.Margin = new System.Windows.Forms.Padding(10, 10, 10, 0);
             this.chkDisplayFullFileName.Name = "chkDisplayFullFileName";
             this.chkDisplayFullFileName.Size = new System.Drawing.Size(166, 21);
@@ -274,17 +277,27 @@
             // chkDialogClosingWarn
             //
             this.chkDialogClosingWarn.AutoSize = true;
-            this.chkDialogClosingWarn.Location = new System.Drawing.Point(20, 130);
+            this.chkDialogClosingWarn.Location = new System.Drawing.Point(20, 161);
             this.chkDialogClosingWarn.Margin = new System.Windows.Forms.Padding(10, 10, 10, 0);
             this.chkDialogClosingWarn.Name = "chkDialogClosingWarn";
             this.chkDialogClosingWarn.Size = new System.Drawing.Size(166, 21);
             this.chkDialogClosingWarn.TabIndex = 9;
             this.chkDialogClosingWarn.Text = "chkDialogClosingWarn";
             //
+            // chkShowEventsOnlyAlive
+            //
+            this.chkShowEventsOnlyAlive.AutoSize = true;
+            this.chkShowEventsOnlyAlive.Location = new System.Drawing.Point(40, 99);
+            this.chkShowEventsOnlyAlive.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
+            this.chkShowEventsOnlyAlive.Name = "chkShowEventsOnlyAlive";
+            this.chkShowEventsOnlyAlive.Size = new System.Drawing.Size(349, 21);
+            this.chkShowEventsOnlyAlive.TabIndex = 10;
+            this.chkShowEventsOnlyAlive.Text = "chkShowEventsOnlyAlive";
+            //
             // chkAutoCheckUpdates
             //
             this.chkAutoCheckUpdates.AutoSize = true;
-            this.chkAutoCheckUpdates.Location = new System.Drawing.Point(20, 99);
+            this.chkAutoCheckUpdates.Location = new System.Drawing.Point(20, 130);
             this.chkAutoCheckUpdates.Margin = new System.Windows.Forms.Padding(10, 10, 10, 0);
             this.chkAutoCheckUpdates.Name = "chkAutoCheckUpdates";
             this.chkAutoCheckUpdates.Size = new System.Drawing.Size(169, 21);
@@ -310,6 +323,7 @@
             this.chkShowOnStart.Size = new System.Drawing.Size(134, 21);
             this.chkShowOnStart.TabIndex = 0;
             this.chkShowOnStart.Text = "chkShowOnStart";
+            this.chkShowOnStart.CheckedChanged += new System.EventHandler(this.chkOtherOption_CheckedChanged);
             //
             this.ResumeLayout(false);
             this.PerformLayout();

@@ -13,7 +13,8 @@
                 <StackLayout Orientation="Vertical" Spacing="4">
 
                     <comcom:CheckBox x:Name="chkLoadRecentFiles" />
-                    <comcom:CheckBox x:Name="chkShowOnStart" />
+                    <comcom:CheckBox x:Name="chkShowOnStart" CheckChanged="chkOtherOption_CheckedChanged" />
+                    <comcom:CheckBox x:Name="chkShowEventsOnlyAlive" Margin="20,0,0,0" />
                     <comcom:CheckBox x:Name="chkAutoCheckUpdates" />
                     <comcom:CheckBox x:Name="chkDialogClosingWarn" />
 

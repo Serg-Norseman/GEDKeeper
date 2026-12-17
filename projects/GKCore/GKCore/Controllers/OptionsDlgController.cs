@@ -20,14 +20,11 @@ namespace GKCore.Controllers
     {
         // Note: fields are not created for controls absent in the GKv2 or GKvX forms,
         // they are accessed by string name:
-        //   only GKv3 (Feature.DesktopV3): chkAutoSortEvents, chkConvenientSourcesFormat, chkFBIncludeEvents,
-        //   chkFBIncludeFamilyEvents, chkFBIncludeNotes, chkFBMergeNotes, chkMultipleSpouseLines,
-        //   chkShowEventsOnlyAlive, chkSortEvents, chkSourceFilterChecksEvents, pageFamilyBook, pageReports
         //   absent in GKv3 (groups are dissolved into the left category list): pageCommon, pageUIView,
         //   pageCharts, pageTreeChart
         //   absent in GKvX: btnExtBackupFolderChoose, chkDisplayFullFileName, chkExtBackupEnabled,
         //   chkOverrideThemesFont, lblChartFontTitle, lblExtBackupFolder, lblUIFont, lblUIFontTitle,
-        //   lvPlugins, pageComBackup, pageComOther, pageNames, pagePlugins, txtExtBackupFolder
+        //   lvPlugins, pagePlugins, txtExtBackupFolder
         #region Design components
 #pragma warning disable CS0649, IDE0044
 
@@ -206,6 +203,16 @@ namespace GKCore.Controllers
         {
             await fCommonPage.AcceptLanguage();
             SetLocale();
+
+            // re-localize the contents of the allocated pages: their captions are
+            // localized by the page controllers, but only once at Init
+            foreach (var page in fPageControllers) {
+                page.SetLocale();
+            }
+
+            // the navigation captions (accordion) mirror the page captions captured at build time
+            fView.UpdateAccordionCaptions();
+
             fEventTypesPage.UpdateView();
         }
 
@@ -297,11 +304,6 @@ namespace GKCore.Controllers
             _pageNavigation.Text = LangMan.LS(LSID.Navigation);
 
             _pageGeo.Text = LangMan.LS(LSID.LocationsAndMaps);
-
-            // Reports
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ITabPage>("pagePedigree").Text = LangMan.LS(LSID.Reports);
-            }
 
             // Pedigree
             _pagePedigree.Text = LangMan.LS(LSID.Pedigrees);

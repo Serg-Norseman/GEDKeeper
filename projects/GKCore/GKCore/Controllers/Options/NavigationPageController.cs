@@ -16,8 +16,6 @@ namespace GKCore.Controllers
 {
     /// <summary>
     /// Page controller of the options dialog (pageNavigation).
-    /// The controls `chkSourceFilterChecksEvents` and `chkConvenientSourcesFormat`
-    /// exist only in GKv3 — they are string-kept.
     /// </summary>
     public sealed class NavigationPageController : OptionsPageController
     {
@@ -29,6 +27,8 @@ namespace GKCore.Controllers
         private ILabel _lblMatchPatternMethod;
         private IComboBox _cmbMatchPatternMethod;
         private ICheckBox _chkSAFByAllNames;
+        private ICheckBox _chkSourceFilterChecksEvents;
+        private ICheckBox _chkConvenientSourcesFormat;
 
 #pragma warning restore CS0649, IDE0044
         #endregion
@@ -48,11 +48,8 @@ namespace GKCore.Controllers
             _chkUseBirthDatesInPSF.Text = LangMan.LS(LSID.UseBirthDatesInPersonSelectionFilter);
             _lblMatchPatternMethod.Text = LangMan.LS(LSID.MatchPatternMethod);
             _chkSAFByAllNames.Text = LangMan.LS(LSID.SearchAndFilterByAllNames);
-
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkSourceFilterChecksEvents").Text = LangMan.LS(LSID.SourceFilteringAlsoChecksEvents);
-                GetControl<ICheckBox>("chkConvenientSourcesFormat").Text = LangMan.LS(LSID.ConvenientSourcesFormat);
-            }
+            _chkSourceFilterChecksEvents.Text = LangMan.LS(LSID.SourceFilteringAlsoChecksEvents);
+            _chkConvenientSourcesFormat.Text = LangMan.LS(LSID.ConvenientSourcesFormat);
         }
 
         public override void UpdateView()
@@ -68,11 +65,8 @@ namespace GKCore.Controllers
             combo.SetSelectedTag(fOptions.MatchPatternMethod);
 
             _chkSAFByAllNames.Checked = fOptions.SearchAndFilterByAllNames;
-
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkSourceFilterChecksEvents").Checked = fOptions.SourceFilterChecksEvents;
-                GetControl<ICheckBox>("chkConvenientSourcesFormat").Checked = fOptions.ConvenientSourcesFormat;
-            }
+            _chkSourceFilterChecksEvents.Checked = fOptions.SourceFilterChecksEvents;
+            _chkConvenientSourcesFormat.Checked = fOptions.ConvenientSourcesFormat;
         }
 
         public override void AcceptChanges()
@@ -81,11 +75,8 @@ namespace GKCore.Controllers
             fOptions.UseBirthDatesInPersonSelectionFilter = _chkUseBirthDatesInPSF.Checked;
             fOptions.MatchPatternMethod = _cmbMatchPatternMethod.GetSelectedTag<MatchPatternMethod>();
             fOptions.SearchAndFilterByAllNames = _chkSAFByAllNames.Checked;
-
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                fOptions.SourceFilterChecksEvents = GetControl<ICheckBox>("chkSourceFilterChecksEvents").Checked;
-                fOptions.ConvenientSourcesFormat = GetControl<ICheckBox>("chkConvenientSourcesFormat").Checked;
-            }
+            fOptions.SourceFilterChecksEvents = _chkSourceFilterChecksEvents.Checked;
+            fOptions.ConvenientSourcesFormat = _chkConvenientSourcesFormat.Checked;
         }
 
         public override void ResetDefaults()

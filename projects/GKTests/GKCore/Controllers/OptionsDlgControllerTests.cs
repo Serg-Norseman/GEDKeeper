@@ -432,7 +432,6 @@ namespace GKCore.Controllers
             SubstituteControl<ITabPage>(view, "pageFamilyBook");
             SubstituteControl<ITabPage>(view, "pageNames");
             SubstituteControl<ITabPage>(view, "pagePlugins");
-            SubstituteControl<ITabPage>(view, "pageReports");
             SubstituteControl<ITabPage>(view, "pageTreesAlbum");
             SubstituteControl<ITextBox>(view, "txtExtBackupFolder");
 

@@ -16,8 +16,7 @@ namespace GKCore.Controllers
 {
     /// <summary>
     /// Page controller of the options dialog (pageComOther).
-    /// The controls `chkShowEventsOnlyAlive` (GKv3 only) and `chkDisplayFullFileName`
-    /// (absent in GKvX) are string-kept.
+    /// The control `chkDisplayFullFileName` (absent in GKvX) is string-kept.
     /// </summary>
     public sealed class CommonPageController : OptionsPageController
     {
@@ -36,6 +35,7 @@ namespace GKCore.Controllers
         private ITextBox _txtProxyPass;
         private IGroupBox _grpOther;
         private ICheckBox _chkShowOnStart;
+        private ICheckBox _chkShowEventsOnlyAlive;
         private ICheckBox _chkLoadRecentFiles;
         private ICheckBox _chkAutoCheckUpdates;
         private ICheckBox _chkDialogClosingWarn;
@@ -81,9 +81,7 @@ namespace GKCore.Controllers
 
             _grpOther.Text = LangMan.LS(LSID.Other);
             _chkShowOnStart.Text = LangMan.LS(LSID.StartupTips);
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkShowEventsOnlyAlive").Text = LangMan.LS(LSID.ShowEventsOnlyAlive);
-            }
+            _chkShowEventsOnlyAlive.Text = LangMan.LS(LSID.ShowEventsOnlyAlive);
 
             _chkLoadRecentFiles.Text = LangMan.LS(LSID.LoadRecentFiles);
             _chkAutoCheckUpdates.Text = LangMan.LS(LSID.AutoCheckUpdates);
@@ -95,20 +93,24 @@ namespace GKCore.Controllers
 
             if (!IsTerm) {
                 _lblChartWindowsShowMode.Text = LangMan.LS(LSID.ChartWindowsShowMode);
+                var chartWinMode = _cmbChartWindowsShowMode.GetSelectedTag<ChartWindowsShowMode>();
                 _cmbChartWindowsShowMode.Clear();
                 for (ChartWindowsShowMode cwsm = ChartWindowsShowMode.Default; cwsm <= ChartWindowsShowMode.RightHalf; cwsm++) {
                     _cmbChartWindowsShowMode.AddItem(LangMan.LS(GKData.ChartWindowsShowModes[(int)cwsm]), cwsm);
                 }
+                _cmbChartWindowsShowMode.SetSelectedTag(chartWinMode);
             }
 
             _chkKeepInfoPansOverallSize.Text = LangMan.LS(LSID.KeepInfoPansOverallSize);
 
             _lblLanguage.Text = LangMan.LS(LSID.Language);
             _lblCertaintyAlgorithm.Text = LangMan.LS(LSID.CertaintyAlgorithm);
+            var certaintyAlgorithm = _cmbCertaintyAlgorithm.GetSelectedTag<CertaintyAlgorithm>();
             _cmbCertaintyAlgorithm.Clear();
             for (var ca = CertaintyAlgorithm.WeightedAverage; ca <= CertaintyAlgorithm.Maximum; ca++) {
                 _cmbCertaintyAlgorithm.AddItem(LangMan.LS(GKData.CertaintyAlgorithms[(int)ca].Name), ca);
             }
+            _cmbCertaintyAlgorithm.SetSelectedTag(certaintyAlgorithm);
         }
 
         public void UpdateProxyOptions()
@@ -133,9 +135,7 @@ namespace GKCore.Controllers
             var isMobile = AppHost.Instance.HasFeatureSupport(Feature.Mobile);
 
             _chkShowOnStart.Checked = fOptions.ShowTips;
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkShowEventsOnlyAlive").Checked = fOptions.ShowTipsOnlyAlive;
-            }
+            _chkShowEventsOnlyAlive.Checked = fOptions.ShowTipsOnlyAlive;
 
             var hasRecentFilesLoad = AppHost.Instance.HasFeatureSupport(Feature.RecentFilesLoad);
             _chkLoadRecentFiles.Checked = fOptions.LoadRecentFiles && hasRecentFilesLoad;
@@ -173,10 +173,7 @@ namespace GKCore.Controllers
 
         public void ChangeOtherOption()
         {
-            bool tips = _chkShowOnStart.Checked;
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                GetControl<ICheckBox>("chkShowEventsOnlyAlive").Enabled = tips;
-            }
+            _chkShowEventsOnlyAlive.Enabled = _chkShowOnStart.Checked;
         }
 
         public async Task AcceptLanguage()
@@ -208,9 +205,7 @@ namespace GKCore.Controllers
             }
 
             fOptions.ShowTips = _chkShowOnStart.Checked;
-            if (AppHost.Instance.HasFeatureSupport(Feature.DesktopV3)) {
-                fOptions.ShowTipsOnlyAlive = GetControl<ICheckBox>("chkShowEventsOnlyAlive").Checked;
-            }
+            fOptions.ShowTipsOnlyAlive = _chkShowEventsOnlyAlive.Checked;
 
             fOptions.LoadRecentFiles = _chkLoadRecentFiles.Checked;
             fOptions.AutoCheckUpdates = _chkAutoCheckUpdates.Checked;

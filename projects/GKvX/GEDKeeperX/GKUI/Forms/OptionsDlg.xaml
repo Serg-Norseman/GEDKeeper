@@ -70,6 +70,8 @@
 
                 <opt:OptionsPedigreePage x:Name="pagePedigree" />
 
+                <opt:OptionsFamilyBookPage x:Name="pageFamilyBook" />
+
                 <opt:OptionsSpecialsPage x:Name="pageSpecials" />
 
                 <opt:OptionsGEDCOMPage x:Name="pageGEDCOM" />
