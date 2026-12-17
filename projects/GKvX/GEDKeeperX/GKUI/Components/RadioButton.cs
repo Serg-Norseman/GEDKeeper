@@ -8,7 +8,7 @@ namespace GKUI.Components
         private readonly Microsoft.Maui.Controls.RadioButton _nativeRadioButton;
         private readonly Label _label;
         private readonly HorizontalStackLayout _layout;
-        private LabelPosition _textPosition = LabelPosition.Before;
+        private LabelPosition _textPosition = LabelPosition.After;
 
         public LabelPosition LabelPosition
         {
