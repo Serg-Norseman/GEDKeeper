@@ -56,10 +56,17 @@ namespace GKCore.Export
                     InternalGenerate();
                     result = true;
                 } finally {
-                    fWriter.EndWrite();
+                    try {
+                        fWriter.EndWrite();
+                    } catch (Exception exEnd) {
+                        // the closing must not mask the original generation exception
+                        Logger.WriteError("ReportExporter.Generate()[EndWrite]", exEnd);
+                        result = false;
+                    }
                 }
             } catch (Exception ex) {
                 Logger.WriteError("ReportExporter.Generate()", ex);
+                result = false;
             }
 
             return result;

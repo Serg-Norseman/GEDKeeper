@@ -352,9 +352,9 @@ namespace GKCore.Controllers
                 GDMRecordType rt = GetSelectedRecordType();
 
                 GDMRecord record = await BaseController.AddRecord(fView, fView, rt, null);
-                if (record != null) {
-                    UpdateChangedRecords(record);
-                }
+
+                // Unconditionally: see EditRecord (deferred transition record).
+                UpdateChangedRecords(record);
             } catch (Exception ex) {
                 Logger.WriteError("BaseWinController.AddRecord()", ex);
             }
@@ -364,9 +364,14 @@ namespace GKCore.Controllers
         {
             try {
                 GDMRecord record = GetSelectedRecordEx();
-                if (record != null && await BaseController.EditRecord(fView, fView, record)) {
-                    UpdateChangedRecords(null);
+                if (record != null) {
+                    await BaseController.EditRecord(fView, fView, record);
                 }
+
+                // Must be unconditional: UpdateChangedRecords also applies a
+                // deferred transition from JumpToRecord, whose dialog closes
+                // with a 'false' result (so `edited` is not a valid filter here).
+                UpdateChangedRecords(record);
             } catch (Exception ex) {
                 Logger.WriteError("BaseWinController.EditRecord()", ex);
             }

@@ -67,7 +67,8 @@ namespace GKCore.Charts
                 depth = fChart.DepthLimitDescendants;
             }
 
-            fThumbPos = (depth >= -1) ? depth - 1 : 9;
+            // depth is -1 (unlimited) or 1..N; the 9th segment means "unlimited"
+            fThumbPos = (depth > 0) ? depth - 1 : 9;
         }
 
         private int GetDepthLimit()

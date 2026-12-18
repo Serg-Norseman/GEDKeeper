@@ -83,17 +83,16 @@ namespace GKUI.Platform
             return new ExtSizeF(size.Width, size.Height);
         }
 
-        private static RectangleF fSharedRect = new RectangleF(0, 0, float.MaxValue, float.MaxValue);
-
         public override void DrawString(string text, IFont font, IBrush brush, float x, float y)
         {
             Brush sdBrush = ((BrushHandler)brush).Handle;
             Font sdFnt = ((FontHandler)font).Handle;
 
-            // to eliminate costs associated with FormattedText and RectangleF
-            fSharedRect.Left = x;
-            fSharedRect.Top = y;
-            fCanvas.DrawText(sdFnt, sdBrush, fSharedRect, text, FormattedTextWrapMode.None, FormattedTextAlignment.Left, FormattedTextTrimming.None);
+            // Note: the (x, y) overload is intentional: it draws via a direct Pango
+            // layout without FormattedText and works with off-screen graphics that
+            // have no Pango context (chart snapshots on Gtk); the rect/options
+            // overload creates FormattedText and NREs there.
+            fCanvas.DrawText(sdFnt, sdBrush, x, y, text);
         }
 
         public override void DrawLine(IPen pen, float x1, float y1, float x2, float y2)

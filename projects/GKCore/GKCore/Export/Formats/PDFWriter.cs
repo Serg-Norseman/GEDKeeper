@@ -90,6 +90,9 @@ namespace GKCore.Export.Formats
         private Document fDocument;
         private bool fMulticolumns;
         private PdfWriter fPdfWriter;
+        // owned by this writer: iText only flushes it (CloseStream=false),
+        // the deterministic closing is here, in EndWrite()/Dispose()
+        private FileStream fStream;
         private readonly PDFPageSize fPredefPage;
         private itTable fTable;
         private readonly Stack<ITextElementArray> fStack;
@@ -110,7 +113,12 @@ namespace GKCore.Export.Formats
         protected override void Dispose(bool disposing)
         {
             if (disposing) {
-                if (fDocument != null) fDocument.Dispose();
+                try {
+                    if (fDocument != null) fDocument.Dispose();
+                } catch (Exception ex) {
+                    Logger.WriteError("PDFWriter.Dispose()", ex);
+                }
+                CloseStream();
             }
             base.Dispose(disposing);
         }
@@ -185,19 +193,43 @@ namespace GKCore.Export.Formats
 
             itRectangle pageRect = !fAlbumPage ? pageSize : pageSize.Rotate();
 
-            fDocument = new Document(pageRect, fMargins.Left, fMargins.Right, fMargins.Top, fMargins.Bottom);
-            fPdfWriter = PdfWriter.GetInstance(fDocument, new FileStream(fFileName, FileMode.Create, FileAccess.Write));
+            try {
+                fStream = new FileStream(fFileName, FileMode.Create, FileAccess.Write);
+                fDocument = new Document(pageRect, fMargins.Left, fMargins.Right, fMargins.Top, fMargins.Bottom);
+                fPdfWriter = PdfWriter.GetInstance(fDocument, fStream);
+                fPdfWriter.CloseStream = false; // the stream is closed by this writer, see CloseStream()
 
-            fDocument.AddTitle(fDocumentTitle);
-            fDocument.AddSubject("");
-            fDocument.AddAuthor("");
-            fDocument.AddCreator(GKData.APP_TITLE);
-            fDocument.Open();
+                fDocument.AddTitle(fDocumentTitle);
+                fDocument.AddSubject("");
+                fDocument.AddAuthor("");
+                fDocument.AddCreator(GKData.APP_TITLE);
+                fDocument.Open();
+            } catch {
+                // don't leak the file handle when the setup fails after opening
+                CloseStream();
+                throw;
+            }
         }
 
         public override void EndWrite()
         {
-            fDocument.Close();
+            try {
+                if (fDocument != null) fDocument.Close();
+            } finally {
+                CloseStream();
+            }
+        }
+
+        private void CloseStream()
+        {
+            if (fStream != null) {
+                try {
+                    fStream.Dispose();
+                } catch (Exception ex) {
+                    Logger.WriteError("PDFWriter.CloseStream()", ex);
+                }
+                fStream = null;
+            }
         }
 
         public override void EnablePageNumbers()

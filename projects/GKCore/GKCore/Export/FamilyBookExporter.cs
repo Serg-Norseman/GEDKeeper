@@ -98,7 +98,12 @@ namespace GKCore.Export
         protected override void InternalGenerate()
         {
             try {
-                PrepareData();
+                // index building is moved off the UI thread: on large bases it
+                // takes a while, and the UI thread only serves the progress dialog
+                AppHost.Instance.ExecuteWork((controller) => {
+                    PrepareData(controller);
+                });
+
                 bool hasContent = mainIndex.Count > 0;
                 bool hasIndexes = BookCatalogs.Any(x => x.Index != null && x.Index.Count > 0);
 
@@ -158,25 +163,40 @@ namespace GKCore.Export
                     fWriter.NewLine();
 
                     fWriter.BeginMulticolumns(3, 10f);
-                    char sym = '!';
-                    int num = mainIndex.Count;
-                    for (int i = 0; i < num; i++) {
-                        string text = mainIndex[i];
-                        GDMIndividualRecord iRec = mainIndex.GetObject(i) as GDMIndividualRecord;
 
-                        char isym = (string.IsNullOrEmpty(text)) ? '?' : text[0];
-                        if ((isym >= 'A' && isym <= 'Z') || (isym >= 'А' && isym <= 'Я')) {
-                            if (sym != isym) {
-                                fWriter.AddParagraph("" + isym, fSymFont, TextAlignment.taCenter);
-                                fWriter.NewLine();
-                                sym = isym;
+                    // the person pipeline is moved off the UI thread: on large bases it
+                    // takes minutes, and the UI thread only serves the progress dialog
+                    // here (same pattern as TreesAlbumExporter)
+                    AppHost.Instance.ExecuteWork((controller) => {
+                        controller.Begin(LangMan.LS(LSID.PersonalRecords), mainIndex.Count);
+
+                        char sym = '!';
+                        int num = mainIndex.Count;
+                        for (int i = 0; i < num; i++) {
+                            string text = mainIndex[i];
+                            GDMIndividualRecord iRec = mainIndex.GetObject(i) as GDMIndividualRecord;
+
+                            controller.SetText(text);
+
+                            char isym = (string.IsNullOrEmpty(text)) ? '?' : text[0];
+                            if ((isym >= 'A' && isym <= 'Z') || (isym >= 'А' && isym <= 'Я')) {
+                                if (sym != isym) {
+                                    fWriter.AddParagraph("" + isym, fSymFont, TextAlignment.taCenter);
+                                    fWriter.NewLine();
+                                    sym = isym;
+                                }
                             }
+
+                            ExposePerson(iRec, text);
+
+                            fWriter.NewLine();
+
+                            controller.StepTo(i + 1);
                         }
 
-                        ExposePerson(iRec, text);
+                        controller.End();
+                    });
 
-                        fWriter.NewLine();
-                    }
                     fWriter.EndMulticolumns();
                 }
 
@@ -210,7 +230,7 @@ namespace GKCore.Export
         /// Only collects data on people and their events for indexes.
         /// It does not prepare data for displaying people's events.
         /// </summary>
-        private void PrepareData()
+        private void PrepareData(IProgressController progress)
         {
             mainIndex = new StringList();
             byIndex = new StringList();
@@ -218,14 +238,17 @@ namespace GKCore.Export
 
             bpIndex = new StringList();
             dpIndex = new StringList();
-            
+
             deathCauses = new StringList();
             occuIndex = new StringList();
             reliIndex = new StringList();
             sourcesIndex = new StringList();
-            
+
+            progress.Begin(LangMan.LS(LSID.FamilyBook), fTree.RecordsCount);
+
             var iEnum = fTree.GetEnumerator<GDMIndividualRecord>();
             GDMIndividualRecord iRec;
+            int procNum = 0;
             while (iEnum.MoveNext(out iRec)) {
                 string text = GKUtils.GetNameString(iRec, true, false);
                 string st;
@@ -279,7 +302,12 @@ namespace GKCore.Export
                         st = sourceRec.Title.Lines.Text;
                     PrepareSpecIndex(sourcesIndex, st, iRec);
                 }
+
+                procNum += 1;
+                progress.StepTo(procNum);
             }
+
+            progress.End();
 
             mainIndex.Sort();
 

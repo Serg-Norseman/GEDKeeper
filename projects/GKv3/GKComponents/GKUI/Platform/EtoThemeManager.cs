@@ -189,10 +189,13 @@ namespace GKUI.Themes
                 GKData.HighlightUnmarriedColor = GetThemeColor(fCurrentTheme, ThemeElement.HighlightUnmarriedIndi).ToArgb();
                 GKData.HighlightInaccessibleFiles = GetThemeColor(fCurrentTheme, ThemeElement.HighlightInaccessibleFiles).ToArgb();
 
-                if (fCachedFont != null) {
-                    fCachedFont.Dispose();
-                    fCachedFont = null;
-                }
+                // Note: do not dispose the old cached font here. It is assigned as the
+                // font of the controls of all open windows; disposing it immediately
+                // makes their paints throw ObjectDisposedException (e.g. HyperView
+                // logs "Cannot access a disposed object: Eto.Drawing.Font" after a
+                // theme switch). The old object is left to the GC finalizer instead;
+                // the bounded cost is one font object per theme switch.
+                fCachedFont = null;
 
                 DefineFont(out string themeFont, out float themeFontSize);
                 // FIXME: OS specifics

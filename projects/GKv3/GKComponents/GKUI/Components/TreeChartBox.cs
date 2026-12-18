@@ -604,6 +604,7 @@ namespace GKUI.Components
         protected override void OnMouseDown(MouseEventArgs e)
         {
             Point evtPt = new Point(e.Location);
+            var ctlPoint = GetControlRelativeLocation(e.Location, e.Buttons != MouseButtons.None);
             fMouseX = evtPt.X;
             fMouseY = evtPt.Y;
 
@@ -628,7 +629,7 @@ namespace GKUI.Components
                     break;
 
                 case ChartControlMode.ControlsVisible:
-                    fTreeControls.MouseDown(evtPt.X, evtPt.Y);
+                    fTreeControls.MouseDown((int)ctlPoint.X, (int)ctlPoint.Y);
                     break;
             }
 
@@ -639,6 +640,7 @@ namespace GKUI.Components
         protected override void OnMouseMove(MouseEventArgs e)
         {
             Point evtPt = new Point(e.Location);
+            var ctlPoint = GetControlRelativeLocation(e.Location, e.Buttons != MouseButtons.None);
 
             switch (fMode) {
                 case ChartControlMode.Default:
@@ -651,13 +653,13 @@ namespace GKUI.Components
                         SetHighlight(null);
 
                         if (GlobalOptions.Instance.TreeChartOptions.UseExtraControls) {
-                            ITreeControl ctl = fTreeControls.Contains(evtPt.X, evtPt.Y);
+                            ITreeControl ctl = fTreeControls.Contains((int)ctlPoint.X, (int)ctlPoint.Y);
 
                             if (ctl != null) {
                                 fMode = ChartControlMode.ControlsVisible;
                                 ctl.UpdateState();
                                 ctl.Visible = true;
-                                ctl.MouseMove(evtPt.X, evtPt.Y);
+                                ctl.MouseMove((int)ctlPoint.X, (int)ctlPoint.Y);
                                 fActiveControl = ctl;
 
                                 //pt = new Point(pt.X + Left, pt.Y + Top);
@@ -678,14 +680,14 @@ namespace GKUI.Components
 
                 case ChartControlMode.ControlsVisible:
                     if (fActiveControl != null) {
-                        if (!(fActiveControl.Contains(evtPt.X, evtPt.Y) || fActiveControl.MouseCaptured)) {
+                        if (!(fActiveControl.Contains((int)ctlPoint.X, (int)ctlPoint.Y) || fActiveControl.MouseCaptured)) {
                             fMode = ChartControlMode.Default;
                             fActiveControl.Visible = false;
                             //fToolTip.Hide(this);
                             ToolTip = "";
                             fActiveControl = null;
                         } else {
-                            fActiveControl.MouseMove(evtPt.X, evtPt.Y);
+                            fActiveControl.MouseMove((int)ctlPoint.X, (int)ctlPoint.Y);
                         }
                     }
                     break;
@@ -741,7 +743,7 @@ namespace GKUI.Components
                     break;
 
                 case ChartControlMode.ControlsVisible:
-                    fTreeControls.MouseUp(evtPt.X, evtPt.Y);
+                    fTreeControls.MouseUp((int)ctlPoint.X, (int)ctlPoint.Y);
                     break;
             }
 

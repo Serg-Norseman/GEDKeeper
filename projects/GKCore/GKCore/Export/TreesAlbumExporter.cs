@@ -158,7 +158,6 @@ namespace GKCore.Export
                 chartOptions.ShowPlaces = false;
 
                 var treeBox = AppHost.Container.Resolve<ITreeChart>();
-                treeBox.SetRenderer(fRenderer);
                 treeBox.Base = fBase;
                 treeBox.Options = chartOptions;
                 treeBox.Height = (int)pageHeight;
@@ -173,22 +172,40 @@ namespace GKCore.Export
 
                 SortHelper.QuickSort(fPatList, PatriarchsCompare);
 
-                // phase A: rendering of fragments into the separate templates
-                for (int i = 0, num = fPatList.Count; i < num; i++) {
-                    var patriarch = fPatList[i].IRec;
+                // the fragment pipeline is moved off the UI thread: on large bases it
+                // takes minutes, and the UI thread only serves the progress dialog here
+                AppHost.Instance.ExecuteWork((controller) => {
+                    // Note: the renderer must be set here, on the worker thread, not on
+                    // the UI one: InitSigns() creates all the model images (person signs,
+                    // service glyphs), and WPF bitmaps are thread-affine, so they have to
+                    // be owned by the rendering thread (otherwise PDFRenderer.ConvertImage
+                    // fails with VerifyAccess errors).
+                    treeBox.SetRenderer(fRenderer);
 
-                    fIndiQueue.Clear();
-                    fIndiQueue.Enqueue(new IndiObj(patriarch, TreeChartKind.ckDescendants));
+                    controller.Begin(LangMan.LS(LSID.TreesAlbum), fPatList.Count);
 
-                    while (fIndiQueue.Count > 0) {
-                        TryRenderTreeSlice(treeBox, treeModel, chartOptions, patriarch);
+                    // phase A: rendering of fragments into the separate templates
+                    for (int i = 0, num = fPatList.Count; i < num; i++) {
+                        var patriarch = fPatList[i].IRec;
+                        controller.SetText(patriarch.XRef);
+
+                        fIndiQueue.Clear();
+                        fIndiQueue.Enqueue(new IndiObj(patriarch, TreeChartKind.ckDescendants));
+
+                        while (fIndiQueue.Count > 0) {
+                            TryRenderTreeSlice(treeBox, treeModel, chartOptions, patriarch);
+                        }
+
+                        controller.StepTo(i + 1);
                     }
-                }
 
-                // phase B: the packing of fragments into the pages is performed while rendering
+                    // phase B: the packing of fragments into the pages is performed while rendering
 
-                // phase C: stamping of the templates and labels onto the pages
-                WritePages(treeBox);
+                    // phase C: stamping of the templates and labels onto the pages
+                    WritePages(treeBox);
+
+                    controller.End();
+                });
             } catch (Exception ex) {
                 Logger.WriteError("TreesAlbumExporter.InternalGenerate()", ex);
                 throw;
@@ -307,7 +324,11 @@ namespace GKCore.Export
                 treeModel.DepthLimitAncestors = depthLimit;
                 treeModel.DepthLimitDescendants = depthLimit;
                 treeModel.Scale = scaleFactor;
-                treeBox.GenChart(indi.IRec, indi.TreeKind, false);
+                // the model is driven directly, bypassing treeBox.GenChart(): the control
+                // method performs widget updates (invalidation, scroll sizes) that are
+                // useless for an offscreen chart and unsafe from the worker thread
+                treeModel.GenChart(indi.IRec, indi.TreeKind);
+                treeModel.RecalcChart();
                 tries += 1;
 
                 ExtSize imageSize = treeBox.GetImageSize();
@@ -356,7 +377,8 @@ namespace GKCore.Export
             treeModel.DepthLimitAncestors = bestDepth;
             treeModel.DepthLimitDescendants = bestDepth;
             treeModel.Scale = bestScale;
-            treeBox.GenChart(indi.IRec, indi.TreeKind, false);
+            treeModel.GenChart(indi.IRec, indi.TreeKind);
+            treeModel.RecalcChart();
 
             return treeBox.GetImageSize();
         }

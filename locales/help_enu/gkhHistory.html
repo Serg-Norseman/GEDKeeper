@@ -12,6 +12,14 @@
 
     <p><b>??.12.2026 [v2.41.0 &amp; v3.17.0]</b></p>
     <ul>
+        <li>Fixed a critical crash on Linux (GKv3) when first loading an uncached image: the system GLib conflicted with the GLib copy statically linked inside Magick.Native.</li>
+        <li>Fixed unresponsive mouse handling of the floating tree controls (generations, scale) on Linux (GKv3/Gtk).</li>
+        <li>Fixed periodic malfunction of the tree generations control: after setting unlimited display, the control stopped highlighting the current value and reacting (GKv2-v3).</li>
+        <li>The family book generation has been moved to background with a progress indicator: the interface no longer freezes on large databases (GKv2-v3-vX).</li>
+        <li>The trees album generation has been moved to background with a progress indicator: the interface no longer freezes on large databases (GKv2-v3-vX).</li>
+        <li>Fixed bug with PDF document generation: on a generation error the file remained locked until the program closed (GKv2-v3-vX).</li>
+        <li>Fixed bug with saving chart snapshots to JPEG/PNG/BMP on Linux (GKv3/Gtk): export crashed due to text rendering in off-screen graphics.</li>
+        <li>Fixed bug with quick record navigation from edit dialogs: the deferred transition did not occur after closing dialogs (GKv2-v3-vX).</li>
         <li>Fixed bug with masked date input on Linux (GKv3/Gtk): typed characters were added in reverse order.</li>
         <li>Synchronized options between implementations GKv2-v3-vX.</li>
         <li>Fixed bugs in the person and tree filtering dialogs (GKv2).</li>

@@ -7,7 +7,9 @@
  */
 
 using System;
+using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Eto.Forms;
 using GKCore;
 using GKCore.Utilities;
@@ -43,6 +45,8 @@ namespace GEDKeeper3
             }
 #endif
 
+            PreloadMagickNative();
+
             EtoAppHost.Startup(args);
 
             var application = new Application();
@@ -61,6 +65,43 @@ namespace GEDKeeper3
                     application.Run();
                 } else {
                     tracker.SendMessageToFirstInstance(args);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Linux: Magick.Native has GLib statically linked in. When the native is loaded
+        /// later, on the first uncached image (image pipeline), its ELF constructor
+        /// re-runs the GLib type system init on top of the already-initialized system
+        /// GLib of the Gtk host and aborts the whole process: "cannot register existing
+        /// type 'gchar'" + assertion in _g_value_types_init.
+        /// Preloading the native here, before Eto/Gtk initializes, lets its private GLib
+        /// start in isolation (dlopen is RTLD_LOCAL by default and there is no GLib in
+        /// the global scope yet); the later system GLib initialization is not affected.
+        /// If the preload fails, the behavior falls back to the current one.
+        /// </summary>
+        private static void PreloadMagickNative()
+        {
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) {
+                return;
+            }
+
+            // the native file name depends on the architecture of the runtime build
+            string[] nativeNames = new string[] {
+                "Magick.Native-Q8-x64.dll.so",
+                "Magick.Native-Q8-arm64.dll.so"
+            };
+
+            foreach (string nativeName in nativeNames) {
+                string nativePath = Path.Combine(AppContext.BaseDirectory, nativeName);
+
+                if (File.Exists(nativePath)) {
+                    try {
+                        NativeLibrary.Load(nativePath);
+                    } catch (Exception ex) {
+                        Logger.WriteError("GKProgram.PreloadMagickNative()", ex);
+                    }
+                    break;
                 }
             }
         }

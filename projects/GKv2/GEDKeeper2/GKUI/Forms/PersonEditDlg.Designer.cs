@@ -139,7 +139,7 @@
             // btnAccept
             // 
             this.btnAccept.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnAccept.Location = new System.Drawing.Point(596, 542);
+            this.btnAccept.Location = new System.Drawing.Point(596, 565);
             this.btnAccept.Margin = new System.Windows.Forms.Padding(2, 2, 8, 2);
             this.btnAccept.Name = "btnAccept";
             this.btnAccept.Size = new System.Drawing.Size(94, 24);
@@ -152,7 +152,7 @@
             // 
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnCancel.Location = new System.Drawing.Point(700, 542);
+            this.btnCancel.Location = new System.Drawing.Point(700, 565);
             this.btnCancel.Margin = new System.Windows.Forms.Padding(2);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(94, 24);
@@ -164,7 +164,7 @@
             // lblRestriction
             // 
             this.lblRestriction.AutoSize = true;
-            this.lblRestriction.Location = new System.Drawing.Point(9, 548);
+            this.lblRestriction.Location = new System.Drawing.Point(9, 570);
             this.lblRestriction.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblRestriction.Name = "lblRestriction";
             this.lblRestriction.Size = new System.Drawing.Size(68, 13);
@@ -174,7 +174,7 @@
             // cmbRestriction
             // 
             this.cmbRestriction.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbRestriction.Location = new System.Drawing.Point(212, 545);
+            this.cmbRestriction.Location = new System.Drawing.Point(212, 568);
             this.cmbRestriction.Margin = new System.Windows.Forms.Padding(2);
             this.cmbRestriction.Name = "cmbRestriction";
             this.cmbRestriction.Size = new System.Drawing.Size(163, 21);
@@ -209,7 +209,7 @@
             // lblMarriedSurname
             // 
             this.lblMarriedSurname.AutoSize = true;
-            this.lblMarriedSurname.Location = new System.Drawing.Point(6, 46);
+            this.lblMarriedSurname.Location = new System.Drawing.Point(6, 36);
             this.lblMarriedSurname.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblMarriedSurname.Name = "lblMarriedSurname";
             this.lblMarriedSurname.Size = new System.Drawing.Size(95, 13);
@@ -219,7 +219,7 @@
             // lblSurname
             // 
             this.lblSurname.AutoSize = true;
-            this.lblSurname.Location = new System.Drawing.Point(6, 21);
+            this.lblSurname.Location = new System.Drawing.Point(6, 11);
             this.lblSurname.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblSurname.Name = "lblSurname";
             this.lblSurname.Size = new System.Drawing.Size(59, 13);
@@ -229,7 +229,7 @@
             // lblName
             // 
             this.lblName.AutoSize = true;
-            this.lblName.Location = new System.Drawing.Point(6, 71);
+            this.lblName.Location = new System.Drawing.Point(6, 61);
             this.lblName.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblName.Name = "lblName";
             this.lblName.Size = new System.Drawing.Size(44, 13);
@@ -239,7 +239,7 @@
             // lblPatronymic
             // 
             this.lblPatronymic.AutoSize = true;
-            this.lblPatronymic.Location = new System.Drawing.Point(6, 96);
+            this.lblPatronymic.Location = new System.Drawing.Point(6, 86);
             this.lblPatronymic.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblPatronymic.Name = "lblPatronymic";
             this.lblPatronymic.Size = new System.Drawing.Size(70, 13);
@@ -249,7 +249,7 @@
             // lblSex
             // 
             this.lblSex.AutoSize = true;
-            this.lblSex.Location = new System.Drawing.Point(331, 46);
+            this.lblSex.Location = new System.Drawing.Point(331, 36);
             this.lblSex.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblSex.Name = "lblSex";
             this.lblSex.Size = new System.Drawing.Size(35, 13);
@@ -259,7 +259,7 @@
             // lblNickname
             // 
             this.lblNickname.AutoSize = true;
-            this.lblNickname.Location = new System.Drawing.Point(331, 21);
+            this.lblNickname.Location = new System.Drawing.Point(331, 11);
             this.lblNickname.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblNickname.Name = "lblNickname";
             this.lblNickname.Size = new System.Drawing.Size(62, 13);
@@ -268,7 +268,7 @@
             // 
             // txtMarriedSurname
             // 
-            this.txtMarriedSurname.Location = new System.Drawing.Point(134, 43);
+            this.txtMarriedSurname.Location = new System.Drawing.Point(134, 33);
             this.txtMarriedSurname.Margin = new System.Windows.Forms.Padding(2, 2, 16, 2);
             this.txtMarriedSurname.Name = "txtMarriedSurname";
             this.txtMarriedSurname.Size = new System.Drawing.Size(182, 21);
@@ -279,7 +279,7 @@
             // 
             // txtSurname
             // 
-            this.txtSurname.Location = new System.Drawing.Point(134, 18);
+            this.txtSurname.Location = new System.Drawing.Point(134, 8);
             this.txtSurname.Margin = new System.Windows.Forms.Padding(2, 2, 16, 2);
             this.txtSurname.Name = "txtSurname";
             this.txtSurname.Size = new System.Drawing.Size(182, 21);
@@ -290,7 +290,7 @@
             // 
             // txtName
             // 
-            this.txtName.Location = new System.Drawing.Point(134, 68);
+            this.txtName.Location = new System.Drawing.Point(134, 58);
             this.txtName.Margin = new System.Windows.Forms.Padding(2, 2, 16, 2);
             this.txtName.Name = "txtName";
             this.txtName.Size = new System.Drawing.Size(182, 21);
@@ -301,7 +301,7 @@
             // 
             // cmbPatronymic
             // 
-            this.cmbPatronymic.Location = new System.Drawing.Point(134, 93);
+            this.cmbPatronymic.Location = new System.Drawing.Point(134, 83);
             this.cmbPatronymic.Margin = new System.Windows.Forms.Padding(2, 2, 16, 2);
             this.cmbPatronymic.Name = "cmbPatronymic";
             this.cmbPatronymic.Size = new System.Drawing.Size(182, 21);
@@ -314,7 +314,7 @@
             // 
             this.cmbSex.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.cmbSex.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbSex.Location = new System.Drawing.Point(417, 43);
+            this.cmbSex.Location = new System.Drawing.Point(417, 33);
             this.cmbSex.Margin = new System.Windows.Forms.Padding(2);
             this.cmbSex.Name = "cmbSex";
             this.cmbSex.Size = new System.Drawing.Size(136, 22);
@@ -324,7 +324,7 @@
             // chkPatriarch
             // 
             this.chkPatriarch.AutoSize = true;
-            this.chkPatriarch.Location = new System.Drawing.Point(417, 74);
+            this.chkPatriarch.Location = new System.Drawing.Point(417, 64);
             this.chkPatriarch.Margin = new System.Windows.Forms.Padding(2);
             this.chkPatriarch.Name = "chkPatriarch";
             this.chkPatriarch.Size = new System.Drawing.Size(85, 17);
@@ -334,7 +334,7 @@
             // chkBookmark
             // 
             this.chkBookmark.AutoSize = true;
-            this.chkBookmark.Location = new System.Drawing.Point(417, 95);
+            this.chkBookmark.Location = new System.Drawing.Point(417, 85);
             this.chkBookmark.Margin = new System.Windows.Forms.Padding(2);
             this.chkBookmark.Name = "chkBookmark";
             this.chkBookmark.Size = new System.Drawing.Size(88, 17);
@@ -343,7 +343,7 @@
             // 
             // txtNickname
             // 
-            this.txtNickname.Location = new System.Drawing.Point(417, 18);
+            this.txtNickname.Location = new System.Drawing.Point(417, 8);
             this.txtNickname.Margin = new System.Windows.Forms.Padding(2, 2, 16, 2);
             this.txtNickname.Name = "txtNickname";
             this.txtNickname.Size = new System.Drawing.Size(136, 21);
@@ -534,7 +534,7 @@
             // 
             // btnNameCopy
             // 
-            this.btnNameCopy.Location = new System.Drawing.Point(534, 542);
+            this.btnNameCopy.Location = new System.Drawing.Point(534, 565);
             this.btnNameCopy.Margin = new System.Windows.Forms.Padding(2, 2, 16, 2);
             this.btnNameCopy.Name = "btnNameCopy";
             this.btnNameCopy.Size = new System.Drawing.Size(37, 24);
@@ -774,9 +774,9 @@
             this.tableLayoutPanel3.Location = new System.Drawing.Point(8, 8);
             this.tableLayoutPanel3.Name = "tableLayoutPanel3";
             this.tableLayoutPanel3.RowCount = 2;
-            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel3.Size = new System.Drawing.Size(788, 519);
+            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 46F));
+            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 54F));
+            this.tableLayoutPanel3.Size = new System.Drawing.Size(788, 550);
             this.tableLayoutPanel3.TabIndex = 0;
             // 
             // PersonEditDlg
@@ -785,7 +785,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(804, 577);
+            this.ClientSize = new System.Drawing.Size(804, 600);
             this.Controls.Add(this.tableLayoutPanel3);
             this.Controls.Add(this.lblRestriction);
             this.Controls.Add(this.btnNameCopy);
