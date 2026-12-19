@@ -3,6 +3,7 @@
     partial class OptionsTreeDesignPage
     {
         private System.Windows.Forms.CheckBox chkSeparateDepth;
+        private System.Windows.Forms.CheckBox chkSaveScale;
         private System.Windows.Forms.CheckBox chkUseExtraControls;
         private System.Windows.Forms.ComboBox cmbTextEffect;
         private System.Windows.Forms.GroupBox grpSpacings;
@@ -73,6 +74,7 @@
             this.panChartFont = new System.Windows.Forms.Panel();
             this.lblChartFont = new System.Windows.Forms.Label();
             this.chkUseExtraControls = new System.Windows.Forms.CheckBox();
+            this.chkSaveScale = new System.Windows.Forms.CheckBox();
             this.lblTextEffect = new System.Windows.Forms.Label();
             this.cmbTextEffect = new System.Windows.Forms.ComboBox();
             ((System.ComponentModel.ISupportInitialize)(this.numDefaultDepth)).BeginInit();
@@ -104,6 +106,7 @@
             this.Controls.Add(this.grpSpacings);
             this.Controls.Add(this.grpTreeDecor);
             this.Controls.Add(this.chkUseExtraControls);
+            this.Controls.Add(this.chkSaveScale);
             this.Controls.Add(this.lblTextEffect);
             this.Controls.Add(this.cmbTextEffect);
             this.Location = new System.Drawing.Point(4, 26);
@@ -203,6 +206,16 @@
             this.chkUseExtraControls.Size = new System.Drawing.Size(600, 22);
             this.chkUseExtraControls.TabIndex = 12;
             this.chkUseExtraControls.Text = "chkUseExtraControls";
+            //
+            // chkSaveScale
+            //
+            this.chkSaveScale.AutoSize = true;
+            this.chkSaveScale.Location = new System.Drawing.Point(11, 368);
+            this.chkSaveScale.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
+            this.chkSaveScale.Name = "chkSaveScale";
+            this.chkSaveScale.Size = new System.Drawing.Size(600, 22);
+            this.chkSaveScale.TabIndex = 12;
+            this.chkSaveScale.Text = "chkSaveScale";
             //
             // lblTextEffect
             //

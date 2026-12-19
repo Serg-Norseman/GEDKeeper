@@ -1129,6 +1129,7 @@ namespace GKCore.Locales
             /* 1084 */ "Compact packing of fragments",
             /* 1085 */ "Minimum generations for a separate fragment",
             /* 1086 */ "Slideshow: image switching interval, sec",
+            /* 1087 */ "Save scale",
         };
     }
 }

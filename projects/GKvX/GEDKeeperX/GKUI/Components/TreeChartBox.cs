@@ -123,6 +123,9 @@ namespace GKUI.Components
             set {
                 fOptions = value;
                 fModel.Options = value;
+                if (value.SaveScale) {
+                    fModel.Scale = value.DefaultScale;
+                }
             }
         }
 
@@ -212,6 +215,10 @@ namespace GKUI.Components
         public override void SetScale(float value)
         {
             fModel.Scale = value;
+
+            if (fOptions != null && fOptions.SaveScale) {
+                fOptions.DefaultScale = fModel.Scale;
+            }
 
             RecalcChart();
 

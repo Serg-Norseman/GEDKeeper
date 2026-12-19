@@ -48,6 +48,7 @@ namespace GKCore.Controllers
         private ILabel _lblDefaultDepthDescendants;
         private INumericBox _numDefaultDepthDescendants;
         private ICheckBox _chkUseExtraControls;
+        private ICheckBox _chkSaveScale;
         private ILabel _lblTextEffect;
         private IComboBox _cmbTextEffect;
 
@@ -95,6 +96,8 @@ namespace GKCore.Controllers
                 _chkUseExtraControls.Text = LangMan.LS(LSID.UseExtraControls);
                 _lblTextEffect.Text = LangMan.LS(LSID.TextEffect);
             }
+
+            _chkSaveScale.Text = LangMan.LS(LSID.SaveScale);
         }
 
         public void UpdateTreeChartFont()
@@ -136,6 +139,7 @@ namespace GKCore.Controllers
             _numPadding.Value = fOptions.TreeChartOptions.Padding;
 
             _chkSeparateDepth.Checked = fOptions.TreeChartOptions.SeparateDepth;
+            _chkSaveScale.Checked = fOptions.TreeChartOptions.SaveScale;
 
             _numDefaultDepth.Value = fOptions.TreeChartOptions.DepthLimit;
             _numDefaultDepthAncestors.Value = fOptions.TreeChartOptions.DepthLimitAncestors;
@@ -184,6 +188,8 @@ namespace GKCore.Controllers
             fOptions.TreeChartOptions.DepthLimitAncestors = (int)_numDefaultDepthAncestors.Value;
             fOptions.TreeChartOptions.DepthLimitDescendants = (int)_numDefaultDepthDescendants.Value;
 
+            fOptions.TreeChartOptions.SaveScale = _chkSaveScale.Checked;
+
             if (!IsTerm) {
                 fOptions.TreeChartOptions.UseExtraControls = _chkUseExtraControls.Checked;
                 fOptions.TreeChartOptions.TextEffect = _cmbTextEffect.GetSelectedTag<TextEffect>();
@@ -217,6 +223,9 @@ namespace GKCore.Controllers
             opts.DepthLimitDescendants = -1;
 
             opts.UseExtraControls = true;
+
+            opts.SaveScale = false;
+            opts.DefaultScale = 1.0f;
 
             UpdateView();
         }

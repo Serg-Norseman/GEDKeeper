@@ -1154,7 +1154,8 @@ namespace GKCore.Locales
         /* 1084 */ PackFragments,
         /* 1085 */ FragmentMinGenerations,
         /* 1086 */ SlideshowInterval,
+        /* 1087 */ SaveScale,
 
-        /* 0000 */ Last = SlideshowInterval
+        /* 0000 */ Last = SaveScale
     }
 }

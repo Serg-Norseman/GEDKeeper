@@ -20,6 +20,7 @@ namespace GKCore.Controllers
     public class TreeDesignPageControllerTests : ControllerTest
     {
         private ICheckBox _chkSeparateDepth;
+        private ICheckBox _chkSaveScale;
         private INumericBox _numDefaultDepth;
         private INumericBox _numDefaultDepthAncestors;
         private INumericBox _numDefaultDepthDescendants;
@@ -55,6 +56,7 @@ namespace GKCore.Controllers
             SubstituteControl<ILabel>(view, "lblDefaultDepthDescendants");
             _numDefaultDepthDescendants = SubstCtl<INumericBox>(view, "numDefaultDepthDescendants");
             SubstituteControl<ICheckBox>(view, "chkUseExtraControls");
+            _chkSaveScale = SubstCtl<ICheckBox>(view, "chkSaveScale");
             SubstituteControl<ILabel>(view, "lblTextEffect");
             SubstituteControl<IComboBox>(view, "cmbTextEffect");
 
@@ -74,16 +76,20 @@ namespace GKCore.Controllers
             _numDefaultDepthAncestors.Value = 3;
             _numDefaultDepthDescendants.Value = 4;
             controller.ChangeSeparateDepth();
+            _chkSaveScale.Checked = true;
 
             controller.AcceptChanges();
 
             Assert.IsTrue(GlobalOptions.Instance.TreeChartOptions.SeparateDepth);
             Assert.AreEqual(3, GlobalOptions.Instance.TreeChartOptions.DepthLimitAncestors);
             Assert.AreEqual(4, GlobalOptions.Instance.TreeChartOptions.DepthLimitDescendants);
+            Assert.IsTrue(GlobalOptions.Instance.TreeChartOptions.SaveScale);
 
             controller.ResetDefaults();
             Assert.IsFalse(GlobalOptions.Instance.TreeChartOptions.SeparateDepth);
             Assert.AreEqual(-1, GlobalOptions.Instance.TreeChartOptions.DepthLimit);
+            Assert.IsFalse(GlobalOptions.Instance.TreeChartOptions.SaveScale);
+            Assert.AreEqual(1.0f, GlobalOptions.Instance.TreeChartOptions.DefaultScale);
         }
     }
 }

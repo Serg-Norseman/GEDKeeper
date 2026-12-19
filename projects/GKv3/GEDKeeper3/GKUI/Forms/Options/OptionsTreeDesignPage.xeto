@@ -88,6 +88,7 @@
     <TableRow>
       <StackLayout Spacing="4">
         <CheckBox x:Name="chkUseExtraControls" />
+        <CheckBox x:Name="chkSaveScale" />
 
         <StackLayout Orientation="Horizontal" Spacing="4">
           <Label x:Name="lblTextEffect" />

@@ -109,6 +109,9 @@ namespace GKCore.Options
         public bool UseInlineImagesInSvg { get; set; }
         public bool ExtendedTree { get; set; }
 
+        public bool SaveScale { get; set; }
+        public float DefaultScale { get; set; }
+
 
         public TreeChartOptions()
         {
@@ -191,6 +194,9 @@ namespace GKCore.Options
             UseAdditionalDates = false;
             MultipleSpouseLines = true;
 
+            SaveScale = false;
+            DefaultScale = 1.0f;
+
             BackgroundColor = ChartRenderer.GetColor(GKColors.Black);
             BackgroundImage = string.Empty;
         }
@@ -268,6 +274,9 @@ namespace GKCore.Options
             MourningEdges = srcOptions.MourningEdges;
             UseAdditionalDates = srcOptions.UseAdditionalDates;
             MultipleSpouseLines = srcOptions.MultipleSpouseLines;
+
+            SaveScale = srcOptions.SaveScale;
+            DefaultScale = srcOptions.DefaultScale;
 
             BackgroundColor = srcOptions.BackgroundColor;
             BackgroundImage = srcOptions.BackgroundImage;
@@ -349,6 +358,9 @@ namespace GKCore.Options
             MourningEdges = iniFile.ReadBool("Chart", "MourningEdges", true);
             UseAdditionalDates = iniFile.ReadBool("Chart", "UseAdditionalDates", false);
             MultipleSpouseLines = iniFile.ReadBool("Chart", "MultipleSpouseLines", true);
+
+            SaveScale = iniFile.ReadBool("Chart", "SaveScale", false);
+            DefaultScale = (float)iniFile.ReadFloat("Chart", "DefaultScale", 1.0f);
 
             BackgroundColor = ChartRenderer.GetColor(iniFile.ReadInteger("Chart", "BackgroundColor", GKColors.Black));
             BackgroundImage = iniFile.ReadString("Chart", "BackgroundImage", string.Empty);
@@ -432,6 +444,9 @@ namespace GKCore.Options
             iniFile.WriteBool("Chart", "MourningEdges", MourningEdges);
             iniFile.WriteBool("Chart", "UseAdditionalDates", UseAdditionalDates);
             iniFile.WriteBool("Chart", "MultipleSpouseLines", MultipleSpouseLines);
+
+            iniFile.WriteBool("Chart", "SaveScale", SaveScale);
+            iniFile.WriteFloat("Chart", "DefaultScale", DefaultScale);
 
             iniFile.WriteInteger("Chart", "BackgroundColor", BackgroundColor.ToArgb());
             iniFile.WriteString("Chart", "BackgroundImage", BackgroundImage);

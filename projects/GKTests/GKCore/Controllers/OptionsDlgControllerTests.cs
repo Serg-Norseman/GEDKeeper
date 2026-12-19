@@ -134,6 +134,7 @@ namespace GKCore.Controllers
         private ICheckBox _chkSearchPlacesWithoutCoords;
         private ICheckBox _chkSeparateDAPLines;
         private ICheckBox _chkSeparateDepth;
+        private ICheckBox _chkSaveScale;
         private ICheckBox _chkShortenDateRanges;
         private ICheckBox _chkShortKinshipForm;
         private ICheckBox _chkShowAge;
@@ -353,6 +354,7 @@ namespace GKCore.Controllers
             _chkSearchPlacesWithoutCoords = SubstCtl<ICheckBox>(view, "chkSearchPlacesWithoutCoords");
             _chkSeparateDAPLines = SubstCtl<ICheckBox>(view, "chkSeparateDAPLines");
             _chkSeparateDepth = SubstCtl<ICheckBox>(view, "chkSeparateDepth");
+            _chkSaveScale = SubstCtl<ICheckBox>(view, "chkSaveScale");
             _chkShortenDateRanges = SubstCtl<ICheckBox>(view, "chkShortenDateRanges");
             _chkShortKinshipForm = SubstCtl<ICheckBox>(view, "chkShortKinshipForm");
             _chkShowAge = SubstCtl<ICheckBox>(view, "chkShowAge");
