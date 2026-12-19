@@ -477,6 +477,29 @@ namespace GKCore
             return result;
         }
 
+        public static string GetConvenientSourceName(GDMSourceRecord sourceRecord, IBaseWindow baseWin)
+        {
+            var options = GlobalOptions.Instance;
+
+            if (options.ConvenientSourcesFormat) {
+                string strDate = string.Empty;
+                var date = sourceRecord.Date.Value;
+                if (date != null) {
+                    strDate = date.GetDisplayString(options.DefDateFormat, false, false, true);
+                    if (!string.IsNullOrEmpty(strDate)) {
+                        strDate = string.Format(", {0}", strDate);
+                    }
+                }
+                string strRepo = string.Empty;
+                string repositories = GKUtils.GetSourceRepositories(baseWin.Context.Tree, sourceRecord);
+                if (!string.IsNullOrEmpty(repositories)) {
+                    strRepo = string.Format(", {0}", repositories);
+                }
+                return string.Format("{0}{1}{2}", sourceRecord.ShortTitle, strDate, strRepo);
+            }
+            return sourceRecord.ShortTitle;
+        }
+
         #endregion
 
         #region Encoding

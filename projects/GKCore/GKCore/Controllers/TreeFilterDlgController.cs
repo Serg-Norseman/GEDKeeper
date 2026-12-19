@@ -136,7 +136,7 @@ namespace GKCore.Controllers
             _cmbSource.AddItem<GDMRecord>(LangMan.LS(LSID.SrcAny), null);
             var sources = GKUtils.GetSources(tree);
             foreach (var item in sources) {
-                _cmbSource.AddItem<GDMRecord>(item.ShortTitle, item);
+                _cmbSource.AddItem<GDMRecord>(GKUtils.GetConvenientSourceName(item, fBase), item);
             }
 
             _chkHideDatesAfterBoundary.Checked = fFilter.HideDatesAfterBoundary;

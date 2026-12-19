@@ -217,36 +217,15 @@ namespace GKCore.Controllers
             _cmbSource.AddItem<GDMRecord>(LangMan.LS(LSID.SrcAny), null);
             var sources = GKUtils.GetSources(tree);
             foreach (var item in sources) {
-                _cmbSource.AddItem<GDMRecord>(GetSourceComfortableName(item), item);
+                _cmbSource.AddItem<GDMRecord>(GKUtils.GetConvenientSourceName(item, fBase), item);
             }
 
             if (iFilter.SourceMode != FilterGroupMode.Selected) {
                 _cmbSource.SelectedIndex = (int)iFilter.SourceMode;
             } else {
                 var sourceRec = tree.FindXRef<GDMSourceRecord>(iFilter.SourceRef);
-                if (sourceRec != null) _cmbSource.Text = GetSourceComfortableName(sourceRec);
+                if (sourceRec != null) _cmbSource.Text = GKUtils.GetConvenientSourceName(sourceRec, fBase);
             }
-        }
-
-        private string GetSourceComfortableName(GDMSourceRecord sourceRecord)
-        {
-            if (fOptions.ConvenientSourcesFormat) {
-                string strDate = string.Empty;
-                var date = sourceRecord.Date.Value;
-                if (date != null) {
-                    strDate = date.GetDisplayString(fOptions.DefDateFormat, false, false, true);
-                    if (!string.IsNullOrEmpty(strDate)) {
-                        strDate = string.Format(", {0}", strDate);
-                    }
-                }
-                string strRepo = string.Empty;
-                string repositories = GKUtils.GetSourceRepositories(fBase.Context.Tree, sourceRecord);
-                if (!string.IsNullOrEmpty(repositories)) {
-                    strRepo = string.Format(", {0}", repositories);
-                }
-                return string.Format("{0}{1}{2}", sourceRecord.ShortTitle, strDate, strRepo);
-            }
-            return sourceRecord.ShortTitle;
         }
 
         private void SetLifeRadio(int lifeSel)
