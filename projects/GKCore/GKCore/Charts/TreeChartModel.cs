@@ -631,6 +631,10 @@ namespace GKCore.Charts
         {
             if (parentRec == null) return null;
 
+            if ((fKind == TreeChartKind.ckAncestors) && (fFilter.BranchCut != ChartFilter.BranchCutType.None) && (!fFilterData[parentRec])) {
+                return null;
+            }
+
             try {
                 TreeChartPerson result = null;
 
@@ -1117,7 +1121,15 @@ namespace GKCore.Charts
             if (fFilter.BranchCut == ChartFilter.BranchCutType.None) return;
 
             fFilterData.Clear();
-            DoDescendantsFilter(root);
+
+            if (fKind == TreeChartKind.ckAncestors) {
+                // in the ancestors chart, the branch cut works on the way up:
+                // only the paths from the root to the matched ancestors are kept
+                DoAncestorsFilter(root);
+            } else {
+                DoDescendantsFilter(root);
+            }
+
             fFilterData[root] = true;
         }
 
@@ -1154,6 +1166,50 @@ namespace GKCore.Charts
                 fFilterData[person] = result;
             } catch (Exception ex) {
                 Logger.WriteError("TreeChartModel.DoDescendantsFilter()", ex);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// The ancestors chart counterpart of `DoDescendantsFilter`: walks up from
+        /// the root person and marks the persons on the paths to the matched
+        /// ancestors; everything else is cut by the check in `VisitParent`.
+        /// </summary>
+        private bool DoAncestorsFilter(GDMIndividualRecord person)
+        {
+            bool result = false;
+            if (person == null) return result;
+
+            try {
+                switch (fFilter.BranchCut) {
+                    case ChartFilter.BranchCutType.Years:
+                        int birthYear = person.GetChronologicalYear(GEDCOMTagName.BIRT);
+                        result = birthYear != 0 && birthYear >= fFilter.BranchYear;
+                        break;
+
+                    case ChartFilter.BranchCutType.Persons:
+                        result = fFilter.BranchPersons.IndexOf(person.XRef + ";") >= 0;
+                        break;
+                }
+
+                if (person.ChildToFamilyLinks.Count > 0) {
+                    GDMFamilyRecord family = fTree.GetPtrValue(person.ChildToFamilyLinks[0]);
+                    if (family != null) {
+                        GDMIndividualRecord iFather, iMother;
+                        fTree.GetSpouses(family, out iFather, out iMother);
+
+                        bool resFather = DoAncestorsFilter(iFather);
+                        result |= resFather;
+
+                        bool resMother = DoAncestorsFilter(iMother);
+                        result |= resMother;
+                    }
+                }
+
+                fFilterData[person] = result;
+            } catch (Exception ex) {
+                Logger.WriteError("TreeChartModel.DoAncestorsFilter()", ex);
             }
 
             return result;
