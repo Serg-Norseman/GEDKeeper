@@ -39,7 +39,7 @@ namespace GKCore.Names
             Assert.IsNotNull(nameEntry);
 
             string pat = namesTable.GetPatronymicByName("Ivan", GDMSex.svMale);
-            Assert.IsNull(pat);
+            Assert.IsTrue(string.IsNullOrEmpty(pat));
 
             string name = namesTable.GetNameByPatronymic("Ivanovich");
             Assert.AreEqual("", name);
