@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comcom:WizardPage xmlns="http://schema.picoe.ca/eto.forms" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:comcom="clr-namespace:GKUI.Components;assembly=GKComponents"
+  x:Class="GKUI.Forms.Options.OptionsNamesTablePage" Padding="8">
+
+  <TableLayout Style="paddedTable">
+    <TableRow>
+      <TableCell ScaleWidth="True">
+        <StackLayout Orientation="Horizontal" Spacing="4">
+          <Label x:Name="lblSearch" VerticalAlignment="Center" />
+          <StackLayoutItem Expand="True">
+            <TextBox x:Name="txtSearch" TextChanged="TxtSearch_TextChanged" />
+          </StackLayoutItem>
+        </StackLayout>
+      </TableCell>
+    </TableRow>
+    <TableRow ScaleHeight="True">
+      <TableCell ScaleWidth="True">
+        <comcom:GKSheetList x:Name="slNames" />
+      </TableCell>
+    </TableRow>
+  </TableLayout>
+
+</comcom:WizardPage>

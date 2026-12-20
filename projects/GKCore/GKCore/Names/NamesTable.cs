@@ -20,7 +20,7 @@ namespace GKCore.Names
     /// <summary>
     ///
     /// </summary>
-    public sealed class NamesTable
+    public sealed class NamesTable : IGDMObject
     {
         private readonly Dictionary<string, NameEntry> fNames;
 
@@ -119,6 +119,39 @@ namespace GKCore.Names
         {
             var result = new NameEntry(name);
             fNames.Add(name, result);
+            return result;
+        }
+
+        public void Add(NameEntry entry)
+        {
+            if (entry == null || string.IsNullOrEmpty(entry.Name)) return;
+
+            fNames[entry.Name] = entry;
+        }
+
+        public bool Remove(string name)
+        {
+            return fNames.Remove(name);
+        }
+
+        public bool Rename(string oldName, string newName)
+        {
+            if (string.IsNullOrEmpty(oldName) || string.IsNullOrEmpty(newName)) return false;
+            if (oldName == newName) return true;
+
+            NameEntry nm;
+            if (!fNames.TryGetValue(oldName, out nm) || fNames.ContainsKey(newName)) return false;
+
+            fNames.Remove(oldName);
+            nm.Name = newName;
+            fNames.Add(newName, nm);
+            return true;
+        }
+
+        public List<NameEntry> GetEntries()
+        {
+            var result = new List<NameEntry>(fNames.Values);
+            result.Sort((nm1, nm2) => string.Compare(nm1.Name, nm2.Name, StringComparison.CurrentCulture));
             return result;
         }
 

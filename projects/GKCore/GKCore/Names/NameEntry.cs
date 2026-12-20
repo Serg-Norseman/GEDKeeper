@@ -13,7 +13,7 @@ namespace GKCore.Names
     /// <summary>
     /// Entry of auto-updated book of names.
     /// </summary>
-    public class NameEntry
+    public class NameEntry : IGDMObject
     {
         public string Name;
         public string F_Patronymic;
@@ -22,11 +22,16 @@ namespace GKCore.Names
 
         public NameEntry()
         {
+            Name = string.Empty;
+            F_Patronymic = string.Empty;
+            M_Patronymic = string.Empty;
         }
 
         public NameEntry(string name) : this()
         {
             Name = name;
+            F_Patronymic = string.Empty;
+            M_Patronymic = string.Empty;
         }
     }
 }

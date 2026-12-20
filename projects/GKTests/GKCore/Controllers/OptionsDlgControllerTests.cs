@@ -214,6 +214,7 @@ namespace GKCore.Controllers
             _fEventTypesList = Substitute.For<ISheetList>();
             view.EventTypesList.Returns(_fEventTypesList);
             view.GetControl("slEventTypes").Returns(_fEventTypesList);
+            SubstituteControl<ISheetList>(view, "slNames");
 
             // the media names are required for the page controller, driven through the bridge
             SubstituteControl<ITabPage>(view, "pageMultimedia");
@@ -221,6 +222,7 @@ namespace GKCore.Controllers
             SubstituteControl<IListView>(view, "lvPlugins");
             SubstituteControl<ITabPage>(view, "pagePlugins");
             _pageEventTypes = SubstCtl<ITabPage>(view, "pageEventTypes");
+            SubstituteControl<ITabPage>(view, "pageNamesTable");
             _pagePedigree = SubstCtl<ITabPage>(view, "pagePedigree");
             _pageSpecials = SubstCtl<ITabPage>(view, "pageSpecials");
             _pageGeo = SubstCtl<ITabPage>(view, "pageGeo");
@@ -271,6 +273,7 @@ namespace GKCore.Controllers
             _lblProxyPassword = SubstCtl<ILabel>(view, "lblProxyPassword");
             _lblProxyPort = SubstCtl<ILabel>(view, "lblProxyPort");
             _lblProxyServer = SubstCtl<ILabel>(view, "lblProxyServer");
+            SubstituteControl<ILabel>(view, "lblSearch");
             _lblSpouseDist = SubstCtl<ILabel>(view, "lblSpouseDist");
             _lblTextEffect = SubstCtl<ILabel>(view, "lblTextEffect");
             _lblUnHusbandColor = SubstCtl<ILabel>(view, "lblUnHusbandColor");
@@ -280,6 +283,7 @@ namespace GKCore.Controllers
             _txtProxyPass = SubstCtl<ITextBox>(view, "txtProxyPass");
             _txtProxyPort = SubstCtl<ITextBox>(view, "txtProxyPort");
             _txtProxyServer = SubstCtl<ITextBox>(view, "txtProxyServer");
+            SubstituteControl<ITextBox>(view, "txtSearch");
             SubstituteControl<IComboBox>(view, "cmbAscendNumbering");
             _cmbCertaintyAlgorithm = SubstCtl<IComboBox>(view, "cmbCertaintyAlgorithm");
             _cmbChartWindowsShowMode = SubstCtl<IComboBox>(view, "cmbChartWindowsShowMode");

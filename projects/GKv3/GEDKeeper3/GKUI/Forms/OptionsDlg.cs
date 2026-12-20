@@ -45,6 +45,7 @@ namespace GKUI.Forms
         private OptionsTreesAlbumPage pageTreesAlbum;
         private OptionsSpecialsPage pageSpecials;
         private OptionsEventTypesPage pageEventTypes;
+        private OptionsNamesTablePage pageNamesTable;
         private OptionsPluginsPage pagePlugins;
         private Button btnResetDefaults;
         private GKSheetList slEventTypes;
@@ -122,6 +123,7 @@ namespace GKUI.Forms
             AddCategoryGroup(LSID.Other);
             AddCategoryItem(pageSpecials);
             AddCategoryItem(pageEventTypes);
+            AddCategoryItem(pageNamesTable);
             AddCategoryItem(pagePlugins);
 
             accCategories.SelectItem(pageComOther);
@@ -144,7 +146,7 @@ namespace GKUI.Forms
                 fController.ChangeTab();
             }
 
-            btnResetDefaults.Enabled = page != pageEventTypes && page != pagePlugins;
+            btnResetDefaults.Enabled = page != pageEventTypes && page != pageNamesTable && page != pagePlugins;
         }
 
         void IOptionsDlg.UpdateAccordionCaptions()

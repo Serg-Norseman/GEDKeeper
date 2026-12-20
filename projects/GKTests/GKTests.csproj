@@ -145,6 +145,7 @@
     <Compile Include="GKCore\Controllers\Options\TreeDesignPageControllerTests.cs" />
     <Compile Include="GKCore\Controllers\Options\CommonPageControllerTests.cs" />
     <Compile Include="GKCore\Controllers\Options\EventTypesPageControllerTests.cs" />
+    <Compile Include="GKCore\Controllers\Options\NamesTablePageControllerTests.cs" />
     <Compile Include="GKCore\Controllers\OrganizerControllerTests.cs" />
     <Compile Include="GKCore\Controllers\ParentsEditDlgControllerTests.cs" />
     <Compile Include="GKCore\Controllers\PatriarchsSearchControllerTests.cs" />

@@ -78,6 +78,8 @@
 
                 <opt:OptionsEventTypesPage x:Name="pageEventTypes" />
 
+                <opt:OptionsNamesTablePage x:Name="pageNamesTable" />
+
                 <opt:OptionsTreesAlbumPage x:Name="pageTreesAlbum" />
 
             </comcom:GKTabControl.ItemSource>

@@ -110,6 +110,7 @@
     <Compile Include="GKCore\Kinships\KinshipsCulture.cs" />
     <Compile Include="GKCore\Lists\DNATestsListModel.cs" />
     <Compile Include="GKCore\Lists\EventDefsListModel.cs" />
+    <Compile Include="GKCore\Lists\NamesTableListModel.cs" />
     <Compile Include="GKCore\Design\Views\ILocationLinkEditDlg.cs" />
     <Compile Include="GKCore\Controllers\LocationLinkEditDlgController.cs" />
     <Compile Include="GKCore\Controllers\LocationNameEditDlgController.cs" />
@@ -237,6 +238,7 @@
     <Compile Include="GKCore\Controllers\Options\TreeDesignPageController.cs" />
     <Compile Include="GKCore\Controllers\Options\CommonPageController.cs" />
     <Compile Include="GKCore\Controllers\Options\EventTypesPageController.cs" />
+    <Compile Include="GKCore\Controllers\Options\NamesTablePageController.cs" />
     <Compile Include="GKCore\Export\Formats\CSVWriter.cs" />
     <Compile Include="GKCore\Export\Formats\XLSWriter.cs" />
     <Compile Include="GDModel\GDMException.cs" />

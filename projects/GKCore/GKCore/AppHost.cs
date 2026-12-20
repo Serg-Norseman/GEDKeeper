@@ -575,6 +575,12 @@ namespace GKCore
             return result;
         }
 
+        public static string GetNamesFileName()
+        {
+            string result = GetAppDataPathStatic() + "GEDKeeper2.nms";
+            return result;
+        }
+
         public static string GetKinshipsCultureFileName()
         {
             string lang_sign = GlobalOptions.Instance.GetLanguageSign();
@@ -1250,6 +1256,9 @@ namespace GKCore
                         // save immediately on OK: DoneSettings() writes the INI only on exit,
                         // so unsaved options would be lost on an abnormal termination
                         SaveSettings();
+
+                        // the same for the edits of the collected names table
+                        SaveNamesTable();
                     }
                 }
             } catch (Exception ex) {
@@ -1539,14 +1548,14 @@ namespace GKCore
             options.LoadFromFile(GetAppDataPathStatic() + "GEDKeeper2.ini");
             options.FindLanguages();
 
-            NamesTable.LoadFromFile(GetAppDataPathStatic() + "GEDKeeper2.nms");
+            NamesTable.LoadFromFile(GetNamesFileName());
 
             ExtResources.Load(GKUtils.GetExternalsPath() + "resources.yaml");
         }
 
         public static void DoneSettings()
         {
-            NamesTable.SaveToFile(GetAppDataPathStatic() + "GEDKeeper2.nms");
+            SaveNamesTable();
 
             DoneEventDefs();
 
@@ -1563,6 +1572,11 @@ namespace GKCore
         {
             var options = GlobalOptions.Instance;
             options.SaveToFile(GetAppDataPathStatic() + "GEDKeeper2.ini");
+        }
+
+        private static void SaveNamesTable()
+        {
+            NamesTable.SaveToFile(GetNamesFileName());
         }
 
         private static void InitEventDefs()

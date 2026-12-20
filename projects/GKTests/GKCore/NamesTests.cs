@@ -92,6 +92,44 @@ namespace GKCore.Names
         }
 
         [Test]
+        public void Test_NamesTable_Edits()
+        {
+            var namesTable = new NamesTable();
+
+            // Add + GetEntries
+            namesTable.Add(new NameEntry("Maria") { Sex = GDMSex.svFemale, F_Patronymic = "Mariaovna" });
+            namesTable.Add(new NameEntry("Ivan") { Sex = GDMSex.svMale, M_Patronymic = "Ivanovich" });
+            namesTable.Add(null);
+            namesTable.Add(new NameEntry(""));
+
+            var entries = namesTable.GetEntries();
+            Assert.AreEqual(2, entries.Count);
+            Assert.AreEqual("Ivan", entries[0].Name);
+            Assert.AreEqual("Maria", entries[1].Name);
+
+            // Rename
+            Assert.IsFalse(namesTable.Rename("Ivan", "Maria")); // duplicate
+            Assert.IsFalse(namesTable.Rename("Ivan", "")); // empty
+            Assert.IsFalse(namesTable.Rename("Unknown", "Ivana")); // missing entry
+            Assert.IsTrue(namesTable.Rename("Ivan", "Ivan"));
+            Assert.IsTrue(namesTable.Rename("Ivan", "Ivana"));
+
+            Assert.IsNull(namesTable.FindName("Ivan"));
+            var ivana = namesTable.FindName("Ivana");
+            Assert.IsNotNull(ivana);
+            Assert.AreEqual("Ivanovich", ivana.M_Patronymic);
+
+            entries = namesTable.GetEntries();
+            Assert.AreEqual(2, entries.Count);
+            Assert.AreEqual("Ivana", entries[0].Name);
+
+            // Remove
+            Assert.IsFalse(namesTable.Remove("Ivan"));
+            Assert.IsTrue(namesTable.Remove("Ivana"));
+            Assert.AreEqual(1, namesTable.GetEntries().Count);
+        }
+
+        [Test]
         public void Test_Names_01()
         {
             using (var ctx = TestUtils.LoadResourceGEDCOMFile("test_names_01.ged")) {

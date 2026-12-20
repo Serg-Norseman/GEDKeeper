@@ -22,6 +22,7 @@
         private GKUI.Forms.Options.OptionsTreesAlbumPage pageTreesAlbum;
         private GKUI.Forms.Options.OptionsSpecialsPage pageSpecials;
         private GKUI.Forms.Options.OptionsEventTypesPage pageEventTypes;
+        private GKUI.Forms.Options.OptionsNamesTablePage pageNamesTable;
         private GKUI.Forms.Options.OptionsPluginsPage pagePlugins;
         private System.Windows.Forms.Button btnAccept;
         private System.Windows.Forms.Button btnCancel;
@@ -49,6 +50,7 @@
             this.pageTreesAlbum = new GKUI.Forms.Options.OptionsTreesAlbumPage();
             this.pageSpecials = new GKUI.Forms.Options.OptionsSpecialsPage();
             this.pageEventTypes = new GKUI.Forms.Options.OptionsEventTypesPage();
+            this.pageNamesTable = new GKUI.Forms.Options.OptionsNamesTablePage();
             this.pagePlugins = new GKUI.Forms.Options.OptionsPluginsPage();
             this.btnAccept = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
@@ -76,6 +78,7 @@
             this.PageControl1.Controls.Add(this.pageTreesAlbum);
             this.PageControl1.Controls.Add(this.pageSpecials);
             this.PageControl1.Controls.Add(this.pageEventTypes);
+            this.PageControl1.Controls.Add(this.pageNamesTable);
             this.PageControl1.Controls.Add(this.pagePlugins);
             this.PageControl1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.PageControl1.Location = new System.Drawing.Point(0, 0);

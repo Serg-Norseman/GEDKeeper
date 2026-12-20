@@ -923,6 +923,18 @@ namespace GKCore.Controllers
             return result;
         }
 
+        public static async Task<bool> ModifyNameEntry(IView owner, NameEntry nameEntry)
+        {
+            bool result;
+
+            using (var dlg = AppHost.ResolveDialog<INameEditDlg>()) {
+                dlg.IName = nameEntry;
+                result = await AppHost.Instance.ShowModalAsync(dlg, owner, false);
+            }
+
+            return result;
+        }
+
         #endregion
 
         #region Data modification functions for UI

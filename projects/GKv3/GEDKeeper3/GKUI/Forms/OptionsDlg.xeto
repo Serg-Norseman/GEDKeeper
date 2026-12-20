@@ -50,6 +50,8 @@
 
             <opt:OptionsEventTypesPage x:Name="pageEventTypes" />
 
+            <opt:OptionsNamesTablePage x:Name="pageNamesTable" />
+
             <opt:OptionsPluginsPage x:Name="pagePlugins" />
 
           </comcom:WizardPages>

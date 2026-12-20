@@ -92,6 +92,7 @@ namespace GKUI.Forms
             AddCategoryGroup(LSID.Other);
             AddCategoryItem(pageSpecials);
             AddCategoryItem(pageEventTypes);
+            AddCategoryItem(pageNamesTable);
             AddCategoryItem(pagePlugins);
 
             accCategories.SetItemSelected(0);
@@ -112,7 +113,7 @@ namespace GKUI.Forms
                 fController.ChangeTab();
             }
 
-            btnResetDefaults.Enabled = PageControl1.SelectedTab != pageEventTypes && PageControl1.SelectedTab != pagePlugins;
+            btnResetDefaults.Enabled = PageControl1.SelectedTab != pageEventTypes && PageControl1.SelectedTab != pageNamesTable && PageControl1.SelectedTab != pagePlugins;
         }
 
         void IOptionsDlg.UpdateAccordionCaptions()

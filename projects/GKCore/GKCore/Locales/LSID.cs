@@ -1155,7 +1155,13 @@ namespace GKCore.Locales
         /* 1085 */ FragmentMinGenerations,
         /* 1086 */ SlideshowInterval,
         /* 1087 */ SaveScale,
+        /* 1088 */ CollectedNames,
+        /* 1089 */ PatronymicDaughter,
+        /* 1090 */ PatronymicSon,
+        /* 1091 */ DeleteNameQuery,
+        /* 1092 */ DuplicateNameWarning,
+        /* 1093 */ EmptyNameWarning,
 
-        /* 0000 */ Last = SaveScale
+        /* 0000 */ Last = EmptyNameWarning
     }
 }

@@ -254,6 +254,12 @@
     <Compile Include="GKUI\Forms\Options\OptionsEventTypesPage.Designer.cs">
       <DependentUpon>OptionsEventTypesPage.cs</DependentUpon>
     </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsNamesTablePage.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="GKUI\Forms\Options\OptionsNamesTablePage.Designer.cs">
+      <DependentUpon>OptionsNamesTablePage.cs</DependentUpon>
+    </Compile>
     <Compile Include="GKUI\Forms\Options\OptionsFamilyBookPage.cs">
       <SubType>Component</SubType>
     </Compile>

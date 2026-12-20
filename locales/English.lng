@@ -1105,3 +1105,9 @@
 1085=Minimum generations for a separate fragment
 1086=Slideshow: image switching interval, sec
 1087=Save scale
+1088=Collected names			; options: editor of the auto-collected names table
+1089=Daughter's patronymic			; patronymic form for a daughter of the name holder
+1090=Son's patronymic			; patronymic form for a son of the name holder
+1091=Remove the selected name?
+1092=An entry with this name already exists
+1093=The name cannot be empty

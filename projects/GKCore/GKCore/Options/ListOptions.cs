@@ -86,8 +86,11 @@ namespace GKCore.Options
         // rtMultimedia substructures
         stMediaFiles,
 
+        // services
+        stNamesTable,
+
         ltFirst = rtIndividual,
-        ltLast = stMediaFiles,
+        ltLast = stNamesTable,
     }
 
 
@@ -157,6 +160,9 @@ namespace GKCore.Options
 
             // rtMultimedia substructures
             "MediaFiles",
+
+            // services
+            "NamesTable",
         };
 
         private readonly ListColumns fColumns;
@@ -391,6 +397,10 @@ namespace GKCore.Options
 
                 case GKListType.stMediaFiles:
                     result = MediaFilesListModel.CreateListColumns();
+                    break;
+
+                case GKListType.stNamesTable:
+                    result = NamesTableListModel.CreateListColumns();
                     break;
 
                 default:

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opt:OptionsBasePage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:comcom="clr-namespace:GKUI.Components"
+    xmlns:opt="clr-namespace:GKUI.Forms.Options"
+    x:Class="GKUI.Forms.Options.OptionsNamesTablePage">
+
+    <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
+
+        <StackLayout Orientation="Horizontal" Spacing="4">
+            <Label x:Name="lblSearch" VerticalOptions="Center" />
+            <Entry x:Name="txtSearch" HorizontalOptions="FillAndExpand" TextChanged="TxtSearch_TextChanged" />
+        </StackLayout>
+
+        <comcom:GKSheetList x:Name="slNames" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" />
+
+    </StackLayout>
+
+</opt:OptionsBasePage>

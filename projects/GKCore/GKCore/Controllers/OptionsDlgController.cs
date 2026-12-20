@@ -61,6 +61,7 @@ namespace GKCore.Controllers
         private readonly TreeDesignPageController fTreeDesignPage;
         private readonly CommonPageController fCommonPage;
         private readonly EventTypesPageController fEventTypesPage;
+        private readonly NamesTablePageController fNamesTablePage;
 
 
         public GlobalOptions Options
@@ -153,6 +154,11 @@ namespace GKCore.Controllers
             get { return fEventTypesPage; }
         }
 
+        public NamesTablePageController NamesTablePage
+        {
+            get { return fNamesTablePage; }
+        }
+
 
         public OptionsDlgController(IOptionsDlg view) : base(view)
         {
@@ -176,11 +182,12 @@ namespace GKCore.Controllers
             fTreeDesignPage = new TreeDesignPageController(GetPageView("pageTreeDesign"), fOptions);
             fCommonPage = new CommonPageController(GetPageView("pageComOther"), fOptions);
             fEventTypesPage = new EventTypesPageController(GetPageView("pageEventTypes"), fOptions);
+            fNamesTablePage = new NamesTablePageController(GetPageView("pageNamesTable"), fOptions);
             fPageControllers = new List<OptionsPageController> {
                 fMediaPage, fBackupPage, fPedigreePage,
                 fViewCommonPage, fNamesPage, fNavigationPage, fGeoPage, fSpecialsPage,
                 fColumnsPage, fPluginsPage, fFamilyBookPage, fTreesAlbumPage, fGEDCOMPage,
-                fTreePersonsPage, fTreeDesignPage, fCommonPage, fEventTypesPage
+                fTreePersonsPage, fTreeDesignPage, fCommonPage, fEventTypesPage, fNamesTablePage
             };
         }
 
