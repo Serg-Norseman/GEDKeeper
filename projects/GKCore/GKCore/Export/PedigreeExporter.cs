@@ -31,6 +31,7 @@ namespace GKCore.Export
             public GDMIndividualRecord IRec;
             public int Level;
             public readonly List<PedigreeSourCitation> Sources;
+            public int FamilyIdx;
             public int FamilyOrder;
             public int ChildIdx;
 
@@ -42,7 +43,7 @@ namespace GKCore.Export
             private string GetOrderStr()
             {
                 string order = ConvertHelper.AdjustNumber(FamilyOrder, 2);
-                string result = ((Parent == null) ? order : Parent.GetOrderStr() + order);
+                string result = ((Parent == null) ? order : Parent.GetOrderStr() + ConvertHelper.AdjustNumber(FamilyIdx, 2) + order);
                 return result;
             }
 
@@ -476,7 +477,11 @@ namespace GKCore.Export
             }
         }
 
-        private void GenStep(PedigreePerson parent, GDMIndividualRecord iRec, int level, int familyOrder)
+        // familyIdx: the number of the spouse's family among all families of the parent;
+        // familyOrder: the number of the person inside that family (child number, or father=1/mother=2).
+        // Both are parts of the persons' sort key; the family index must be included,
+        // otherwise children of different families collide and get mixed in output.
+        private void GenStep(PedigreePerson parent, GDMIndividualRecord iRec, int level, int familyIdx, int familyOrder)
         {
             if (iRec == null) return;
 
@@ -485,6 +490,7 @@ namespace GKCore.Export
             res.IRec = iRec;
             res.Level = level;
             res.ChildIdx = 0;
+            res.FamilyIdx = familyIdx;
             res.FamilyOrder = familyOrder;
             fPersonList.Add(res);
 
@@ -497,8 +503,8 @@ namespace GKCore.Export
                         GDMIndividualRecord father, mother;
                         fBase.Context.Tree.GetSpouses(family, out father, out mother);
 
-                        GenStep(res, father, level + 1, 1);
-                        GenStep(res, mother, level + 1, 1);
+                        GenStep(res, father, level + 1, 1, 1);
+                        GenStep(res, mother, level + 1, 1, 2);
                     }
                 }
             } else {
@@ -512,7 +518,7 @@ namespace GKCore.Export
                     int num3 = family.Children.Count;
                     for (int i = 0; i < num3; i++) {
                         GDMIndividualRecord child = fTree.GetPtrValue(family.Children[i]);
-                        GenStep(res, child, level + 1, i + 1);
+                        GenStep(res, child, level + 1, j + 1, i + 1);
                     }
                 }
             }
@@ -586,7 +592,7 @@ namespace GKCore.Export
             fPersonList = new List<PedigreePerson>();
             fSourceList = new StringList();
             try {
-                GenStep(null, fRoot, 1, 1);
+                GenStep(null, fRoot, 1, 1, 1);
                 ReIndex();
 
                 int curLevel = 0;

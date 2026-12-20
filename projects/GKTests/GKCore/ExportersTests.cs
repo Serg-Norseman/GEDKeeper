@@ -134,6 +134,69 @@ namespace GKCore.Export
         }
 
         [Test]
+        public void Test_PedigreeExporterChildrenOrder()
+        {
+            BaseWindowStub baseWin = new BaseWindowStub(false);
+            baseWin.Context.ShieldState = ShieldState.None;
+
+            // root with two families; the children must be grouped by their
+            // families in output, not mixed by the within-family numbers
+            GDMIndividualRecord root = baseWin.Context.CreatePersonEx("Root", "", "Testov", GDMSex.svMale, true);
+
+            GDMIndividualRecord wife1 = baseWin.Context.CreatePersonEx("Anna", "", "FirstWife", GDMSex.svFemale, true);
+            GDMIndividualRecord childF1A = baseWin.Context.CreatePersonEx("F1A", "Testovich", "Testov", GDMSex.svMale, true);
+            GDMIndividualRecord childF1B = baseWin.Context.CreatePersonEx("F1B", "Testovich", "Testov", GDMSex.svMale, true);
+            childF1A.FindEvent(GEDCOMTagType.BIRT).Date.ParseString("01 JAN 1980");
+            childF1B.FindEvent(GEDCOMTagType.BIRT).Date.ParseString("01 JAN 1982");
+
+            GDMFamilyRecord fam1 = baseWin.Context.Tree.CreateFamily();
+            fam1.AddSpouse(root);
+            fam1.AddSpouse(wife1);
+            fam1.AddChild(childF1A);
+            fam1.AddChild(childF1B);
+
+            GDMIndividualRecord wife2 = baseWin.Context.CreatePersonEx("Maria", "", "SecondWife", GDMSex.svFemale, true);
+            GDMIndividualRecord childF2A = baseWin.Context.CreatePersonEx("F2A", "Testovich", "Testov", GDMSex.svMale, true);
+            GDMIndividualRecord childF2B = baseWin.Context.CreatePersonEx("F2B", "Testovich", "Testov", GDMSex.svMale, true);
+            childF2A.FindEvent(GEDCOMTagType.BIRT).Date.ParseString("01 JAN 1985");
+            childF2B.FindEvent(GEDCOMTagType.BIRT).Date.ParseString("01 JAN 1987");
+
+            GDMFamilyRecord fam2 = baseWin.Context.Tree.CreateFamily();
+            fam2.AddSpouse(root);
+            fam2.AddSpouse(wife2);
+            fam2.AddChild(childF2A);
+            fam2.AddChild(childF2B);
+
+            using (PedigreeExporter exporter = new PedigreeExporter(baseWin, root)) {
+                exporter.Options = GlobalOptions.Instance;
+                exporter.Options.PedigreeOptions.Format = PedigreeFormat.Excess;
+                exporter.Options.PedigreeOptions.IncludePortraits = false;
+                exporter.Type = PedigreeType.Descend;
+
+                var anchors = new List<string>();
+                var writer = Substitute.For<CustomWriter>();
+                writer.When(w => w.AddParagraphChunkAnchor(Arg.Any<string>(), Arg.Any<IFont>(), Arg.Any<string>()))
+                    .Do(ci => anchors.Add((string)ci[0]));
+
+                Assert.IsTrue(exporter.Generate(writer));
+
+                int idxF1A = anchors.FindIndex(a => a.Contains("F1A"));
+                int idxF1B = anchors.FindIndex(a => a.Contains("F1B"));
+                int idxF2A = anchors.FindIndex(a => a.Contains("F2A"));
+                int idxF2B = anchors.FindIndex(a => a.Contains("F2B"));
+
+                Assert.Greater(idxF1A, -1, "F1A not found");
+                Assert.Greater(idxF1B, -1, "F1B not found");
+                Assert.Greater(idxF2A, -1, "F2A not found");
+                Assert.Greater(idxF2B, -1, "F2B not found");
+
+                Assert.Less(idxF1A, idxF1B, "F1A must go before F1B");
+                Assert.Less(idxF1B, idxF2A, "children of the first family must be grouped before the children of the second family");
+                Assert.Less(idxF2A, idxF2B, "F2A must go before F2B");
+            }
+        }
+
+        [Test]
         public void Test_ExcelExporter()
         {
             BaseWindowStub baseWin = new BaseWindowStub();
