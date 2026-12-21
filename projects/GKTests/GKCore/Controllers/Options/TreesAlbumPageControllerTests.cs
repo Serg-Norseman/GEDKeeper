@@ -6,6 +6,7 @@
  *  See LICENSE file in the project root for full license information.
  */
 
+using GKCore.Charts;
 using GKCore.Design;
 using GKCore.Design.Controls;
 using GKCore.Design.Views;
@@ -21,6 +22,7 @@ namespace GKCore.Controllers
     {
         private ICheckBox _chkPackFragments;
         private INumericBox _numGensMin;
+        private IComboBox _cmbBorders;
 
         private IOptionsDlg CreateMockView()
         {
@@ -30,6 +32,8 @@ namespace GKCore.Controllers
             _chkPackFragments = SubstCtl<ICheckBox>(view, "chkPackFragments");
             SubstituteControl<ILabel>(view, "lblGensMin");
             _numGensMin = SubstCtl<INumericBox>(view, "numGensMin");
+            SubstituteControl<ILabel>(view, "lblBorders");
+            _cmbBorders = SubstCtl<IComboBox>(view, "cmbBorders");
 
             return view;
         }
@@ -46,15 +50,18 @@ namespace GKCore.Controllers
 
             _chkPackFragments.Checked = false;
             _numGensMin.Value = 5;
+            _cmbBorders.GetSelectedTag<GfxBorderStyle>().Returns(GfxBorderStyle.Single);
             controller.AcceptChanges();
 
             Assert.IsFalse(GlobalOptions.Instance.TreesAlbumOptions.PackFragments);
             Assert.AreEqual(5, GlobalOptions.Instance.TreesAlbumOptions.GensMin);
+            Assert.AreEqual(GfxBorderStyle.Single, GlobalOptions.Instance.TreesAlbumOptions.BorderStyle);
 
             controller.ResetDefaults();
 
             Assert.IsTrue(GlobalOptions.Instance.TreesAlbumOptions.PackFragments);
             Assert.AreEqual(2, GlobalOptions.Instance.TreesAlbumOptions.GensMin);
+            Assert.AreEqual(GfxBorderStyle.None, GlobalOptions.Instance.TreesAlbumOptions.BorderStyle);
             Assert.IsTrue(controller.AllowReset);
         }
     }

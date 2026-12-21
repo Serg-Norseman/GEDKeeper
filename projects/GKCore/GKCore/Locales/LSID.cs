@@ -1161,7 +1161,8 @@ namespace GKCore.Locales
         /* 1091 */ DeleteNameQuery,
         /* 1092 */ DuplicateNameWarning,
         /* 1093 */ EmptyNameWarning,
+        /* 1094 */ FragmentBorders,
 
-        /* 0000 */ Last = EmptyNameWarning
+        /* 0000 */ Last = FragmentBorders
     }
 }

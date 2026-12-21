@@ -5,12 +5,16 @@
         private System.Windows.Forms.CheckBox chkPackFragments;
         private System.Windows.Forms.Label lblGensMin;
         private System.Windows.Forms.NumericUpDown numGensMin;
+        private System.Windows.Forms.Label lblBorders;
+        private System.Windows.Forms.ComboBox cmbBorders;
 
         private void InitializeComponent()
         {
             this.chkPackFragments = new System.Windows.Forms.CheckBox();
             this.lblGensMin = new System.Windows.Forms.Label();
             this.numGensMin = new System.Windows.Forms.NumericUpDown();
+            this.lblBorders = new System.Windows.Forms.Label();
+            this.cmbBorders = new System.Windows.Forms.ComboBox();
             this.SuspendLayout();
             //
             // chkPackFragments
@@ -44,11 +48,32 @@
             this.numGensMin.TabIndex = 2;
             this.numGensMin.Value = new decimal(new int[] { 2, 0, 0, 0 });
             //
+            // lblBorders
+            //
+            this.lblBorders.AutoSize = true;
+            this.lblBorders.Location = new System.Drawing.Point(20, 92);
+            this.lblBorders.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblBorders.Name = "lblBorders";
+            this.lblBorders.Size = new System.Drawing.Size(80, 21);
+            this.lblBorders.TabIndex = 3;
+            this.lblBorders.Text = "lblBorders";
+            //
+            // cmbBorders
+            //
+            this.cmbBorders.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbBorders.Location = new System.Drawing.Point(400, 89);
+            this.cmbBorders.Margin = new System.Windows.Forms.Padding(2);
+            this.cmbBorders.Name = "cmbBorders";
+            this.cmbBorders.Size = new System.Drawing.Size(230, 25);
+            this.cmbBorders.TabIndex = 4;
+            //
             // pageTreesAlbum
             //
             this.Controls.Add(this.chkPackFragments);
             this.Controls.Add(this.lblGensMin);
             this.Controls.Add(this.numGensMin);
+            this.Controls.Add(this.lblBorders);
+            this.Controls.Add(this.cmbBorders);
             this.Location = new System.Drawing.Point(4, 26);
             this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "pageTreesAlbum";

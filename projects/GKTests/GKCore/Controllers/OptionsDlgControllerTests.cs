@@ -258,6 +258,7 @@ namespace GKCore.Controllers
             SubstituteControl<ILabel>(view, "lblDescendNumbering");
             _lblFemaleColor = SubstCtl<ILabel>(view, "lblFemaleColor");
             _lblGenDist = SubstCtl<ILabel>(view, "lblGenDist");
+            SubstituteControl<ILabel>(view, "lblBorders");
             SubstituteControl<ILabel>(view, "lblGensMin");
             _lblGeocoder = SubstCtl<ILabel>(view, "lblGeocoder");
             _lblGeoSearchCountry = SubstCtl<ILabel>(view, "lblGeoSearchCountry");
@@ -285,6 +286,7 @@ namespace GKCore.Controllers
             _txtProxyServer = SubstCtl<ITextBox>(view, "txtProxyServer");
             SubstituteControl<ITextBox>(view, "txtSearch");
             SubstituteControl<IComboBox>(view, "cmbAscendNumbering");
+            SubstituteControl<IComboBox>(view, "cmbBorders");
             _cmbCertaintyAlgorithm = SubstCtl<IComboBox>(view, "cmbCertaintyAlgorithm");
             _cmbChartWindowsShowMode = SubstCtl<IComboBox>(view, "cmbChartWindowsShowMode");
             SubstituteControl<IComboBox>(view, "cmbDescendNumbering");

@@ -1878,15 +1878,28 @@ namespace GKCore.Charts
                     if (childrenCount > 1) {
                         int jX;
                         if (child.PtX < cx /*chXM*/) {
-                            jX = Math.Min(cx /*chXM*/, person.GetChild(i + 1).PtX);
+                            jX = (i + 1 < childrenCount) ? Math.Min(cx /*chXM*/, person.GetChild(i + 1).PtX) : cx /*chXM*/;
                         } else {
-                            jX = Math.Max(cx /*chXM*/, person.GetChild(i - 1).PtX);
+                            // the neighbor may not exist: the branch left bound can shift
+                            // the whole children band right of the family center (e.g., a
+                            // subsequent family of a multi-marriage person overlapping the
+                            // previous family's band)
+                            jX = (i > 0) ? Math.Max(cx /*chXM*/, person.GetChild(i - 1).PtX) : cx /*chXM*/;
                         }
                         DrawLine(child.PtX, crY, jX, crY, dotted, isTrackedChild, isMatchedChild); // h
                     }
 
-                    DrawLine(child.PtX, chY, child.PtX, crY, dotted, isTrackedChild, isMatchedChild); // v
-                    DrawParentAges(child, chY, crY);
+                    int childLineY = chY;
+                    if (child.PtY != child0.PtY) {
+                        // staggered second-row child: the vertical line passes in the gap
+                        // between the first-row cards down to the card itself
+                        childLineY = (!fOptions.InvertedTree) ? child.PtY : child.PtY + child.Height;
+                    }
+
+                    DrawLine(child.PtX, childLineY, child.PtX, crY, dotted, isTrackedChild, isMatchedChild); // v
+                    // the parent ages are anchored to the child's own vertical line, so a
+                    // staggered second-row child gets its ages along the lower part
+                    DrawParentAges(child, childLineY, crY);
                 }
 
                 // vertical line from the horizontal junction of spouses to the horizontal junction of children

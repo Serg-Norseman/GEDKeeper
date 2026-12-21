@@ -316,6 +316,21 @@ namespace GKCore.Export.Formats
             }
         }
 
+        public override void DrawArc(IPen pen, float x, float y, float width, float height, float startAngle, float sweepAngle)
+        {
+            if (pen == null) return;
+
+            // the screen Y-axis is directed down, the PDF Y-axis - up: the angles
+            // measured clockwise on the screen go counterclockwise in the PDF space
+            float y1 = CheckVal(y, true, height);
+            float x2 = x + width;
+            float y2 = y1 + height;
+
+            SetPen(pen);
+            fCanvas.Arc(x, y1, x2, y2, -startAngle, -sweepAngle);
+            fCanvas.Stroke();
+        }
+
         public override void FillRectangle(IBrush brush, float x, float y, float width, float height)
         {
             // not in demand

@@ -10,6 +10,11 @@
       <Label x:Name="lblGensMin" VerticalAlignment="Center" />
       <NumericStepper x:Name="numGensMin" MaxValue="20" MinValue="1" Width="60" Value="2" />
     </StackLayout>
+
+    <StackLayout Orientation="Horizontal" Spacing="4">
+      <Label x:Name="lblBorders" VerticalAlignment="Center" />
+      <ComboBox x:Name="cmbBorders" ReadOnly="True" Width="200" />
+    </StackLayout>
   </StackLayout>
 
 </comcom:WizardPage>

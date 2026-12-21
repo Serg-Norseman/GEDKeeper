@@ -1136,6 +1136,7 @@ namespace GKCore.Locales
             /* 1091 */ "Remove the selected name?",
             /* 1092 */ "An entry with this name already exists",
             /* 1093 */ "The name cannot be empty",
+            /* 1094 */ "Borders",
         };
     }
 }

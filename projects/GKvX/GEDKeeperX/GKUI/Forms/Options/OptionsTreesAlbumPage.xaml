@@ -16,6 +16,11 @@
                 <comcom:NumericStepper x:Name="numGensMin" Grid.Column="1" Grid.Row="0" MaxValue="20" MinValue="1" WidthRequest="60" Value="2" />
             </Grid>
 
+            <StackLayout Orientation="Horizontal" Spacing="4">
+                <Label x:Name="lblBorders" />
+                <comcom:GKComboBox x:Name="cmbBorders" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
         </StackLayout>
     </ScrollView>
 

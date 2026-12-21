@@ -33,6 +33,7 @@ namespace GKCore.Charts
         private bool fMinimizingWidth;
         private TreeChartPerson fRoot;
         private int fSpouseDistance; // distance between spouses in ancestors
+        private bool fStaggeredLayout;
 
 
         public DefTreeLayout()
@@ -60,6 +61,7 @@ namespace GKCore.Charts
             fInvertedTree = fModel.Options.InvertedTree;
             fLevelDistance = fModel.LevelDistance;
             fMinimizingWidth = fModel.Options.MinimizingWidth;
+            fStaggeredLayout = fModel.Options.DescStaggeredLayout;
             fSpouseDistance = fModel.SpouseDistance;
 
             switch (fModel.Kind) {
@@ -407,6 +409,13 @@ namespace GKCore.Charts
                 centX = person.PtX;
             }
 
+            int curY = NextGenY(person, false);
+
+            if (fStaggeredLayout && childrenCount >= 3) {
+                RecalcDescChildsStaggered(person, childrenCount, centX, curY);
+                return;
+            }
+
             // the total width of the area that includes all children
             int childrenWidth = (childrenCount - 1) * fBranchDistance;
             for (int i = 0; i < childrenCount; i++) {
@@ -414,7 +423,6 @@ namespace GKCore.Charts
             }
 
             int curX = centX - childrenWidth / 2;
-            int curY = NextGenY(person, false);
 
             for (int i = 0; i < childrenCount; i++) {
                 TreeChartPerson child = person.GetChild(i);
@@ -469,12 +477,84 @@ namespace GKCore.Charts
             #endregion
         }
 
+        /// <summary>
+        /// Staggered ("chessboard") layout of the children row: the children odd by count
+        /// (1st, 3rd, ...) are packed tightly in the first row, as usual; the children even
+        /// by count (2nd, 4th, ...) are moved down by the height of the generation, each one
+        /// into the gap between the adjacent cards of the first row, so their connector
+        /// lines pass between the first-row children. Used by TreesAlbumExporter only.
+        /// </summary>
+        private void RecalcDescChildsStaggered(TreeChartPerson person, int childrenCount, int centX, int curY)
+        {
+            int aCount = (childrenCount + 1) / 2; // first row: indexes 0, 2, 4, ...
+            int bCount = childrenCount - aCount;  // second row: indexes 1, 3, 5, ...
+
+            // relative left positions of the first row cards (tight packing, as usual)
+            var aLeft = new int[aCount];
+            int relX = 0;
+            for (int j = 0; j < aCount; j++) {
+                aLeft[j] = relX;
+                relX += person.GetChild(2 * j).Width - 1 + fBranchDistance;
+            }
+
+            // relative left positions of the second row cards, each one anchored to the
+            // midpoint of the gap between the adjacent first row cards; the last card
+            // without a gap on the right is packed after the last first row card
+            var bLeft = new int[bCount];
+            int prevBRight = int.MinValue;
+            for (int i = 0; i < bCount; i++) {
+                TreeChartPerson child = person.GetChild(2 * i + 1);
+                int gapMid;
+                if (i < aCount - 1) {
+                    gapMid = (aLeft[i] + person.GetChild(2 * i).Width - 1 + aLeft[i + 1]) / 2;
+                } else {
+                    gapMid = aLeft[aCount - 1] + person.GetChild(2 * (aCount - 1)).Width - 1 + fBranchDistance + child.Width / 2;
+                }
+                int left = Math.Max(gapMid - child.Width / 2, prevBRight + fBranchDistance);
+                bLeft[i] = left;
+                prevBRight = left + child.Width - 1;
+            }
+
+            // centering of the whole band on the family midpoint
+            int minLeft = 0;
+            int maxRight = aLeft[aCount - 1] + person.GetChild(2 * (aCount - 1)).Width - 1;
+            for (int i = 0; i < bCount; i++) {
+                TreeChartPerson child = person.GetChild(2 * i + 1);
+                minLeft = Math.Min(minLeft, bLeft[i]);
+                maxRight = Math.Max(maxRight, bLeft[i] + child.Width - 1);
+            }
+            int offset = centX - (maxRight + minLeft) / 2;
+
+            // the branch left bound is checked for the band as a whole: the per-child checks
+            // would push the second row children out of their gaps between the first row cards
+            TreeChartPerson firstChild = person.GetChild(0);
+            int bound = GetCurrentBranchLeftBound(firstChild, false);
+            if (minLeft + offset < bound) {
+                offset += bound - (minLeft + offset);
+            }
+
+            // the second row is lowered by the height of the generation relative
+            // to the tallest card of the first row
+            int maxAHeight = 0;
+            for (int j = 0; j < aCount; j++) {
+                maxAHeight = Math.Max(maxAHeight, person.GetChild(2 * j).Height);
+            }
+            int curY2 = curY + (fLevelDistance + maxAHeight) * ((!fInvertedTree) ? +1 : -1);
+
+            for (int i = 0; i < childrenCount; i++) {
+                TreeChartPerson child = person.GetChild(i);
+                bool firstRow = (i % 2 == 0);
+                int left = firstRow ? aLeft[i / 2] : bLeft[i / 2];
+                RecalcDesc(child, left + offset + child.Width / 2, firstRow ? curY : curY2, true, false);
+            }
+        }
+
         private bool IsExtRootSpouse(TreeChartPerson person)
         {
             return fExtendedTree && person != null && person.HasFlag(PersonFlag.pfRootSpouse);
         }
 
-        private void RecalcDesc(TreeChartPerson person, int ptX, int ptY, bool predef)
+        private void RecalcDesc(TreeChartPerson person, int ptX, int ptY, bool predef, bool checkBranchBound = true)
         {
             if (person == null) return;
 
@@ -484,9 +564,11 @@ namespace GKCore.Charts
                 person.SetPt(ptX, ptY);
             }
 
-            int bound = GetCurrentBranchLeftBound(person, false);
-            if (person.Rect.Left < bound) {
-                ShiftPerson(person, bound - person.Rect.Left, true);
+            if (checkBranchBound) {
+                int bound = GetCurrentBranchLeftBound(person, false);
+                if (person.Rect.Left < bound) {
+                    ShiftPerson(person, bound - person.Rect.Left, true);
+                }
             }
 
             // the man's spouses align to his right
