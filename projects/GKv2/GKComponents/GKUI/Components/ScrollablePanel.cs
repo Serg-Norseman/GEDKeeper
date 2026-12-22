@@ -326,6 +326,53 @@ namespace GKUI.Components
             base.OnMouseDown(e);
         }
 
+        const int WM_HSCROLL = 0x0114;
+        const int WM_VSCROLL = 0x0115;
+        const int WM_MOUSEWHEEL = 0x020A;
+        const int WM_MOUSEHWHEEL = 0x020E;
+        const int WM_SETREDRAW = 0x000B;
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == WM_HSCROLL || m.Msg == WM_VSCROLL || m.Msg == WM_MOUSEWHEEL || m.Msg == WM_MOUSEHWHEEL) {
+                // WinForms scrolls the AutoScroll content with ScrollWindowEx: the
+                // screen buffer is physically shifted by the scroll delta BEFORE
+                // the queued partial repaint, so the permanently painted mini-map
+                // floats by the delta. Lock the screen updates for the native
+                // scroll processing — with the redraw lock the shift does not
+                // reach the screen; then force a full synchronous repaint.
+                Win32.SendMessage(Handle, WM_SETREDRAW, (IntPtr)0, IntPtr.Zero);
+                try {
+                    base.WndProc(ref m);
+                } finally {
+                    Win32.SendMessage(Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
+                }
+
+                Invalidate();
+                Update();
+            } else {
+                base.WndProc(ref m);
+            }
+        }
+
+        /// <summary>
+        /// Performs the scroll-producing action with the screen updates locked
+        /// (the ScrollWindowEx shift of the AutoScroll content does not reach
+        /// the screen); a full synchronous repaint follows.
+        /// </summary>
+        protected void ScrollLocked(Action action)
+        {
+            Win32.SendMessage(Handle, WM_SETREDRAW, (IntPtr)0, IntPtr.Zero);
+            try {
+                action();
+            } finally {
+                Win32.SendMessage(Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
+            }
+
+            Invalidate();
+            Update();
+        }
+
         #endregion
     }
 }

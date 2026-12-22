@@ -322,6 +322,7 @@
     <Compile Include="GKCore\Charts\SvgGraphics.cs" />
     <Compile Include="GKCore\Charts\SVGRenderer.cs" />
     <Compile Include="GKCore\Charts\TCGenerationsControl.cs" />
+    <Compile Include="GKCore\Charts\TCMiniMapControl.cs" />
     <Compile Include="GKCore\Charts\TCPersonControl.cs" />
     <Compile Include="GKCore\Charts\TCScaleControl.cs" />
     <Compile Include="GKCore\Charts\TreeControlsList.cs" />

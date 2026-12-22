@@ -34,6 +34,7 @@ namespace GKUI.Components
 
         private readonly TreeChartModel fModel;
         private readonly ToolTip fToolTip;
+        private readonly TCMiniMapControl fMiniMapControl;
         private readonly TreeControlsList<ITreeControl> fTreeControls;
         private readonly TweenLibrary fTween;
 
@@ -173,6 +174,8 @@ namespace GKUI.Components
             fTreeControls = new TreeControlsList<ITreeControl>();
             fTreeControls.Add(new TCScaleControl(this));
             fTreeControls.Add(new TCGenerationsControl(this, TreeChartKind.ckDescendants));
+            fMiniMapControl = new TCMiniMapControl(this);
+            fTreeControls.Add(fMiniMapControl);
             //fPersonControl = new PersonControl(this);
 
             fTween = new TweenLibrary();
@@ -253,6 +256,8 @@ namespace GKUI.Components
                 fModel.GenChart(iRec, kind);
 
                 RecalcChart();
+
+                fTreeControls.UpdateState();
 
                 if (rootCenter) CenterPerson(fModel.Root, false);
 
@@ -487,8 +492,22 @@ namespace GKUI.Components
             base.OnSizeChanged(e);
         }
 
+        protected override void OnScroll(ScrollEventArgs e)
+        {
+            base.OnScroll(e);
+
+            fTreeControls.UpdateView();
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
+            // WinForms repaints only the clip rectangle after the scroll blit;
+            // a partial paint leaves the blit-shifted pixels outside the exposed
+            // region (the mini-map tears, glyphs accumulate artifacts). Reset the
+            // clip: every paint redraws the whole client (cheap for the virtual
+            // canvas, culled and double-buffered), so any paint is a clean one.
+            e.Graphics.ResetClip();
+
             fRenderer.SetTarget(e.Graphics);
 
             InternalDraw(RenderTarget.Screen, ChartDrawMode.dmInteractive, BackgroundMode.bmAny);
@@ -582,6 +601,16 @@ namespace GKUI.Components
             fMouseX = evtPt.X;
             fMouseY = evtPt.Y;
 
+            // mini-map handles its clicks before the default chart actions
+            if (fMiniMapControl.Visible && fMiniMapControl.Contains(evtPt.X, evtPt.Y)) {
+                ScrollLocked(delegate {
+                    fMiniMapControl.MouseDown(evtPt.X, evtPt.Y);
+                });
+
+                base.OnMouseDown(e);
+                return;
+            }
+
             switch (fMode) {
                 case ChartControlMode.Default:
                     TreeChartPerson mPers;
@@ -614,6 +643,16 @@ namespace GKUI.Components
         {
             Point evtPt = e.Location;
 
+            // while dragging the mini-map, the default chart actions are suspended
+            if (fMiniMapControl.MouseCaptured) {
+                ScrollLocked(delegate {
+                    fMiniMapControl.MouseMove(evtPt.X, evtPt.Y);
+                });
+
+                base.OnMouseMove(e);
+                return;
+            }
+
             switch (fMode) {
                 case ChartControlMode.Default:
                     TreeChartPerson mPers;
@@ -641,7 +680,12 @@ namespace GKUI.Components
                     break;
 
                 case ChartControlMode.DragImage:
-                    AdjustScroll(-(evtPt.X - fMouseX), -(evtPt.Y - fMouseY));
+                    // keep the mini-map viewport-stationary and its viewport frame
+                    // current during the pan (see the WndProc remark)
+                    ScrollLocked(delegate {
+                        AdjustScroll(-(evtPt.X - fMouseX), -(evtPt.Y - fMouseY));
+                    });
+
                     fMouseX = evtPt.X;
                     fMouseY = evtPt.Y;
                     break;
@@ -666,6 +710,15 @@ namespace GKUI.Components
         protected override void OnMouseUp(MouseEventArgs e)
         {
             Point evtPt = e.Location;
+
+            // release the captured mini-map before the default chart actions
+            if (fMiniMapControl.MouseCaptured) {
+                fMiniMapControl.MouseUp(evtPt.X, evtPt.Y);
+                InvalidateContent();
+
+                base.OnMouseUp(e);
+                return;
+            }
 
             switch (fMode) {
                 case ChartControlMode.Default:
@@ -792,8 +845,33 @@ namespace GKUI.Components
 
             if ((srcX != dstX) || (srcY != dstY)) {
                 int timeInterval = animation ? 20 : 1;
-                fTween.StartTween(UpdateScrollPosition, srcX, srcY, dstX, dstY, TweenAnimation.EaseInOutQuad, timeInterval);
+                fTween.StartTween(TweenScroll, srcX, srcY, dstX, dstY, TweenAnimation.EaseInOutQuad, timeInterval);
             }
+        }
+
+        private void TweenScroll(int x, int y)
+        {
+            // keep the mini-map viewport-stationary and its viewport frame current
+            // during the animated centering (see the WndProc remark)
+            ScrollLocked(delegate {
+                UpdateScrollPosition(x, y);
+            });
+        }
+
+        /// <summary>
+        /// Centers the viewport on the given point of the diagram (model coordinates);
+        /// unlike CenterPerson, without animation and for arbitrary points.
+        /// </summary>
+        public void SetViewportCenter(int x, int y)
+        {
+            var viewport = this.Viewport;
+            int widthMax = fModel.ImageWidth - viewport.Width;
+            int heightMax = fModel.ImageHeight - viewport.Height;
+
+            int dstX = Algorithms.CheckBounds(x - (viewport.Width / 2), 0, widthMax);
+            int dstY = Algorithms.CheckBounds(y - (viewport.Height / 2), 0, heightMax);
+
+            UpdateScrollPosition(dstX, dstY);
         }
 
         #endregion

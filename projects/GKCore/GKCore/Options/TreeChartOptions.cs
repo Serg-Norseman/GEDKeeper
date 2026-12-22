@@ -112,6 +112,8 @@ namespace GKCore.Options
         public bool SaveScale { get; set; }
         public float DefaultScale { get; set; }
 
+        public bool MiniMap { get; set; }
+
 
         public TreeChartOptions()
         {
@@ -197,6 +199,8 @@ namespace GKCore.Options
             SaveScale = false;
             DefaultScale = 1.0f;
 
+            MiniMap = false;
+
             BackgroundColor = ChartRenderer.GetColor(GKColors.Black);
             BackgroundImage = string.Empty;
         }
@@ -277,6 +281,8 @@ namespace GKCore.Options
 
             SaveScale = srcOptions.SaveScale;
             DefaultScale = srcOptions.DefaultScale;
+
+            MiniMap = srcOptions.MiniMap;
 
             BackgroundColor = srcOptions.BackgroundColor;
             BackgroundImage = srcOptions.BackgroundImage;
@@ -361,6 +367,8 @@ namespace GKCore.Options
 
             SaveScale = iniFile.ReadBool("Chart", "SaveScale", false);
             DefaultScale = (float)iniFile.ReadFloat("Chart", "DefaultScale", 1.0f);
+
+            MiniMap = iniFile.ReadBool("Chart", "MiniMap", false);
 
             BackgroundColor = ChartRenderer.GetColor(iniFile.ReadInteger("Chart", "BackgroundColor", GKColors.Black));
             BackgroundImage = iniFile.ReadString("Chart", "BackgroundImage", string.Empty);
@@ -447,6 +455,8 @@ namespace GKCore.Options
 
             iniFile.WriteBool("Chart", "SaveScale", SaveScale);
             iniFile.WriteFloat("Chart", "DefaultScale", DefaultScale);
+
+            iniFile.WriteBool("Chart", "MiniMap", MiniMap);
 
             iniFile.WriteInteger("Chart", "BackgroundColor", BackgroundColor.ToArgb());
             iniFile.WriteString("Chart", "BackgroundImage", BackgroundImage);

@@ -21,6 +21,11 @@ namespace GKCore.Charts
         protected bool fMouseCaptured;
         protected bool fVisible;
 
+        public virtual bool ExternalHandles
+        {
+            get { return false; }
+        }
+
         public bool MouseCaptured
         {
             get { return fMouseCaptured; }

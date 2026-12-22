@@ -344,6 +344,7 @@ namespace GKCore.Controllers
             _chkLocalizedCalendarSignatures = SubstCtl<ICheckBox>(view, "chkLocalizedCalendarSignatures");
             _chkMarriagesDates = SubstCtl<ICheckBox>(view, "chkMarriagesDates");
             _chkMinimizingWidth = SubstCtl<ICheckBox>(view, "chkMinimizingWidth");
+            SubstituteControl<ICheckBox>(view, "chkMiniMap");
             _chkMourningEdges = SubstCtl<ICheckBox>(view, "chkMourningEdges");
             _chkName = SubstCtl<ICheckBox>(view, "chkName");
             SubstituteControl<ICheckBox>(view, "chkNotes");

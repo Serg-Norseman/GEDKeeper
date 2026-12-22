@@ -33,6 +33,7 @@ namespace GKUI.Components
         #region Private fields
 
         private readonly TreeChartModel fModel;
+        private readonly TCMiniMapControl fMiniMapControl;
         private readonly TreeControlsList<ITreeControl> fTreeControls;
         private readonly TweenLibrary fTween;
 
@@ -172,6 +173,8 @@ namespace GKUI.Components
             fTreeControls = new TreeControlsList<ITreeControl>();
             fTreeControls.Add(new TCScaleControl(this));
             fTreeControls.Add(new TCGenerationsControl(this, TreeChartKind.ckDescendants));
+            fMiniMapControl = new TCMiniMapControl(this);
+            fTreeControls.Add(fMiniMapControl);
             //fPersonControl = new PersonControl(this);
 
             fTween = new TweenLibrary();
@@ -252,6 +255,8 @@ namespace GKUI.Components
                 fModel.GenChart(iRec, kind);
 
                 RecalcChart();
+
+                fTreeControls.UpdateState();
 
                 if (rootCenter) CenterPerson(fModel.Root, false);
 
@@ -503,11 +508,7 @@ namespace GKUI.Components
         {
             base.OnScroll(e);
 
-            //SaveSelection();
-            //var imageSize = GetImageSize();
-            //SetImageSize(imageSize);
             fTreeControls.UpdateView();
-            //RestoreSelection();
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -615,6 +616,16 @@ namespace GKUI.Components
             fMouseX = evtPt.X;
             fMouseY = evtPt.Y;
 
+            // mini-map handles its clicks before the default chart actions
+            if (fMiniMapControl.Visible && fMiniMapControl.Contains((int)ctlPoint.X, (int)ctlPoint.Y)) {
+                fMiniMapControl.MouseDown((int)ctlPoint.X, (int)ctlPoint.Y);
+                InvalidateContent();
+
+                e.Handled = true;
+                base.OnMouseDown(e);
+                return;
+            }
+
             switch (fMode) {
                 case ChartControlMode.Default:
                     TreeChartPerson mPers;
@@ -648,6 +659,16 @@ namespace GKUI.Components
         {
             Point evtPt = new Point(e.Location);
             var ctlPoint = GetControlRelativeLocation(e.Location, e.Buttons != MouseButtons.None);
+
+            // while dragging the mini-map, the default chart actions are suspended
+            if (fMiniMapControl.MouseCaptured) {
+                fMiniMapControl.MouseMove((int)ctlPoint.X, (int)ctlPoint.Y);
+                InvalidateContent();
+
+                e.Handled = true;
+                base.OnMouseMove(e);
+                return;
+            }
 
             switch (fMode) {
                 case ChartControlMode.Default:
@@ -712,6 +733,16 @@ namespace GKUI.Components
         {
             Point evtPt = new Point(e.Location);
             PointF ctlPoint = GetControlRelativeLocation(e.Location, e.Buttons != MouseButtons.None);
+
+            // release the captured mini-map before the default chart actions
+            if (fMiniMapControl.MouseCaptured) {
+                fMiniMapControl.MouseUp((int)ctlPoint.X, (int)ctlPoint.Y);
+                InvalidateContent();
+
+                e.Handled = true;
+                base.OnMouseUp(e);
+                return;
+            }
 
             switch (fMode) {
                 case ChartControlMode.Default:
@@ -841,6 +872,22 @@ namespace GKUI.Components
                 int timeInterval = animation ? 20 : 1;
                 fTween.StartTween(UpdateScrollPosition, srcX, srcY, dstX, dstY, TweenAnimation.EaseInOutQuad, timeInterval);
             }
+        }
+
+        /// <summary>
+        /// Centers the viewport on the given point of the diagram (model coordinates);
+        /// unlike CenterPerson, without animation and for arbitrary points.
+        /// </summary>
+        public void SetViewportCenter(int x, int y)
+        {
+            var viewport = this.Viewport;
+            int widthMax = fModel.ImageWidth - viewport.Width;
+            int heightMax = fModel.ImageHeight - viewport.Height;
+
+            int dstX = Algorithms.CheckBounds(x - (viewport.Width / 2), 0, widthMax);
+            int dstY = Algorithms.CheckBounds(y - (viewport.Height / 2), 0, heightMax);
+
+            UpdateScrollPosition(dstX, dstY);
         }
 
         #endregion

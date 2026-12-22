@@ -49,6 +49,7 @@ namespace GKCore.Controllers
         private INumericBox _numDefaultDepthDescendants;
         private ICheckBox _chkUseExtraControls;
         private ICheckBox _chkSaveScale;
+        private ICheckBox _chkMiniMap;
         private ILabel _lblTextEffect;
         private IComboBox _cmbTextEffect;
 
@@ -98,6 +99,7 @@ namespace GKCore.Controllers
             }
 
             _chkSaveScale.Text = LangMan.LS(LSID.SaveScale);
+            _chkMiniMap.Text = LangMan.LS(LSID.MiniMap);
         }
 
         public void UpdateTreeChartFont()
@@ -140,6 +142,10 @@ namespace GKCore.Controllers
 
             _chkSeparateDepth.Checked = fOptions.TreeChartOptions.SeparateDepth;
             _chkSaveScale.Checked = fOptions.TreeChartOptions.SaveScale;
+
+            var hasMiniMap = !AppHost.Instance.HasFeatureSupport(Feature.Mobile);
+            _chkMiniMap.Checked = fOptions.TreeChartOptions.MiniMap && hasMiniMap;
+            _chkMiniMap.Visible = hasMiniMap;
 
             _numDefaultDepth.Value = fOptions.TreeChartOptions.DepthLimit;
             _numDefaultDepthAncestors.Value = fOptions.TreeChartOptions.DepthLimitAncestors;
@@ -189,6 +195,7 @@ namespace GKCore.Controllers
             fOptions.TreeChartOptions.DepthLimitDescendants = (int)_numDefaultDepthDescendants.Value;
 
             fOptions.TreeChartOptions.SaveScale = _chkSaveScale.Checked;
+            fOptions.TreeChartOptions.MiniMap = _chkMiniMap.Checked;
 
             if (!IsTerm) {
                 fOptions.TreeChartOptions.UseExtraControls = _chkUseExtraControls.Checked;
@@ -226,6 +233,8 @@ namespace GKCore.Controllers
 
             opts.SaveScale = false;
             opts.DefaultScale = 1.0f;
+
+            opts.MiniMap = false;
 
             UpdateView();
         }

@@ -89,7 +89,7 @@
       <StackLayout Spacing="4">
         <CheckBox x:Name="chkUseExtraControls" />
         <CheckBox x:Name="chkSaveScale" />
-
+        <CheckBox x:Name="chkMiniMap" />
         <StackLayout Orientation="Horizontal" Spacing="4">
           <Label x:Name="lblTextEffect" />
           <ComboBox x:Name="cmbTextEffect" Width="200" ReadOnly="True" />

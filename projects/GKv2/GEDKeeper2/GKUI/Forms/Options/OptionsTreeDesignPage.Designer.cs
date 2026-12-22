@@ -4,6 +4,7 @@
     {
         private System.Windows.Forms.CheckBox chkSeparateDepth;
         private System.Windows.Forms.CheckBox chkSaveScale;
+        private System.Windows.Forms.CheckBox chkMiniMap;
         private System.Windows.Forms.CheckBox chkUseExtraControls;
         private System.Windows.Forms.ComboBox cmbTextEffect;
         private System.Windows.Forms.GroupBox grpSpacings;
@@ -75,6 +76,7 @@
             this.lblChartFont = new System.Windows.Forms.Label();
             this.chkUseExtraControls = new System.Windows.Forms.CheckBox();
             this.chkSaveScale = new System.Windows.Forms.CheckBox();
+            this.chkMiniMap = new System.Windows.Forms.CheckBox();
             this.lblTextEffect = new System.Windows.Forms.Label();
             this.cmbTextEffect = new System.Windows.Forms.ComboBox();
             ((System.ComponentModel.ISupportInitialize)(this.numDefaultDepth)).BeginInit();
@@ -107,6 +109,7 @@
             this.Controls.Add(this.grpTreeDecor);
             this.Controls.Add(this.chkUseExtraControls);
             this.Controls.Add(this.chkSaveScale);
+            this.Controls.Add(this.chkMiniMap);
             this.Controls.Add(this.lblTextEffect);
             this.Controls.Add(this.cmbTextEffect);
             this.Location = new System.Drawing.Point(4, 26);
@@ -216,6 +219,16 @@
             this.chkSaveScale.Size = new System.Drawing.Size(600, 22);
             this.chkSaveScale.TabIndex = 12;
             this.chkSaveScale.Text = "chkSaveScale";
+            //
+            // chkMiniMap
+            //
+            this.chkMiniMap.AutoSize = true;
+            this.chkMiniMap.Location = new System.Drawing.Point(11, 397);
+            this.chkMiniMap.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
+            this.chkMiniMap.Name = "chkMiniMap";
+            this.chkMiniMap.Size = new System.Drawing.Size(600, 22);
+            this.chkMiniMap.TabIndex = 12;
+            this.chkMiniMap.Text = "chkMiniMap";
             //
             // lblTextEffect
             //

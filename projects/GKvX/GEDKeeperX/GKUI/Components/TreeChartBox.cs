@@ -28,6 +28,7 @@ namespace GKUI.Components
         #region Private fields
 
         private readonly TreeChartModel fModel;
+        private readonly TCMiniMapControl fMiniMapControl;
         private readonly TreeControlsList<ITreeControl> fTreeControls;
         private readonly TweenLibrary fTween;
 
@@ -179,6 +180,8 @@ namespace GKUI.Components
             fTreeControls = new TreeControlsList<ITreeControl>();
             //fTreeControls.Add(new TCScaleControl(this));
             //fTreeControls.Add(new TCGenerationsControl(this, TreeChartKind.ckDescendants));
+            fMiniMapControl = new TCMiniMapControl(this);
+            fTreeControls.Add(fMiniMapControl);
             //fPersonControl = new PersonControl(this);
 
             fTween = new TweenLibrary();
@@ -259,6 +262,8 @@ namespace GKUI.Components
                 fModel.GenChart(iRec, kind);
 
                 RecalcChart();
+
+                fTreeControls.UpdateState();
 
                 if (rootCenter) CenterPerson(fModel.Root, false);
 
@@ -567,6 +572,17 @@ namespace GKUI.Components
             fMouseX = (int)evtPt.X;
             fMouseY = (int)evtPt.Y;
 
+            // mini-map handles its clicks before the default chart actions
+            // (touch coordinates are content-relative, the same space as controls)
+            if (fMiniMapControl.Visible && fMiniMapControl.Contains((int)evtPt.X, (int)evtPt.Y)) {
+                fMiniMapControl.MouseDown((int)evtPt.X, (int)evtPt.Y);
+                InvalidateContent();
+
+                e.Handled = true;
+                base.OnMouseDown(e);
+                return;
+            }
+
             switch (fMode) {
                 case ChartControlMode.Default:
                     TreeChartPerson mPers;
@@ -597,6 +613,18 @@ namespace GKUI.Components
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
+            Point evtPt = e.Location;
+
+            // while dragging the mini-map, the default chart actions are suspended
+            if (fMiniMapControl.MouseCaptured) {
+                fMiniMapControl.MouseMove((int)evtPt.X, (int)evtPt.Y);
+                InvalidateContent();
+
+                e.Handled = true;
+                base.OnMouseMove(e);
+                return;
+            }
+
             switch (fMode) {
                 case ChartControlMode.Default:
                     TreeChartPerson mPers;
@@ -628,6 +656,16 @@ namespace GKUI.Components
         {
             Point evtPt = e.Location;
             var ctlPoint = GetControlRelativeLocation(e.Location, e.Buttons != GKMouseButton.Unknown);
+
+            // release the captured mini-map before the default chart actions
+            if (fMiniMapControl.MouseCaptured) {
+                fMiniMapControl.MouseUp((int)evtPt.X, (int)evtPt.Y);
+                InvalidateContent();
+
+                e.Handled = true;
+                base.OnMouseUp(e);
+                return;
+            }
 
             switch (fMode) {
                 case ChartControlMode.Default:
@@ -756,6 +794,22 @@ namespace GKUI.Components
                 int timeInterval = animation ? 20 : 1;
                 fTween.StartTween(UpdateScrollPosition, srcX, srcY, dstX, dstY, TweenAnimation.EaseInOutQuad, timeInterval);
             }
+        }
+
+        /// <summary>
+        /// Centers the viewport on the given point of the diagram (model coordinates);
+        /// unlike CenterPerson, without animation and for arbitrary points.
+        /// </summary>
+        public void SetViewportCenter(int x, int y)
+        {
+            var viewport = this.Viewport;
+            int widthMax = fModel.ImageWidth - viewport.Width;
+            int heightMax = fModel.ImageHeight - viewport.Height;
+
+            int dstX = Algorithms.CheckBounds(x - (viewport.Width / 2), 0, widthMax);
+            int dstY = Algorithms.CheckBounds(y - (viewport.Height / 2), 0, heightMax);
+
+            UpdateScrollPosition(dstX, dstY);
         }
 
         #endregion

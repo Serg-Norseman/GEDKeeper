@@ -57,6 +57,7 @@ namespace GKCore.Controllers
             _numDefaultDepthDescendants = SubstCtl<INumericBox>(view, "numDefaultDepthDescendants");
             SubstituteControl<ICheckBox>(view, "chkUseExtraControls");
             _chkSaveScale = SubstCtl<ICheckBox>(view, "chkSaveScale");
+            SubstituteControl<ICheckBox>(view, "chkMiniMap");
             SubstituteControl<ILabel>(view, "lblTextEffect");
             SubstituteControl<IComboBox>(view, "cmbTextEffect");
 
@@ -90,6 +91,7 @@ namespace GKCore.Controllers
             Assert.AreEqual(-1, GlobalOptions.Instance.TreeChartOptions.DepthLimit);
             Assert.IsFalse(GlobalOptions.Instance.TreeChartOptions.SaveScale);
             Assert.AreEqual(1.0f, GlobalOptions.Instance.TreeChartOptions.DefaultScale);
+            Assert.IsFalse(GlobalOptions.Instance.TreeChartOptions.MiniMap);
         }
     }
 }

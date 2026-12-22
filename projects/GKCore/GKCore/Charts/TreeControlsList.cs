@@ -41,7 +41,7 @@ namespace GKCore.Charts
         {
             for (int i = 0; i < Count; i++) {
                 ITreeControl ctl = this[i];
-                if (ctl.Contains(x, y)) return ctl;
+                if (!ctl.ExternalHandles && ctl.Contains(x, y)) return ctl;
             }
 
             return null;
@@ -51,7 +51,7 @@ namespace GKCore.Charts
         {
             for (int i = 0; i < Count; i++) {
                 T ctl = this[i];
-                if (ctl.Visible) ctl.MouseDown(x, y);
+                if (!ctl.ExternalHandles && ctl.Visible) ctl.MouseDown(x, y);
             }
         }
 
@@ -59,7 +59,7 @@ namespace GKCore.Charts
         {
             for (int i = 0; i < Count; i++) {
                 T ctl = this[i];
-                if (ctl.Visible) ctl.MouseMove(x, y);
+                if (!ctl.ExternalHandles && ctl.Visible) ctl.MouseMove(x, y);
             }
         }
 
@@ -67,7 +67,7 @@ namespace GKCore.Charts
         {
             for (int i = 0; i < Count; i++) {
                 T ctl = this[i];
-                if (ctl.Visible) ctl.MouseUp(x, y);
+                if (!ctl.ExternalHandles && ctl.Visible) ctl.MouseUp(x, y);
             }
         }
 

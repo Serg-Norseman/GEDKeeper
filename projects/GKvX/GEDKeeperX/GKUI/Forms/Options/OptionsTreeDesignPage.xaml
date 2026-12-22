@@ -61,12 +61,14 @@
                     </Grid>
                 </comcom:GroupBox>
 
-                <Grid RowSpacing="4" Grid.Column="0" Grid.Row="1" RowDefinitions="Auto, Auto, Auto">
+                <Grid RowSpacing="4" Grid.Column="0" Grid.Row="1" RowDefinitions="Auto, Auto, Auto, Auto">
                     <comcom:CheckBox x:Name="chkUseExtraControls" Grid.Row="0" />
 
                     <comcom:CheckBox x:Name="chkSaveScale" Grid.Row="1" />
 
-                    <StackLayout Grid.Row="2" Orientation="Horizontal" Spacing="4">
+                    <comcom:CheckBox x:Name="chkMiniMap" Grid.Row="2" />
+
+                    <StackLayout Grid.Row="3" Orientation="Horizontal" Spacing="4">
                         <Label x:Name="lblTextEffect" />
                         <comcom:GKComboBox x:Name="cmbTextEffect" WidthRequest="200" />
                     </StackLayout>

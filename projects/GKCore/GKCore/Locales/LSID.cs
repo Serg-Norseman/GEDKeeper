@@ -1162,7 +1162,8 @@ namespace GKCore.Locales
         /* 1092 */ DuplicateNameWarning,
         /* 1093 */ EmptyNameWarning,
         /* 1094 */ FragmentBorders,
+        /* 1095 */ MiniMap,
 
-        /* 0000 */ Last = FragmentBorders
+        /* 0000 */ Last = MiniMap
     }
 }
