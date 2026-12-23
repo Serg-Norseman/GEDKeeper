@@ -15,6 +15,14 @@ using BSLib;
 namespace GKWordsCloudPlugin.WordsCloud
 {
     /// <summary>
+    ///   An item of the quadtree: any object with a placement rectangle.
+    /// </summary>
+    public interface IQuadObject
+    {
+        ExtRectF Rectangle { get; }
+    }
+
+    /// <summary>
     ///   A Quadtree is a structure designed to partition space so
     ///   that it's faster to find out what is inside or outside a given
     ///   area. See http://en.wikipedia.org/wiki/Quadtree
@@ -23,7 +31,7 @@ namespace GKWordsCloudPlugin.WordsCloud
     ///   that is just big enough to hold it. Each quad has a bucket that
     ///   contain multiple items.
     /// </summary>
-    public class QuadTree<T> where T : Word
+    public class QuadTree<T> where T : IQuadObject
     {
         public delegate void QuadTreeAction(QuadTreeNode<T> obj);
 

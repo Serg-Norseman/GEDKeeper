@@ -16,7 +16,7 @@ using BSLib;
 
 namespace GKWordsCloudPlugin.WordsCloud
 {
-    public class QuadTreeNode<T> where T : Word
+    public class QuadTreeNode<T> where T : IQuadObject
     {
         private readonly ExtRectF fBounds;
         private readonly Stack<T> fContents;
@@ -56,7 +56,7 @@ namespace GKWordsCloudPlugin.WordsCloud
         public IEnumerable<T> SubTreeContents
         {
             get {
-                IEnumerable<T> results = new T[0];
+                IEnumerable<T> results = Enumerable.Empty<T>();
 
                 foreach (QuadTreeNode<T> node in fNodes)
                     results = results.Concat(node.SubTreeContents);

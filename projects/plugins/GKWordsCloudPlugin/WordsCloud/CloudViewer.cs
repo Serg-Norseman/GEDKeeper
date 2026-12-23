@@ -22,7 +22,7 @@ using GKUI.Components;
 
 namespace GKWordsCloudPlugin.WordsCloud
 {
-    public class CloudViewer : Panel, ICloudRenderer
+    public class CloudViewer : Panel, ICloudRenderer<Word>
     {
         private readonly Color[] fPalette = {
             Color.Blue,
@@ -41,7 +41,7 @@ namespace GKWordsCloudPlugin.WordsCloud
             Color.Red,
         };
 
-        private readonly CloudModel fModel;
+        private readonly CloudModel<Word> fModel;
         private Font fCurrentFont;
         private Graphics fGraphics;
         private float fCurrentSize;
@@ -50,14 +50,14 @@ namespace GKWordsCloudPlugin.WordsCloud
         {
             BorderStyle = BorderStyle.FixedSingle;
             ResizeRedraw = true;
-            fModel = new CloudModel(this);
+            fModel = new CloudModel<Word>(this);
         }
 
         public void SetWeightedWords(List<Word> value)
         {
             if (value == null) return;
 
-            fModel.SetWords(value);
+            fModel.SetItems(value);
             BuildLayout();
             Invalidate();
         }
@@ -101,7 +101,7 @@ namespace GKWordsCloudPlugin.WordsCloud
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            Word nextItemUnderMouse = fModel.GetItemAtLocation(e.X, e.Y);
+            CloudPlacement<Word> nextItemUnderMouse = fModel.GetItemAtLocation(e.X, e.Y);
             if (nextItemUnderMouse != fModel.ItemUnderMouse) {
                 if (nextItemUnderMouse != null) {
                     Rectangle newRectangleToInvalidate = RectangleGrow(nextItemUnderMouse.Rectangle, 6);
@@ -128,18 +128,24 @@ namespace GKWordsCloudPlugin.WordsCloud
             return new Rectangle((int)original.Left, (int)original.Top, (int)original.Width, (int)original.Height);
         }
 
-        ExtSizeF ICloudRenderer.Measure(string text, int weight)
+        ExtSizeF ICloudRenderer<Word>.Measure(Word word)
         {
-            Font font = GetFont(weight);
-            SizeF sz = fGraphics.MeasureString(text, font);
+            Font font = GetFont(word);
+            SizeF sz = fGraphics.MeasureString(word.Text, font);
             return new ExtSizeF(sz.Width + 0.5f, sz.Height);
         }
 
-        void ICloudRenderer.Draw(Word word, bool highlight)
+        int ICloudRenderer<Word>.GetWeight(Word word)
         {
-            Font font = GetFont(word.Occurrences);
+            return word.Occurrences;
+        }
+
+        void ICloudRenderer<Word>.Draw(CloudPlacement<Word> placement, bool highlight)
+        {
+            Word word = placement.Item;
+            Font font = GetFont(word);
             Color color = fPalette[word.Occurrences * word.Text.Length % fPalette.Length];
-            var itemRt = UIHelper.Rt2Rt(word.Rectangle);
+            var itemRt = UIHelper.Rt2Rt(placement.Rectangle);
 
             if (highlight) {
                 color = UIHelper.Darker(color, 0.5f);
@@ -153,9 +159,10 @@ namespace GKWordsCloudPlugin.WordsCloud
 #endif
         }
 
-        private Font GetFont(int weight)
+        private Font GetFont(Word word)
         {
-            float fontSize = fModel.GetFontSize(weight);
+            float normalized = fModel.NormalizeWeight(word.Occurrences);
+            float fontSize = normalized * (Word.MaxFontSize - Word.MinFontSize) + Word.MinFontSize;
             if (Math.Abs(fCurrentSize - fontSize) > float.Epsilon) {
                 fCurrentSize = fontSize;
                 if (fCurrentFont != null) fCurrentFont.Dispose();

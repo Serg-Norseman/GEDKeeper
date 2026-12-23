@@ -24,6 +24,7 @@
         </Reference>
         <ProjectReference Include="..\GKCore\GKCore.nstd.csproj" />
         <ProjectReference Include="..\plugins\GKMCPPlugin\GKMCPPlugin.csproj" />
+        <ProjectReference Include="..\plugins\GKWordsCloudPlugin\GKWordsCloudPlugin.net.csproj" />
     </ItemGroup>
 
 

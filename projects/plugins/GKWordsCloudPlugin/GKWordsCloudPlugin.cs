@@ -150,10 +150,9 @@ namespace GKWordsCloudPlugin
                 foreach (var statsItem in vals) {
                     string word = statsItem.Caption;
                     if (word != "?") {
-                        words.Add(new Word(statsItem.Caption, statsItem.Value));
+                        words.Add(new Word(word, statsItem.Value));
                     }
                 }
-                words.Sort();
             }
         }
     }

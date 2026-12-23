@@ -16,99 +16,184 @@ using BSLib;
 
 namespace GKWordsCloudPlugin.WordsCloud
 {
-    public interface ICloudRenderer : IDisposable
+    /// <summary>
+    ///   Placement of a cloud item: the item itself with the geometry resolved by the model.
+    /// </summary>
+    public sealed class CloudPlacement<T> : IQuadObject where T : class
     {
-        ExtSizeF Measure(string text, int weight);
-        void Draw(Word word, bool highlight);
+        public T Item { get; private set; }
+        public ExtRectF Rectangle { get; internal set; }
+        public bool IsExposed { get; internal set; }
+
+        internal CloudPlacement(T item)
+        {
+            Item = item;
+            Rectangle = ExtRectF.Empty;
+            IsExposed = false;
+        }
     }
 
-    public class CloudModel
+    /// <summary>
+    ///   Rendering seam of the cloud: weight and size procurement for arbitrary items
+    ///   and their drawing. Provided by the top-level component (viewer); an item which
+    ///   does not carry its own size gets it from <see cref="Measure" />.
+    /// </summary>
+    public interface ICloudRenderer<T> where T : class
     {
+        int GetWeight(T item);
+        ExtSizeF Measure(T item);
+        void Draw(CloudPlacement<T> placement, bool highlight);
+    }
+
+    /// <summary>
+    ///   The cloud engine: places weighted items of arbitrary type without overlaps,
+    ///   radially from the center, heavier items first.
+    /// </summary>
+    public class CloudModel<T> where T : class
+    {
+        private readonly List<T> fItems;
+        private readonly List<CloudPlacement<T>> fPlacements;
+        private readonly ICloudRenderer<T> fRenderer;
+
         private ExtPointF fCenter;
-        private QuadTree<Word> fQuadTree;
-        private ICloudRenderer fRenderer;
+        private QuadTree<CloudPlacement<T>> fQuadTree;
         private ExtRectF fSurface;
-        private List<Word> fWords;
+        private int fMaxItemWeight;
+        private int fMinItemWeight;
+        private bool fHasWeights;
+        private bool fArranged;
 
-        private int fMaxFontSize;
-        private int fMinFontSize;
-        private int fMaxWordWeight;
-        private int fMinWordWeight;
-
-        public Word ItemUnderMouse { get; set; }
-        public int MaxWordWeight { get { return fMaxWordWeight; } }
-        public int MinWordWeight { get { return fMinWordWeight; } }
+        public CloudPlacement<T> ItemUnderMouse { get; set; }
+        public int MaxItemWeight { get { return fMaxItemWeight; } }
+        public int MinItemWeight { get { return fMinItemWeight; } }
+        public IList<CloudPlacement<T>> Placements { get { return fPlacements; } }
 
 
-        public CloudModel(ICloudRenderer renderer)
+        public CloudModel(ICloudRenderer<T> renderer)
         {
             fRenderer = renderer;
 
-            fMaxFontSize = 40;
-            fMinFontSize = 6;
+            fItems = new List<T>();
+            fPlacements = new List<CloudPlacement<T>>();
 
-            fMinWordWeight = 0;
-            fMaxWordWeight = 0;
+            fMaxItemWeight = 0;
+            fMinItemWeight = 0;
         }
 
-        public float GetFontSize(int weight)
+        public float NormalizeWeight(int weight)
         {
-            float fontSize = (float)(weight - fMinWordWeight) / (fMaxWordWeight - fMinWordWeight) * (fMaxFontSize - fMinFontSize) + fMinFontSize;
-            return fontSize;
+            if (!fHasWeights) return 0.0f;
+
+            int range = fMaxItemWeight - fMinItemWeight;
+            return (range == 0) ? 0.0f : (float)(weight - fMinItemWeight) / range;
         }
 
         public void Render(ExtRectF area)
         {
-            var wordsToRedraw = GetWordsInArea(area);
-            foreach (Word word in wordsToRedraw) {
-                if (word.IsExposed) {
-                    fRenderer.Draw(word, (ItemUnderMouse == word));
+            var placementsToRedraw = GetItemsInArea(area);
+            foreach (CloudPlacement<T> placement in placementsToRedraw) {
+                if (placement.IsExposed) {
+                    fRenderer.Draw(placement, (ItemUnderMouse == placement));
                 }
             }
         }
 
-        public void SetWords(List<Word> words)
+        /// <summary>
+        ///   Sets the whole batch of items. The model orders them by weight descending
+        ///   (stable: equal weights keep input order), so the caller does not need to sort.
+        /// </summary>
+        public void SetItems(IEnumerable<T> items)
         {
-            if (words == null)
-                throw new ArgumentNullException(nameof(words));
+            if (items == null)
+                throw new ArgumentNullException(nameof(items));
 
-            fWords = words;
+            fItems.Clear();
+            fItems.AddRange(items.OrderByDescending(rdr => fRenderer.GetWeight(rdr)));
+
+            ResetWeightRange();
+            foreach (T item in fItems) {
+                IncludeWeight(item);
+            }
+        }
+
+        /// <summary>
+        ///   Places one more item incrementally; heavier-first ordering is the caller's
+        ///   duty in this mode. Returns true when the item got a free place.
+        /// </summary>
+        public bool AddItem(T item)
+        {
+            if (item == null)
+                throw new ArgumentNullException(nameof(item));
+
+            fItems.Add(item);
+            IncludeWeight(item);
+
+            return fArranged && TryPlace(item);
         }
 
         public void Arrange(float sizeWidth, float sizeHeight)
         {
-            if (fWords == null) return;
-
             fSurface = new ExtRectF(0, 0, sizeWidth, sizeHeight);
-            fQuadTree = new QuadTree<Word>(fSurface);
+            fQuadTree = new QuadTree<CloudPlacement<T>>(fSurface);
             fCenter = new ExtPointF(fSurface.Left + sizeWidth / 2, fSurface.Top + sizeHeight / 2);
 
-            Word first = fWords.FirstOrDefault();
-            if (first != null) {
-                fMaxWordWeight = first.Occurrences;
-                fMinWordWeight = fWords.Last().Occurrences;
-            }
+            fPlacements.Clear();
+            ItemUnderMouse = null;
+            fArranged = true;
 
-            foreach (Word word in fWords) {
-                var size = fRenderer.Measure(word.Text, word.Occurrences);
-
-                if (TryFindFreeRectangle(size, out ExtRectF freeRectangle)) {
-                    word.Rectangle = freeRectangle;
-                    word.IsExposed = true;
-                    fQuadTree.Insert(word);
-                }
+            int count = fItems.Count;
+            for (int i = 0; i < count; i++) {
+                TryPlace(fItems[i]);
             }
         }
 
-        public IEnumerable<Word> GetWordsInArea(ExtRectF area)
+        public IEnumerable<CloudPlacement<T>> GetItemsInArea(ExtRectF area)
         {
-            return (fQuadTree == null) ? new List<Word>() : fQuadTree.Query(area);
+            return (fQuadTree == null) ? Enumerable.Empty<CloudPlacement<T>>() : fQuadTree.Query(area);
         }
 
-        public Word GetItemAtLocation(int locX, int locY)
+        public CloudPlacement<T> GetItemAtLocation(int locX, int locY)
         {
             var area = new ExtRectF(locX, locY, 0, 0);
-            return GetWordsInArea(area).FirstOrDefault();
+            return GetItemsInArea(area).FirstOrDefault();
+        }
+
+        private void ResetWeightRange()
+        {
+            fHasWeights = false;
+            fMaxItemWeight = 0;
+            fMinItemWeight = 0;
+        }
+
+        private void IncludeWeight(T item)
+        {
+            int weight = fRenderer.GetWeight(item);
+
+            if (!fHasWeights) {
+                fMaxItemWeight = weight;
+                fMinItemWeight = weight;
+                fHasWeights = true;
+            } else {
+                if (weight > fMaxItemWeight) fMaxItemWeight = weight;
+                if (weight < fMinItemWeight) fMinItemWeight = weight;
+            }
+        }
+
+        private bool TryPlace(T item)
+        {
+            var size = fRenderer.Measure(item);
+            var placement = new CloudPlacement<T>(item);
+            fPlacements.Add(placement);
+
+            ExtRectF freeRectangle;
+            if (TryFindFreeRectangle(size, out freeRectangle)) {
+                placement.Rectangle = freeRectangle;
+                placement.IsExposed = true;
+                fQuadTree.Insert(placement);
+                return true;
+            }
+
+            return false;
         }
 
         private bool IsInsideSurface(ExtRectF target)

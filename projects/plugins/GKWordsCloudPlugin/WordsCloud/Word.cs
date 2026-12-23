@@ -10,27 +10,25 @@
  */
 
 using System;
-using BSLib;
 
 namespace GKWordsCloudPlugin.WordsCloud
 {
-    public class Word : IComparable<Word>
+    /// <summary>
+    ///   A text item of the word cloud: caption with the number of occurrences (weight).
+    /// </summary>
+    public class Word
     {
+        public const float MaxFontSize = 40;
+        public const float MinFontSize = 6;
+
+
         public readonly string Text;
         public readonly int Occurrences;
-
-        public ExtRectF Rectangle { get; internal set; }
-        public bool IsExposed { get; internal set; }
 
         public Word(string text, int occurrences)
         {
             Text = text;
             Occurrences = occurrences;
-        }
-
-        public int CompareTo(Word other)
-        {
-            return other.Occurrences - Occurrences;
         }
     }
 }
