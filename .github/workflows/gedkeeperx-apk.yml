@@ -1,0 +1,41 @@
+name: GEDKeeperX Android APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Select .NET 9 SDK
+        shell: pwsh
+        run: |
+          $sdk = (dotnet --list-sdks | Where-Object { $_ -match '^9\.0\.' } | Select-Object -Last 1).Split(' ')[0]
+          if (-not $sdk) { throw 'NET 9 SDK not found' }
+          @{ sdk = @{ version = $sdk; rollForward = 'disable' } } | ConvertTo-Json | Set-Content global.json
+          dotnet --version
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android --skip-manifest-update
+      - name: Install Android dependencies
+        run: dotnet build projects/GKvX/GEDKeeperX/GEDKeeperX.csproj -t:InstallAndroidDependencies -f net9.0-android -p:AcceptAndroidSDKLicenses=True -p:CheckEolWorkloads=false
+      - name: Build standalone ARM64 test APK
+        run: dotnet build projects/GKvX/GEDKeeperX/GEDKeeperX.csproj -c Debug -f net9.0-android -p:CheckEolWorkloads=false -p:Platform=Android -p:RuntimeIdentifiers=android-arm64 -p:RuntimeIdentifier=android-arm64 -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormats=apk -p:AndroidPackageFormat=apk
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GEDKeeperX-arm64-test
+          path: projects/GKvX/GEDKeeperX/bin/**/*-Signed.apk
+          if-no-files-found: error
+          retention-days: 14
