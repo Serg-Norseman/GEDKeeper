@@ -62,8 +62,12 @@ namespace GKUI.Forms
                         await XFAppHost.Workspace.LoadFileAsync(fileName);
                     }
                 }),
-                new LaunchItem(LangMan.LS(LSID.MIFile), LangMan.LS(LSID.MIFileSave), UIHelper.LoadResourceImage("Resources.btn_save.gif")),
-                new LaunchItem(LangMan.LS(LSID.MIFile), LangMan.LS(LSID.MIFileSaveAs)),
+                new LaunchItem(LangMan.LS(LSID.MIFile), LangMan.LS(LSID.MIFileSave), UIHelper.LoadResourceImage("Resources.btn_save.gif"), async (item) => {
+                    await XFAppHost.Workspace.SaveFileAsync();
+                }),
+                new LaunchItem(LangMan.LS(LSID.MIFile), LangMan.LS(LSID.MIFileSaveAs), async (item) => {
+                    await XFAppHost.Workspace.SaveAsFileAsync();
+                }),
                 new LaunchItem(LangMan.LS(LSID.MIFile), LangMan.LS(LSID.MIFileProperties), UIHelper.LoadResourceImage("Resources.btn_properties.gif"), async (item) => {
                     var win = await XFAppHost.Workspace.EnsureWindowForContextAsync();
                     if (win != null) await win.Controller.ShowFileProperties();

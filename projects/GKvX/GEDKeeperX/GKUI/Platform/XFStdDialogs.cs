@@ -93,7 +93,15 @@ namespace GKUI.Platform
 
             var owner = XFAppHost.GetMainPage();
             string path = XFAppHost.Instance.GetExternalStorageDirectory();
-            string fileName = await GetInput(owner, title, suggestedFileName);
+            string fileName = await GetInput(owner, title, suggestedFileName ?? string.Empty);
+            if (string.IsNullOrWhiteSpace(fileName)) {
+                // the user canceled the input or left it empty
+                return string.Empty;
+            }
+            if (string.IsNullOrEmpty(defaultExt)) {
+                // keep the file name exactly as the user entered it
+                return Path.Combine(path, fileName);
+            }
             return Path.Combine(path, Path.ChangeExtension(fileName, defaultExt));
         }
 
@@ -167,8 +175,13 @@ namespace GKUI.Platform
             var page = owner as Page;
             if (page == null) return string.Empty;
 
+            if (string.IsNullOrWhiteSpace(prompt)) {
+                prompt = LangMan.LS(LSID.EnterFileName);
+            }
+
             var title = GKData.APP_TITLE;
-            return await page.DisplayPromptAsync(title, prompt, LangMan.LS(LSID.DlgAccept), LangMan.LS(LSID.DlgCancel));
+            return await page.DisplayPromptAsync(title, prompt, LangMan.LS(LSID.DlgAccept), LangMan.LS(LSID.DlgCancel),
+                initialValue: value ?? string.Empty);
         }
 
         public async Task<string> GetPassword(string prompt)

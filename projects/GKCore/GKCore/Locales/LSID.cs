@@ -1163,7 +1163,8 @@ namespace GKCore.Locales
         /* 1093 */ EmptyNameWarning,
         /* 1094 */ FragmentBorders,
         /* 1095 */ MiniMap,
+        /* 1096 */ EnterFileName,
 
-        /* 0000 */ Last = MiniMap
+        /* 0000 */ Last = EnterFileName
     }
 }

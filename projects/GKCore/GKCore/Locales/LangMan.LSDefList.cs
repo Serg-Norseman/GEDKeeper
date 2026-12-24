@@ -1138,6 +1138,7 @@ namespace GKCore.Locales
             /* 1093 */ "The name cannot be empty",
             /* 1094 */ "Borders",
             /* 1095 */ "Mini map",
+            /* 1096 */ "Enter the file name:",
         };
     }
 }

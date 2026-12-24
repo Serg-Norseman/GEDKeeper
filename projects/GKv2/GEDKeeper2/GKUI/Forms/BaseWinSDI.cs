@@ -382,7 +382,7 @@ namespace GKUI.Forms
 
         public void SaveFileEx(bool saveAs)
         {
-            fController.SaveFileEx(saveAs);
+            fController.SaveFileEx(saveAs).SafeFireAndForget();
         }
 
         public void CheckAutosave()

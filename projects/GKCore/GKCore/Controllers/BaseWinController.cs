@@ -198,7 +198,7 @@ namespace GKCore.Controllers
             }
         }
 
-        public async void SaveFileEx(bool saveAs)
+        public async Task SaveFileEx(bool saveAs)
         {
             string oldFileName = fContext.FileName;
             bool isUnknown = fContext.IsUnknown();

@@ -87,6 +87,20 @@ namespace GKUI.Platform
             return win;
         }
 
+        public async Task<BaseWinSDI> SaveFileAsync()
+        {
+            var win = await EnsureBaseWindowAsync();
+            await win.Controller.SaveFileEx(false);
+            return win;
+        }
+
+        public async Task<BaseWinSDI> SaveAsFileAsync()
+        {
+            var win = await EnsureBaseWindowAsync();
+            await win.Controller.SaveFileEx(true);
+            return win;
+        }
+
         // called by the window itself when it is popped from the navigation stack
         public void OnWindowPopped(BaseWinSDI window)
         {
