@@ -1,0 +1,65 @@
+---
+Name: "Викторианский архив 1.0"
+Elements:
+  - Element: Font
+    Value: "Georgia"
+  - Element: FontSize
+    Value: "9"
+  - Element: Editor
+    Value: "#221D19"
+  - Element: EditorText
+    Value: "#F3E6CE"
+  - Element: Control
+    Value: "#302722"
+  - Element: ControlText
+    Value: "#F3E6CE"
+  - Element: Window
+    Value: "#211A16"
+  - Element: WindowText
+    Value: "#F3E6CE"
+  - Element: Dialog
+    Value: "#211A16"
+  - Element: DialogText
+    Value: "#F3E6CE"
+  - Element: ButtonFace
+    Value: "#513921"
+  - Element: AccentButtonFace
+    Value: "#513921"
+  - Element: ButtonBorder
+    Value: "#785D40"
+  - Element: ButtonText
+    Value: "#F3E6CE"
+  - Element: Strip
+    Value: "#302722"
+  - Element: Dropdown
+    Value: "#302722"
+  - Element: MenuBorder
+    Value: "#785D40"
+  - Element: MenuItemSelected
+    Value: "#513921"
+  - Element: Link
+    Value: "#E4B575"
+  - Element: Grid
+    Value: "#221D19"
+  - Element: GridHeader
+    Value: "#302722"
+  - Element: GridHeaderText
+    Value: "#F3E6CE"
+  - Element: GridText
+    Value: "#F3E6CE"
+  - Element: Tab
+    Value: "#302722"
+  - Element: TabHighlight
+    Value: "#E4B575"
+  - Element: TabSelected
+    Value: "#513921"
+  - Element: HighlightReadabilityRows
+    Value: "#513921"
+  - Element: HighlightUnparentedIndi
+    Value: "#67382C"
+  - Element: HighlightUnmarriedIndi
+    Value: "#534725"
+  - Element: HighlightInaccessibleFiles
+    Value: "#692F35"
+  - Element: ToolItemsImageSize
+    Value: "24"

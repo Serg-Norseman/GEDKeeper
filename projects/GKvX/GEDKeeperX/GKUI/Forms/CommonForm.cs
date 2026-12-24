@@ -45,6 +45,9 @@ namespace GKUI.Forms
 
         public CommonForm()
         {
+            if (MauiThemeManager.Supports(GetType())) {
+                Loaded += (sender, args) => ApplyTheme();
+            }
         }
 
         public void SetTitle(string value)
@@ -79,7 +82,7 @@ namespace GKUI.Forms
 
         public virtual void ApplyTheme()
         {
-            // not supported
+            MauiThemeManager.Instance.ApplyTheme(this);
         }
 
         public virtual bool SkipTheme(IDisposable component)

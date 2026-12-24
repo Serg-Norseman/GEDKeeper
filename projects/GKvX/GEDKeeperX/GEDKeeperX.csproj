@@ -97,5 +97,9 @@
       <Folder Include="Platforms\iOS\" />
     </ItemGroup>
 
+    <ItemGroup>
+        <EmbeddedResource Include="../../../themes/gkx_0?.yaml" LogicalName="GKThemes.%(Filename)%(Extension)" />
+    </ItemGroup>
+
     <Import Project="GEDKeeperX.props" />
 </Project>

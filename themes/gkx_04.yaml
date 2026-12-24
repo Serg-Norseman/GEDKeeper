@@ -1,0 +1,65 @@
+---
+Name: "Графит и медь"
+Elements:
+  - Element: Font
+    Value: "Verdana"
+  - Element: FontSize
+    Value: "9"
+  - Element: Editor
+    Value: "#171E22"
+  - Element: EditorText
+    Value: "#ECF0EF"
+  - Element: Control
+    Value: "#222A2E"
+  - Element: ControlText
+    Value: "#ECF0EF"
+  - Element: Window
+    Value: "#151B1E"
+  - Element: WindowText
+    Value: "#ECF0EF"
+  - Element: Dialog
+    Value: "#151B1E"
+  - Element: DialogText
+    Value: "#ECF0EF"
+  - Element: ButtonFace
+    Value: "#47362B"
+  - Element: AccentButtonFace
+    Value: "#47362B"
+  - Element: ButtonBorder
+    Value: "#465259"
+  - Element: ButtonText
+    Value: "#ECF0EF"
+  - Element: Strip
+    Value: "#222A2E"
+  - Element: Dropdown
+    Value: "#222A2E"
+  - Element: MenuBorder
+    Value: "#465259"
+  - Element: MenuItemSelected
+    Value: "#47362B"
+  - Element: Link
+    Value: "#F4AE76"
+  - Element: Grid
+    Value: "#171E22"
+  - Element: GridHeader
+    Value: "#222A2E"
+  - Element: GridHeaderText
+    Value: "#ECF0EF"
+  - Element: GridText
+    Value: "#ECF0EF"
+  - Element: Tab
+    Value: "#222A2E"
+  - Element: TabHighlight
+    Value: "#F4AE76"
+  - Element: TabSelected
+    Value: "#47362B"
+  - Element: HighlightReadabilityRows
+    Value: "#47362B"
+  - Element: HighlightUnparentedIndi
+    Value: "#67382C"
+  - Element: HighlightUnmarriedIndi
+    Value: "#534725"
+  - Element: HighlightInaccessibleFiles
+    Value: "#692F35"
+  - Element: ToolItemsImageSize
+    Value: "24"

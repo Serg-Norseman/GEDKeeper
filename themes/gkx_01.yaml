@@ -1,0 +1,65 @@
+---
+Name: "Деловой"
+Elements:
+  - Element: Font
+    Value: "Verdana"
+  - Element: FontSize
+    Value: "9"
+  - Element: Editor
+    Value: "#FFFFFF"
+  - Element: EditorText
+    Value: "#1C3043"
+  - Element: Control
+    Value: "#FFFFFF"
+  - Element: ControlText
+    Value: "#1C3043"
+  - Element: Window
+    Value: "#EDF2F6"
+  - Element: WindowText
+    Value: "#1C3043"
+  - Element: Dialog
+    Value: "#EDF2F6"
+  - Element: DialogText
+    Value: "#1C3043"
+  - Element: ButtonFace
+    Value: "#E0EFFC"
+  - Element: AccentButtonFace
+    Value: "#E0EFFC"
+  - Element: ButtonBorder
+    Value: "#C4D2DD"
+  - Element: ButtonText
+    Value: "#1C3043"
+  - Element: Strip
+    Value: "#FFFFFF"
+  - Element: Dropdown
+    Value: "#FFFFFF"
+  - Element: MenuBorder
+    Value: "#C4D2DD"
+  - Element: MenuItemSelected
+    Value: "#E0EFFC"
+  - Element: Link
+    Value: "#145992"
+  - Element: Grid
+    Value: "#FFFFFF"
+  - Element: GridHeader
+    Value: "#FFFFFF"
+  - Element: GridHeaderText
+    Value: "#1C3043"
+  - Element: GridText
+    Value: "#1C3043"
+  - Element: Tab
+    Value: "#FFFFFF"
+  - Element: TabHighlight
+    Value: "#145992"
+  - Element: TabSelected
+    Value: "#E0EFFC"
+  - Element: HighlightReadabilityRows
+    Value: "#E0EFFC"
+  - Element: HighlightUnparentedIndi
+    Value: "#FFE1CB"
+  - Element: HighlightUnmarriedIndi
+    Value: "#F8EAC0"
+  - Element: HighlightInaccessibleFiles
+    Value: "#FBD4D4"
+  - Element: ToolItemsImageSize
+    Value: "24"
