@@ -185,6 +185,8 @@
     <Compile Include="GKCore\Utilities\ChecksumStreamTests.cs" />
     <Compile Include="GKCore\Utilities\SysUtilsTests.cs" />
     <Compile Include="GKCore\Utilities\IocContainerTests.cs" />
+    <Compile Include="GKCore\Utilities\AtomicFileTests.cs" />
+    <Compile Include="GKCore\Utilities\BaseFileLockTests.cs" />
     <Compile Include="GKCore\MorpherTests.cs" />
     <Compile Include="GKCore\BBTextParserTests.cs" />
     <Compile Include="GKCore\Calendar\CalendarTests.cs" />

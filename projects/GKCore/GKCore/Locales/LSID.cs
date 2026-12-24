@@ -1164,7 +1164,11 @@ namespace GKCore.Locales
         /* 1094 */ FragmentBorders,
         /* 1095 */ MiniMap,
         /* 1096 */ EnterFileName,
+        /* 1097 */ ReadOnlyMark,
+        /* 1098 */ FileOpenedElsewhere,
+        /* 1099 */ RestoreFound,
+        /* 1100 */ FileIsReadOnly,
 
-        /* 0000 */ Last = EnterFileName
+        /* 0000 */ Last = FileIsReadOnly
     }
 }

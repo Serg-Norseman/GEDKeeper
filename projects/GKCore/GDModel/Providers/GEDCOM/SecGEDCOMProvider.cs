@@ -35,21 +35,23 @@ namespace GDModel.Providers.GEDCOM
             fPassword = password;
         }
 
-        public override void SaveToFile(string fileName, GEDCOMCharacterSet charSet)
+        public override void SaveToFile(string fileName, GEDCOMCharacterSet charSet, string backupFileName = null)
         {
             // Attention: processing of Header moved to BaseContext!
-            using (var fileStream = new FileStream(fileName, FileMode.Create, FileAccess.Write)) {
+            AtomicFile.WriteToStream(fileName, delegate(Stream fileStream) {
                 var gsHeader = Encoding.ASCII.GetBytes(GEDSEC_HEADER);
                 gsHeader[6] = GS_MAJOR_VER;
                 gsHeader[7] = GS_MINOR_VER;
                 fileStream.Write(gsHeader, 0, 8);
 
                 using (var cryptic = CreateCSP(GS_MAJOR_VER, GS_MINOR_VER))
-                using (CryptoStream crStream = new CryptoStream(fileStream, cryptic.CreateEncryptor(), CryptoStreamMode.Write)) {
+                // leaveOpen: the outer AtomicFile flushes the file stream itself
+                // after the crypto stream has written its final block
+                using (CryptoStream crStream = new CryptoStream(fileStream, cryptic.CreateEncryptor(), CryptoStreamMode.Write, true)) {
                     SaveToStreamExt(crStream, charSet);
-                    crStream.Flush();
+                    crStream.FlushFinalBlock();
                 }
-            }
+            }, backupFileName);
         }
 
         public override void LoadFromStream(Stream inputStream, bool charsetDetection = false)

@@ -243,6 +243,69 @@ namespace GKCore
         }
 
         [Test]
+        public void Test_ReadOnlyContext()
+        {
+            string sourFile = TestUtils.PrepareTestFile("test1.ged");
+            string destFile = TestUtils.GetTempFilePath("test12.ged", out _);
+
+            try {
+                using (BaseContext ctx = new BaseContext(null)) {
+                    ctx.FileLoad(sourFile, false, true);
+                    Assert.IsTrue(ctx.ReadOnly);
+
+                    ctx.Modified = false;
+
+                    // modifications are not flagged for a read-only context
+                    ctx.SetModified();
+                    Assert.IsFalse(ctx.Modified);
+
+                    // saving a read-only context is rejected
+                    Assert.IsFalse(ctx.FileSave(destFile).Result);
+                    Assert.IsFalse(File.Exists(destFile));
+                }
+            } finally {
+                TestUtils.RemoveTestFile(sourFile);
+                TestUtils.RemoveTestFile(destFile);
+            }
+        }
+
+        [Test]
+        public void Test_RestoreFileLifetime()
+        {
+            string sourFile = TestUtils.PrepareTestFile("test1.ged");
+            string destFile = TestUtils.GetTempFilePath("test13.ged", out _);
+            string restoreFile = Path.ChangeExtension(destFile, ".restore");
+
+            try {
+                using (BaseContext ctx = new BaseContext(null)) {
+                    ctx.FileLoad(sourFile, false);
+                    ctx.FileSave(destFile);
+                    ctx.CriticalSave();
+                    Assert.IsTrue(File.Exists(restoreFile));
+
+                    // load from the recovery snapshot
+                    using (BaseContext ctx2 = new BaseContext(null)) {
+                        Assert.IsTrue(ctx2.FileLoad(restoreFile, false).Result);
+                        Assert.AreEqual(restoreFile, ctx2.FileName);
+
+                        // the working file of the context becomes the base file;
+                        // the snapshot is kept until the first successful save
+                        ctx2.SetFileName(destFile);
+                        ctx2.SetRestorePending(true);
+                        Assert.IsTrue(ctx2.FileSave(destFile).Result);
+
+                        Assert.IsFalse(File.Exists(restoreFile));
+                        Assert.IsTrue(File.Exists(destFile));
+                    }
+                }
+            } finally {
+                TestUtils.RemoveTestFile(sourFile);
+                TestUtils.RemoveTestFile(destFile);
+                TestUtils.RemoveTestFile(restoreFile);
+            }
+        }
+
+        [Test]
         public void Test_MediaLoadSave()
         {
             string sourFile = TestUtils.PrepareTestFile("shaytan_plant.jpg");

@@ -1114,3 +1114,7 @@
 1094=Borders
 1095=Mini map
 1096=Enter the file name:
+1097=read-only
+1098=The file is opened in GEDKeeper on {0} by "{1}" since {2}. Open it read-only?
+1099=A recovery file {0} (from {1}) was found for this base. Restore the data from it?
+1100=The file is opened in read-only mode.

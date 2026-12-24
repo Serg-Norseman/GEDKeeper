@@ -31,12 +31,12 @@ namespace GKCore.Design
         void DeleteRecord();
         void DuplicateRecord();
         void EditRecord();
-        Task LoadFile(string fileName);
+        Task LoadFile(string fileName, bool readOnly = false, string restoreFile = null);
         void NotifyRecord(GDMRecord record, RecordAction action);
         bool RecordIsFiltered(GDMRecord record);
         void RefreshLists(bool columnsChanged);
         void RefreshRecordsView(GDMRecordType recType);
-        void SaveFile(string fileName);
+        Task SaveFile(string fileName);
         void SaveFileEx(bool saveAs);
         void SelectRecordByXRef(string xref, bool delayedTransition = false);
         void ShowMedia(string link, bool modal);

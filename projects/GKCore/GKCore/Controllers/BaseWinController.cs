@@ -143,11 +143,23 @@ namespace GKCore.Controllers
             }
         }
 
-        public async Task LoadFile(string fileName)
+        public async Task LoadFile(string fileName, bool readOnly = false, string restoreFile = null)
         {
             Clear();
 
-            if (await fContext.FileLoad(fileName)) {
+            string loadFileName = !string.IsNullOrEmpty(restoreFile) ? restoreFile : fileName;
+            if (await fContext.FileLoad(loadFileName, true, readOnly)) {
+                if (!string.IsNullOrEmpty(restoreFile)) {
+                    // the recovery snapshot is loaded, but the working file of
+                    // the context remains the base file itself
+                    fContext.SetFileName(fileName);
+                    fContext.SetRestorePending(true);
+                }
+
+                if (!readOnly) {
+                    fContext.AcquireBaseFileLock();
+                }
+
                 fContext.Modified = false;
                 ChangeFileName();
                 RefreshLists(false);
@@ -186,10 +198,10 @@ namespace GKCore.Controllers
 
             if (!fView.CheckModified()) return;
 
-            await LoadFile(fContext.FileName);
+            await LoadFile(fContext.FileName, fContext.ReadOnly);
         }
 
-        public async void SaveFile(string fileName)
+        public async Task SaveFile(string fileName)
         {
             if (await fContext.FileSave(fileName)) {
                 fContext.Modified = false;
@@ -204,7 +216,7 @@ namespace GKCore.Controllers
             bool isUnknown = fContext.IsUnknown();
 
             if (!isUnknown && !saveAs) {
-                SaveFile(oldFileName);
+                await SaveFile(oldFileName);
             } else {
                 string homePath = AppHost.Instance.GetUserFilesPath(Path.GetDirectoryName(oldFileName));
                 string filters = string.Join("|", new string[] {
@@ -218,7 +230,7 @@ namespace GKCore.Controllers
                 string proposedFileName = Path.GetFileName(oldFileName);
                 string newFileName = await AppHost.StdDialogs.GetSaveFile("", homePath, filters, 1, GKData.GEDCOM_EXT, proposedFileName, GlobalOptions.Instance.FilesOverwriteWarn);
                 if (!string.IsNullOrEmpty(newFileName)) {
-                    SaveFile(newFileName);
+                    await SaveFile(newFileName);
                     if (!isUnknown && !string.Equals(oldFileName, newFileName)) {
                         AppHost.Instance.BaseRenamed(fView, oldFileName, newFileName);
                     }
@@ -229,9 +241,9 @@ namespace GKCore.Controllers
         public void CheckAutosave()
         {
             // file is modified, isn't updated now, and isn't now created (exists)
-            if (fContext.Modified && !fContext.IsUpdated() && !fContext.IsUnknown()) {
+            if (!fContext.ReadOnly && fContext.Modified && !fContext.IsUpdated() && !fContext.IsUnknown()) {
                 // TODO: if file is new and not exists - don't save it, but hint to user
-                SaveFile(fContext.FileName);
+                SaveFile(fContext.FileName).SafeFireAndForget();
             }
         }
 
@@ -791,6 +803,9 @@ namespace GKCore.Controllers
             if (fContext.Modified) {
                 caption = @"* " + caption;
             }
+            if (fContext.ReadOnly) {
+                caption = caption + @" [" + LangMan.LS(LSID.ReadOnlyMark) + @"]";
+            }
             fView.SetTitle(caption);
         }
 
@@ -878,9 +893,11 @@ namespace GKCore.Controllers
 
                 GDMRecordType rt = (curBase == null) ? GDMRecordType.rtNone : curBase.GetSelectedRecordType();
                 bool baseEn = (rt != GDMRecordType.rtNone);
+                bool readonlyBase = (curBase != null && curBase.Context.ReadOnly);
                 bool indivEn = baseEn && rt == GDMRecordType.rtIndividual;
                 bool ifEn = baseEn && (rt == GDMRecordType.rtIndividual || rt == GDMRecordType.rtFamily);
-                bool canSave = baseEn || (curChart != null);
+                bool canSave = (baseEn && !readonlyBase) || (curChart != null);
+                bool canEdit = baseEn && !readonlyBase;
                 bool canFlt = workWin != null && workWin.AllowFilter();
 
                 bool hasMobile = AppHost.Instance.HasFeatureSupport(Feature.Mobile);
@@ -897,9 +914,9 @@ namespace GKCore.Controllers
                     GetControl<IMenuItem>("miFileProperties").Enabled = baseEn;
                     GetControl<IMenuItem>("miExportTable").Enabled = baseEn;
 
-                    GetControl<IMenuItem>("miRecordAdd").Enabled = baseEn;
-                    GetControl<IMenuItem>("miRecordEdit").Enabled = baseEn;
-                    GetControl<IMenuItem>("miRecordDelete").Enabled = baseEn;
+                    GetControl<IMenuItem>("miRecordAdd").Enabled = canEdit;
+                    GetControl<IMenuItem>("miRecordEdit").Enabled = canEdit;
+                    GetControl<IMenuItem>("miRecordDelete").Enabled = canEdit;
                     GetControl<IMenuItem>("miFilter").Enabled = canFlt;
                     GetControl<IMenuItem>("miSearch").Enabled = workWin != null && workWin.AllowQuickSearch();
 
@@ -926,9 +943,9 @@ namespace GKCore.Controllers
 
                 if (fHasToolbar) {
                     GetControl<IToolItem>("tbFileSave").Enabled = canSave;
-                    GetControl<IToolItem>("tbRecordAdd").Enabled = baseEn;
-                    GetControl<IToolItem>("tbRecordEdit").Enabled = baseEn;
-                    GetControl<IToolItem>("tbRecordDelete").Enabled = baseEn;
+                    GetControl<IToolItem>("tbRecordAdd").Enabled = canEdit;
+                    GetControl<IToolItem>("tbRecordEdit").Enabled = canEdit;
+                    GetControl<IToolItem>("tbRecordDelete").Enabled = canEdit;
                     GetControl<IToolItem>("tbFilter").Enabled = canFlt;
                     GetControl<IToolItem>("tbTreeAncestors").Enabled = ifEn;
                     GetControl<IToolItem>("tbTreeDescendants").Enabled = ifEn;

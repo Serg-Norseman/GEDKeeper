@@ -50,7 +50,7 @@ namespace GDModel.Providers.GEDZIP
             }
         }
 
-        public override void SaveToFile(string fileName, GEDCOMCharacterSet charSet)
+        public override void SaveToFile(string fileName, GEDCOMCharacterSet charSet, string backupFileName = null)
         {
             using (var zip = ZipFile.Open(fileName, ZipArchiveMode.Update)) {
                 var entry = GetArchiveEntry(zip, GedcomEntry);

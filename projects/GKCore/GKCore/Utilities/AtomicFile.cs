@@ -21,6 +21,20 @@ namespace GKCore.Utilities
         /// <param name="writeAction">The delegate that performs the writing to the stream.</param>
         public static void WriteToStream(string fileName, Action<Stream> writeAction)
         {
+            WriteToStream(fileName, writeAction, null);
+        }
+
+        /// <summary>
+        /// Safely writes data to a file via a temporary file followed by an atomic replacement.
+        /// When <paramref name="backupFileName"/> is specified, the previous content of the target
+        /// file is atomically moved into it by the same <c>File.Replace</c> call: at any moment
+        /// either the old file or the new one exists in full, never a truncated fragment.
+        /// </summary>
+        /// <param name="fileName">The target file path.</param>
+        /// <param name="writeAction">The delegate that performs the writing to the stream.</param>
+        /// <param name="backupFileName">Optional path to receive the previous content of the target file.</param>
+        public static void WriteToStream(string fileName, Action<Stream> writeAction, string backupFileName)
+        {
             if (string.IsNullOrWhiteSpace(fileName))
                 throw new ArgumentException("File name cannot be empty.", nameof(fileName));
             if (writeAction == null)
@@ -42,8 +56,12 @@ namespace GKCore.Utilities
                 }
 
                 if (File.Exists(fileName)) {
-                    File.Replace(tmpFileName, fileName, destinationBackupFileName: null);
+                    File.Replace(tmpFileName, fileName, backupFileName);
                 } else {
+                    if (!string.IsNullOrEmpty(backupFileName) && File.Exists(backupFileName)) {
+                        // stale backup from a previous state without the target file
+                        File.Delete(backupFileName);
+                    }
                     File.Move(tmpFileName, fileName);
                 }
             } catch {

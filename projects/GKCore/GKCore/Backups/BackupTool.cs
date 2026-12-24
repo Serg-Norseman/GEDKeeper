@@ -44,7 +44,13 @@ namespace GKCore.Backups
             }
         }
 
-        public static void ProcessBackup(GDMTree tree, string oldFileName, string fileName)
+        /// <summary>
+        /// Prepares the backup of the base file according to the backup options.
+        /// Returns the path of the backup slot for the atomic replacement
+        /// (the previous content of the base file is moved into it by the write
+        /// operation itself), or null when no backup slot is required.
+        /// </summary>
+        public static string PrepareBackup(GDMTree tree, string oldFileName, string fileName)
         {
             var backupOpts = GlobalOptions.Instance.Backups;
 
@@ -53,13 +59,11 @@ namespace GKCore.Backups
                     break;
 
                 case FileBackup.fbOnlyPrev:
+                    // The previous version is saved atomically by the write
+                    // operation itself (the File.Replace backup slot): at any
+                    // moment either the old file or the new one exists in full.
                     if (string.Equals(oldFileName, fileName) && File.Exists(oldFileName)) {
-                        string bakFile = fileName + ".bak";
-                        if (File.Exists(bakFile)) {
-                            File.Delete(bakFile);
-                        }
-
-                        File.Move(oldFileName, bakFile);
+                        return fileName + ".bak";
                     }
                     break;
 
@@ -70,12 +74,16 @@ namespace GKCore.Backups
                         string bakFile = Path.GetFileName(fileName) + "." + ConvertHelper.AdjustNumber(rev, 3);
 
                         if (!Directory.Exists(bakPath)) Directory.CreateDirectory(bakPath);
-                        File.Move(fileName, bakPath + bakFile);
+                        // A copy, not a move: the target file stays in place
+                        // until the atomic replacement of the new content.
+                        File.Copy(fileName, bakPath + bakFile, true);
 
                         if (backupOpts.FileBackupEachRevisionMaxCount > 0) RemoveOldestBackups(fileName, bakPath);
                     }
                     break;
             }
+
+            return null;
         }
 
         public static async Task ExtendedBackup(BaseContext baseContext, string fileName)

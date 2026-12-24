@@ -405,14 +405,14 @@ namespace GKUI.Forms
             fController.CreateNewFile();
         }
 
-        public async Task LoadFile(string fileName)
+        public async Task LoadFile(string fileName, bool readOnly = false, string restoreFile = null)
         {
-            await fController.LoadFile(fileName);
+            await fController.LoadFile(fileName, readOnly, restoreFile);
         }
 
-        public void SaveFile(string fileName)
+        public Task SaveFile(string fileName)
         {
-            fController.SaveFile(fileName);
+            return fController.SaveFile(fileName);
         }
 
         public void RefreshLists(bool columnsChanged)

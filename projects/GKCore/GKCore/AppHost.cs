@@ -109,6 +109,15 @@ namespace GKCore
         /// </summary>
         protected virtual void ApplicationExit()
         {
+            // a safety sweep: the locks must not outlive the application
+            try {
+                foreach (var baseWin in GetRunningForms<IBaseWindow>()) {
+                    baseWin.Context.ReleaseBaseFileLock();
+                }
+            } catch (Exception ex) {
+                Logger.WriteError("AppHost.ApplicationExit().locks", ex);
+            }
+
             AppHost.Instance.SaveLastBases();
             AppHost.DoneSettings();
 
@@ -897,6 +906,41 @@ namespace GKCore
             }
         }
 
+        /// <summary>
+        /// Checks the base file before opening: warns when the file is
+        /// actively opened by another GEDKeeper (another machine, session or
+        /// VM), and offers the recovery from an emergency snapshot.
+        /// Proceed = false means the opening must be canceled.
+        /// </summary>
+        private static async Task<(bool Proceed, bool ReadOnly, string RestoreFile)> PrepareBaseFileAccess(string fileName)
+        {
+            bool readOnly = false;
+            string restoreFile = null;
+
+            var lockInfo = BaseFileLock.GetActiveLockInfo(fileName);
+            if (lockInfo != null) {
+                string question = string.Format(LangMan.LS(LSID.FileOpenedElsewhere),
+                    lockInfo.MachineName, lockInfo.UserName, lockInfo.OpenedTime.ToString("g"));
+                if (!await AppHost.StdDialogs.ShowQuestion(question)) {
+                    return (false, false, null);
+                }
+                readOnly = true;
+            }
+
+            if (!readOnly) {
+                string rfn = Path.ChangeExtension(fileName, ".restore");
+                if (File.Exists(rfn)) {
+                    string question = string.Format(LangMan.LS(LSID.RestoreFound),
+                        Path.GetFileName(rfn), File.GetLastWriteTime(rfn).ToString("g"));
+                    if (await AppHost.StdDialogs.ShowQuestion(question)) {
+                        restoreFile = rfn;
+                    }
+                }
+            }
+
+            return (true, readOnly, restoreFile);
+        }
+
         public virtual async Task<IBaseWindow> CreateBase(string fileName)
         {
             IBaseWindow result = null;
@@ -911,12 +955,24 @@ namespace GKCore
                         return result;
                     }
 
+                    bool loadFile = !string.IsNullOrEmpty(fileName) && File.Exists(fileName);
+                    bool readOnly = false;
+                    string restoreFile = null;
+                    if (loadFile) {
+                        var access = await PrepareBaseFileAccess(fileName);
+                        if (!access.Proceed) {
+                            return null;
+                        }
+                        readOnly = access.ReadOnly;
+                        restoreFile = access.RestoreFile;
+                    }
+
 #if !TERM
                     result = AppHost.Container.Resolve<IBaseWindow>();
                     ShowWindow(result);
 
-                    if (!string.IsNullOrEmpty(fileName) && File.Exists(fileName)) {
-                        await result.LoadFile(fileName);
+                    if (loadFile) {
+                        await result.LoadFile(fileName, readOnly, restoreFile);
                         ProcessLoaded(result.Context);
                     } else {
                         result.CreateNewFile();
@@ -964,7 +1020,13 @@ namespace GKCore
                     BeginLoading();
 
                     if (!string.IsNullOrEmpty(fileName) && File.Exists(fileName)) {
-                        await baseWin.LoadFile(fileName);
+                        var access = await PrepareBaseFileAccess(fileName);
+                        if (!access.Proceed) {
+                            await EndLoading();
+                            return;
+                        }
+
+                        await baseWin.LoadFile(fileName, access.ReadOnly, access.RestoreFile);
                         ProcessLoaded(baseWin.Context);
                         RestoreWinMRU(baseWin);
                     }

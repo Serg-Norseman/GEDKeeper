@@ -207,6 +207,15 @@ namespace GKUI.Forms
             base.Dispose(disposing);
         }
 
+        protected override void OnClosed(EventArgs e)
+        {
+            // Eto does not dispose the form on close, so the controller (with
+            // its context, including the base file lock) has to be released
+            // here explicitly; BaseObject guards against double disposal
+            fController.Dispose();
+            base.OnClosed(e);
+        }
+
         private void InitializeComponent()
         {
             miContMediaMoveFile2Abs = new ButtonMenuItem(miContMediaMoveFile_Click);
@@ -546,14 +555,14 @@ namespace GKUI.Forms
             fController.CreateNewFile();
         }
 
-        public async Task LoadFile(string fileName)
+        public async Task LoadFile(string fileName, bool readOnly = false, string restoreFile = null)
         {
-            await fController.LoadFile(fileName);
+            await fController.LoadFile(fileName, readOnly, restoreFile);
         }
 
-        public void SaveFile(string fileName)
+        public Task SaveFile(string fileName)
         {
-            fController.SaveFile(fileName);
+            return fController.SaveFile(fileName);
         }
 
         public void RefreshLists(bool columnsChanged)

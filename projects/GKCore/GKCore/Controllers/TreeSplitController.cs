@@ -184,10 +184,13 @@ namespace GKCore.Controllers
             var tree = fBase.Context.Tree;
             GKUtils.PrepareHeader(tree, fileName, GlobalOptions.Instance.DefCharacterSet, true);
 
-            using (StreamWriter fs = new StreamWriter(fileName, false, GEDCOMUtils.GetEncodingByCharacterSet(tree.Header.CharacterSet.Value))) {
+            // the atomic write cannot leave a truncated export on an interruption
+            Utilities.AtomicFile.WriteToStream(fileName, delegate(Stream fs) {
                 var gedcomProvider = new GEDCOMProvider(tree, GlobalOptions.Instance.KeepRichNames, false);
-                gedcomProvider.SaveToStream(fs, fSplitList);
-            }
+                using (var writer = new StreamWriter(fs, GEDCOMUtils.GetEncodingByCharacterSet(tree.Header.CharacterSet.Value))) {
+                    gedcomProvider.SaveToStream(writer, fSplitList);
+                }
+            });
         }
 
         public override void SetLocale()

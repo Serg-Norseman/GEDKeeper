@@ -630,12 +630,14 @@ namespace GDModel.Providers.GEDCOM
 
         #region Saving functions
 
-        public virtual void SaveToFile(string fileName, GEDCOMCharacterSet charSet)
+        public virtual void SaveToFile(string fileName, GEDCOMCharacterSet charSet, string backupFileName = null)
         {
             // Attention: processing of Header moved to BaseContext!
-            using (var fileStream = new FileStream(fileName, FileMode.Create, FileAccess.Write)) {
+            // The atomic write (temp file + flush + replace) guarantees that an
+            // interruption cannot leave a truncated or emptied base file.
+            AtomicFile.WriteToStream(fileName, delegate(Stream fileStream) {
                 SaveToStreamExt(fileStream, charSet);
-            }
+            }, backupFileName);
         }
 
         public void SaveToStreamExt(Stream outputStream, GEDCOMCharacterSet charSet)

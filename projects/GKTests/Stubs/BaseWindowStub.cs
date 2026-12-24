@@ -62,10 +62,10 @@ namespace GKTests.Stubs
         public void DuplicateRecord() { }
         public void EditRecord() { }
         public bool IsUnknown() { return false; }
-        public async Task LoadFile(string fileName) { await Task.CompletedTask; }
+        public Task LoadFile(string fileName, bool readOnly = false, string restoreFile = null) { return Task.CompletedTask; }
         public void NotifyRecord(GDMRecord record, RecordAction action) { }
         public bool RecordIsFiltered(GDMRecord record) { return false; }
-        public void SaveFile(string fileName) { }
+        public Task SaveFile(string fileName) { return Task.CompletedTask; }
         public void SaveFileEx(bool saveAs) { }
         public void SelectRecordByXRef(string xref, bool delayedTransition = false) { }
         public void Show() { }

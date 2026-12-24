@@ -69,6 +69,9 @@ namespace GKCore
         private GDMLanguageID fDefaultLanguage;
         private string fFileName;
         private bool fModified;
+        private bool fReadOnly;
+        private bool fRestorePending;
+        private string fLockBaseFileName;
         private ShieldState fShieldState;
 
         private readonly FreqCollection<string> fEventStats;
@@ -125,6 +128,15 @@ namespace GKCore
 
                 ModifiedChanged?.Invoke(this, null);
             }
+        }
+
+        /// <summary>
+        /// The base was opened in read-only mode (for example, its file is
+        /// actively opened by another GEDKeeper on another machine or session).
+        /// </summary>
+        public bool ReadOnly
+        {
+            get { return fReadOnly; }
         }
 
         public GDMTree Tree
@@ -191,6 +203,7 @@ namespace GKCore
         protected override void Dispose(bool disposing)
         {
             if (disposing) {
+                ReleaseBaseFileLock();
                 fTree.Dispose();
             }
             base.Dispose(disposing);
@@ -1049,11 +1062,14 @@ namespace GKCore
 
         public void Clear()
         {
+            ReleaseBaseFileLock();
+            fReadOnly = false;
+            fRestorePending = false;
             fTree.Clear();
             fUndoman.Clear();
         }
 
-        public async Task<bool> FileLoad(string fileName, bool showProgress = true)
+        public async Task<bool> FileLoad(string fileName, bool showProgress = true, bool readOnly = false)
         {
             bool result = true;
 
@@ -1061,6 +1077,9 @@ namespace GKCore
                 FileProvider fileProvider;
                 string ext = FileHelper.GetFileExtension(fileName);
                 if (ext == ".ged") {
+                    fileProvider = new GEDCOMProvider(fTree);
+                } else if (ext == ".restore") {
+                    // the emergency recovery snapshot is an ordinary GEDCOM file
                     fileProvider = new GEDCOMProvider(fTree);
                 } else if (ext == ".geds") {
                     string pw = await AppHost.StdDialogs.GetPassword(LangMan.LS(LSID.Password));
@@ -1097,6 +1116,8 @@ namespace GKCore
                     });
                 }
                 result = result && isLoaded;
+
+                fReadOnly = readOnly && result;
 
                 // If format is completely up-to-date,
                 // then checking is not necessary to strictly save loading time.
@@ -1153,6 +1174,11 @@ namespace GKCore
 
         public async Task<bool> FileSave(string fileName, bool strict = false)
         {
+            if (fReadOnly) {
+                await AppHost.StdDialogs.ShowError(LangMan.LS(LSID.FileIsReadOnly));
+                return false;
+            }
+
             try {
                 var gedcomProvider = await CreateGedcomProvider(fileName, strict);
                 if (gedcomProvider == null) {
@@ -1246,27 +1272,36 @@ namespace GKCore
 
             var defaultCharacterSet = GlobalOptions.Instance.DefCharacterSet;
 
+            string oldFileName = fFileName;
+
+            string bakPath = null;
             if (!strict) {
-                string oldFileName = fFileName;
-
-                BackupTool.ProcessBackup(fTree, oldFileName, fileName);
-
-                // check for archive and storage, move them if the file changes location
-                MoveMediaContainers(oldFileName, fileName, IsGEDZIP());
-
-                fFileName = fileName;
+                bakPath = BackupTool.PrepareBackup(fTree, oldFileName, fileName);
             }
 
             GKUtils.PrepareHeader(fTree, fileName, defaultCharacterSet, false);
-            gedcomProvider.SaveToFile(fileName, defaultCharacterSet);
+
+            // The atomic write moves the previous content into the backup slot
+            // by itself: at any moment either the old file or the new one
+            // exists in full, never a truncated fragment.
+            gedcomProvider.SaveToFile(fileName, defaultCharacterSet, bakPath);
 
             if (!strict) {
+                // move the archive and storage only after the successful save:
+                // on a failed write they must remain consistent with the base
+                MoveMediaContainers(oldFileName, fileName, IsGEDZIP());
+
+                fFileName = fileName;
+                DeleteRestoreFile();
+
                 await BackupTool.ExtendedBackup(this, fileName);
             }
         }
 
         public void CriticalSave()
         {
+            if (fReadOnly || string.IsNullOrEmpty(fFileName)) return;
+
             try {
                 string rfn = Path.ChangeExtension(fFileName, ".restore");
 
@@ -1278,6 +1313,48 @@ namespace GKCore
             } catch (Exception ex) {
                 Logger.WriteError("BaseContext.CriticalSave()", ex);
             }
+        }
+
+        #endregion
+
+        #region File lock and recovery support
+
+        /// <summary>
+        /// Acquires the advisory lock file next to the base file; it warns
+        /// other GEDKeeper instances (other machines, sessions, VMs) that the
+        /// base is opened here.
+        /// </summary>
+        public void AcquireBaseFileLock()
+        {
+            if (string.IsNullOrEmpty(fFileName)) return;
+
+            BaseFileLock.Acquire(fFileName);
+            fLockBaseFileName = fFileName;
+        }
+
+        public void ReleaseBaseFileLock()
+        {
+            if (!string.IsNullOrEmpty(fLockBaseFileName)) {
+                BaseFileLock.Release(fLockBaseFileName);
+                fLockBaseFileName = null;
+            }
+        }
+
+        public void SetRestorePending(bool value)
+        {
+            fRestorePending = value;
+        }
+
+        private void DeleteRestoreFile()
+        {
+            if (!fRestorePending) return;
+
+            string rfn = string.IsNullOrEmpty(fFileName) ? null : Path.ChangeExtension(fFileName, ".restore");
+            if (rfn != null && File.Exists(rfn)) {
+                File.Delete(rfn);
+            }
+
+            fRestorePending = false;
         }
 
         #endregion
@@ -1372,6 +1449,8 @@ namespace GKCore
         /// </summary>
         public void SetModified()
         {
+            if (fReadOnly) return;
+
             fTree.Header.TransmissionDateTime = DateTime.Now;
             Modified = true;
         }
