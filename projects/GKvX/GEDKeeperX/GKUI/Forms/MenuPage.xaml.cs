@@ -8,7 +8,6 @@
 
 using System;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using GKCore;
 using GKCore.Locales;
 using GKUI.Platform;
@@ -40,7 +39,7 @@ namespace GKUI.Forms
                         await item.Action?.Invoke(item);
                     }
                 } catch (Exception ex) {
-                    Trace.WriteLine("ListViewMenu.ItemSelected(): " + ex.ToString());
+                    Logger.WriteError("ListViewMenu.ItemSelected()", ex);
                 }
             };
         }
