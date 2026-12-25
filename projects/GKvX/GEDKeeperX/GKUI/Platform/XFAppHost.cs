@@ -461,7 +461,12 @@ namespace GKUI.Platform
             string cacheDir = FileSystem.CacheDirectory;
             if (!string.IsNullOrEmpty(cacheDir) && path.StartsWith(cacheDir, StringComparison.OrdinalIgnoreCase)) return true;
 
+#if SKIP_ANDROID_HOST
+            // verification build: no Android activity, the check is not executable
+            string extCacheDir = string.Empty;
+#else
             string extCacheDir = Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.ExternalCacheDir?.AbsolutePath;
+#endif
             if (!string.IsNullOrEmpty(extCacheDir) && path.StartsWith(extCacheDir, StringComparison.OrdinalIgnoreCase)) return true;
 
             return false;

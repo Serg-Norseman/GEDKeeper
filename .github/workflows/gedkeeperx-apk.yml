@@ -35,7 +35,7 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: GEDKeeperX-arm64-test
+          name: GEDKeeperX-arm64-r${{ github.run_number }}
           path: projects/GKvX/GEDKeeperX/bin/**/*-Signed.apk
           if-no-files-found: error
           retention-days: 14

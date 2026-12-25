@@ -49,16 +49,27 @@
 
     <!--
       Verification-only build on PCs where the Android host cannot compile
-      (no Android workload): csc aborts semantic analysis of method bodies
-      after declaration errors in Platforms/Android, so a "successful"
-      build does not actually check the rest of the code. Exclude the host
-      and build as a library to get a full semantic check:
+      (unusable Android workload in dotnet CLI): the Android-only host and
+      progress overlay are excluded and replaced by SkipAndroidHostStub.cs,
+      so the rest of the code, including XamlC, gets a full semantic check:
       dotnet build -f net9.0-android -p:CheckEolWorkloads=false
                     -p:SkipAndroidHost=true -p:OutputType=Library
+      Expected result: 0 errors (see GKvX/AGENTS.md).
     -->
+    <PropertyGroup Condition=" '$(SkipAndroidHost)' == 'true' ">
+        <DefineConstants>$(DefineConstants);SKIP_ANDROID_HOST</DefineConstants>
+    </PropertyGroup>
+
     <ItemGroup Condition=" '$(SkipAndroidHost)' == 'true' ">
         <Compile Remove="Platforms\Android\**\*.cs" />
         <Compile Remove="Platforms\iOS\**\*.cs" />
+        <Compile Remove="GKUI\Platform\XFProgressOverlay.cs" />
+    </ItemGroup>
+
+    <!-- SkipAndroidHostStub.cs is compiled by the default globbing only in the
+         SkipAndroidHost mode; regular builds must not compile it. -->
+    <ItemGroup Condition=" '$(SkipAndroidHost)' != 'true' ">
+        <Compile Remove="SkipAndroidHostStub.cs" />
     </ItemGroup>
 
     <ItemGroup>
