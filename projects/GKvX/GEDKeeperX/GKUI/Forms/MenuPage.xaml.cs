@@ -53,6 +53,12 @@ namespace GKUI.Forms
                 await XFAppHost.Workspace.EnsureBaseWindowAsync();
             }));
 
+            fMenuItems.Add(new LaunchItem(LangMan.LS(LSID.Themes), async (i) => {
+                var page = XFAppHost.GetMainPage();
+                page.IsPresented = false;
+                await Themes.MauiThemeManager.Instance.ChooseAsync(page);
+            }));
+
             fMenuItems.Add(new LaunchItem(LangMan.LS(LSID.MIAbout), async (i) => {
                 await XFAppHost.GetMainPage()?.ShowAbout();
             }));

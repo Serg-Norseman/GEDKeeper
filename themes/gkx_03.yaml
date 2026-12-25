@@ -1,0 +1,65 @@
+---
+Name: "Архивная бумага"
+Elements:
+  - Element: Font
+    Value: "Georgia"
+  - Element: FontSize
+    Value: "9"
+  - Element: Editor
+    Value: "#FCF7EA"
+  - Element: EditorText
+    Value: "#322820"
+  - Element: Control
+    Value: "#FCF7EA"
+  - Element: ControlText
+    Value: "#322820"
+  - Element: Window
+    Value: "#EFE7D5"
+  - Element: WindowText
+    Value: "#322820"
+  - Element: Dialog
+    Value: "#EFE7D5"
+  - Element: DialogText
+    Value: "#322820"
+  - Element: ButtonFace
+    Value: "#F1E1C9"
+  - Element: AccentButtonFace
+    Value: "#F1E1C9"
+  - Element: ButtonBorder
+    Value: "#C8B899"
+  - Element: ButtonText
+    Value: "#322820"
+  - Element: Strip
+    Value: "#FCF7EA"
+  - Element: Dropdown
+    Value: "#FCF7EA"
+  - Element: MenuBorder
+    Value: "#C8B899"
+  - Element: MenuItemSelected
+    Value: "#F1E1C9"
+  - Element: Link
+    Value: "#823724"
+  - Element: Grid
+    Value: "#FCF7EA"
+  - Element: GridHeader
+    Value: "#FCF7EA"
+  - Element: GridHeaderText
+    Value: "#322820"
+  - Element: GridText
+    Value: "#322820"
+  - Element: Tab
+    Value: "#FCF7EA"
+  - Element: TabHighlight
+    Value: "#823724"
+  - Element: TabSelected
+    Value: "#F1E1C9"
+  - Element: HighlightReadabilityRows
+    Value: "#F1E1C9"
+  - Element: HighlightUnparentedIndi
+    Value: "#FFE1CB"
+  - Element: HighlightUnmarriedIndi
+    Value: "#F8EAC0"
+  - Element: HighlightInaccessibleFiles
+    Value: "#FBD4D4"
+  - Element: ToolItemsImageSize
+    Value: "24"

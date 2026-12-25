@@ -1,0 +1,65 @@
+---
+Name: "Северный свет"
+Elements:
+  - Element: Font
+    Value: "Verdana"
+  - Element: FontSize
+    Value: "9"
+  - Element: Editor
+    Value: "#EDF2EC"
+  - Element: EditorText
+    Value: "#163D34"
+  - Element: Control
+    Value: "#FAFBF7"
+  - Element: ControlText
+    Value: "#163D34"
+  - Element: Window
+    Value: "#FAFBF7"
+  - Element: WindowText
+    Value: "#163D34"
+  - Element: Dialog
+    Value: "#FAFBF7"
+  - Element: DialogText
+    Value: "#163D34"
+  - Element: ButtonFace
+    Value: "#E1EFE6"
+  - Element: AccentButtonFace
+    Value: "#E1EFE6"
+  - Element: ButtonBorder
+    Value: "#BDCEC3"
+  - Element: ButtonText
+    Value: "#163D34"
+  - Element: Strip
+    Value: "#FAFBF7"
+  - Element: Dropdown
+    Value: "#FAFBF7"
+  - Element: MenuBorder
+    Value: "#BDCEC3"
+  - Element: MenuItemSelected
+    Value: "#E1EFE6"
+  - Element: Link
+    Value: "#216450"
+  - Element: Grid
+    Value: "#EDF2EC"
+  - Element: GridHeader
+    Value: "#FAFBF7"
+  - Element: GridHeaderText
+    Value: "#163D34"
+  - Element: GridText
+    Value: "#163D34"
+  - Element: Tab
+    Value: "#FAFBF7"
+  - Element: TabHighlight
+    Value: "#216450"
+  - Element: TabSelected
+    Value: "#E1EFE6"
+  - Element: HighlightReadabilityRows
+    Value: "#E1EFE6"
+  - Element: HighlightUnparentedIndi
+    Value: "#FFE1CB"
+  - Element: HighlightUnmarriedIndi
+    Value: "#F8EAC0"
+  - Element: HighlightInaccessibleFiles
+    Value: "#FBD4D4"
+  - Element: ToolItemsImageSize
+    Value: "24"

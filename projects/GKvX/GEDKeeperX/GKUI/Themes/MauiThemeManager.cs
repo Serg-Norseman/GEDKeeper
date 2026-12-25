@@ -1,0 +1,170 @@
+// GEDKeeper. Licensed under GPL v3. See LICENSE in the project root.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Threading.Tasks;
+using GKCore.Locales;
+using GKUI.Components;
+using GKUI.Forms;
+using Microsoft.Maui;
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Graphics;
+using Microsoft.Maui.Storage;
+using Path = System.IO.Path;
+
+namespace GKUI.Themes
+{
+    internal sealed class MauiThemeManager : BaseThemeManager
+    {
+        internal static MauiThemeManager Instance { get; } = new MauiThemeManager();
+
+        // A preview applies to newly opened dialogs only. Never change the global desktop theme.
+        private static readonly Type[] Screens = {
+            typeof(PersonEditDlg), typeof(OptionsDlg), typeof(ResearchEditDlg),
+            typeof(EventEditDlg), typeof(AddressEditDlg), typeof(SourceEditDlg)
+        };
+        private readonly Theme[] previews = new Theme[Screens.Length];
+        private int mode = -1;
+        private const int Original = -2;
+
+        private MauiThemeManager() { }
+
+        internal static bool Supports(Type type) => Array.IndexOf(Screens, type) >= 0;
+
+        private Theme Preview(int index)
+        {
+            if (previews[index] != null) return previews[index];
+            string name = $"gkx_0{index + 1}.yaml";
+            try {
+                using var input = typeof(MauiThemeManager).Assembly.GetManifestResourceStream("GKThemes." + name);
+                if (input == null) return null;
+                // BaseThemeManager.Load takes a file path. Keep the packaged YAML authoritative.
+                string path = Path.Combine(FileSystem.CacheDirectory, name);
+                using (var output = File.Create(path)) input.CopyTo(output);
+                var before = new HashSet<string>(fThemes.Keys);
+                Load(path);
+                foreach (var entry in fThemes) {
+                    if (!before.Contains(entry.Key)) previews[index] = entry.Value;
+                }
+            } catch (Exception ex) {
+                Trace.WriteLine(ex);
+            }
+            return previews[index];
+        }
+
+        internal async Task ChooseAsync(Page page)
+        {
+            var labels = new List<string> { "Без оформления", "Разные темы по страницам" };
+            var modes = new List<int> { Original, -1 };
+            for (int i = 0; i < previews.Length; i++) {
+                var theme = Preview(i);
+                if (theme == null) continue;
+                labels.Add(theme.Name);
+                modes.Add(i);
+            }
+            int current = modes.IndexOf(mode);
+            if (current >= 0) labels[current] = "✓ " + labels[current];
+            var choice = await page.DisplayActionSheet(LangMan.LS(LSID.Themes),
+                LangMan.LS(LSID.DlgCancel), null, labels.ToArray());
+            int selected = labels.IndexOf(choice);
+            if (selected >= 0) mode = modes[selected];
+        }
+
+        public override void ApplyTheme(IThemedView view) => ApplyTheme(view, view);
+
+        public override void ApplyTheme(IThemedView view, object component)
+        {
+            int screen = Array.IndexOf(Screens, view.GetType());
+            if (screen < 0 || mode == Original || component is not VisualElement root) return;
+            int index = mode < 0 ? screen : mode;
+            var theme = Preview(index);
+            if (theme == null) return;
+
+            Color C(ThemeElement key) => (Color)theme.Elements[key];
+            Color accent = C(ThemeElement.Link);
+            Color line = C(ThemeElement.ButtonBorder);
+            Color surface = C(ThemeElement.Control);
+            int radius = index == 1 ? 4 : 2;
+            var seen = new HashSet<VisualElement>();
+
+            void Paint(VisualElement item)
+            {
+                if (item == null || !seen.Add(item)) return;
+                switch (item) {
+                    case ContentPage page:
+                        page.BackgroundColor = C(ThemeElement.Dialog);
+                        Paint(page.Content);
+                        break;
+                    case GKTabControl tabs:
+                        tabs.HeaderBackgroundColor = surface;
+                        tabs.SelectedTabColor = C(ThemeElement.TabSelected);
+                        tabs.UnselectedTabColor = C(ThemeElement.Tab);
+                        tabs.TabTextColor = accent;
+                        foreach (var tab in tabs.ItemSource) Paint(tab);
+                        break;
+                    case GKListView list:
+                        // Leave record-specific row highlights intact.
+                        list.BorderColor = line;
+                        break;
+                    case Border border:
+                        if (Application.Current?.Resources.TryGetValue("ColorBox", out var swatch) == true
+                            && ReferenceEquals(swatch, border.Style)) return;
+                        border.BackgroundColor = surface;
+                        border.Stroke = new SolidColorBrush(index >= 4 ? accent : line);
+                        border.StrokeShape = new RoundRectangle { CornerRadius = radius };
+                        Paint(border.Content as VisualElement);
+                        break;
+                    case ScrollView scroll:
+                        Paint(scroll.Content);
+                        break;
+                    case ContentView content:
+                        Paint(content.Content);
+                        break;
+                    case Microsoft.Maui.Controls.Layout layout:
+                        foreach (var child in layout.Children) Paint(child as VisualElement);
+                        break;
+                    case Label label:
+                        label.TextColor = C(ThemeElement.ControlText);
+                        if (index is 2 or 4 or 5 && string.IsNullOrEmpty(label.FontFamily))
+                            label.FontFamily = "serif";
+                        break;
+                    case InputView input:
+                        input.BackgroundColor = C(ThemeElement.Editor);
+                        input.TextColor = C(ThemeElement.EditorText);
+                        input.PlaceholderColor = accent;
+                        break;
+                    case Picker picker:
+                        picker.BackgroundColor = C(ThemeElement.Editor);
+                        picker.TextColor = C(ThemeElement.EditorText);
+                        picker.TitleColor = accent;
+                        break;
+                    case Microsoft.Maui.Controls.CheckBox check:
+                        check.Color = accent;
+                        break;
+                    case Button button:
+                        button.CornerRadius = radius;
+                        button.TextColor = C(ThemeElement.ButtonText);
+                        button.BorderColor = index >= 4 ? accent : line;
+                        button.BorderWidth = 1;
+                        button.BackgroundColor = C(ThemeElement.ButtonFace);
+                        if (index >= 4) {
+                            var stops = new GradientStopCollection {
+                                new GradientStop(line, 0), new GradientStop(C(ThemeElement.ButtonFace), 0.3f),
+                                new GradientStop(surface, 1)
+                            };
+                            button.Background = new LinearGradientBrush(stops, new Point(0, 0), new Point(0, 1));
+                        }
+                        break;
+                }
+            }
+            Paint(root);
+        }
+
+        protected override object PreProcessElement(object value, ThemeElementType type)
+        {
+            return type == ThemeElementType.Color ? Color.FromUint(unchecked((uint)(int)value)) : value;
+        }
+    }
+}
