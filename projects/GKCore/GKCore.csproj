@@ -568,6 +568,7 @@
     <Compile Include="GKCore\Design\Controls\IGraphControl.cs" />
     <Compile Include="GKCore\UpdateMan.cs" />
     <Compile Include="GKCore\Charts\ChartFilter.cs" />
+    <Compile Include="GKCore\Charts\ChartThemeProvider.cs" />
     <Compile Include="GKCore\Charts\ITreeChart.cs" />
     <Compile Include="GKCore\Charts\TreeChartModel.cs" />
     <Compile Include="GKCore\Charts\TreeChartPerson.cs" />

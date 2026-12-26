@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
+using System.Windows.Forms.VisualStyles;
 using GKCore;
 using GKCore.Design;
 using GKCore.Design.Controls;
@@ -43,6 +44,8 @@ namespace GKUI.Components
         private GKListItem[] fCache;
         private int fCacheFirstItem;
         private IListSource fListMan;
+        // painter of the unoccupied header area without any fake column
+        private HeaderFillerPainter fHeaderFillerPainter;
 
 
         [Browsable(false)]
@@ -122,9 +125,55 @@ namespace GKUI.Components
         protected override void Dispose(bool disposing)
         {
             if (disposing) {
+                DetachHeaderPainter();
                 ListMan = null;
             }
             base.Dispose(disposing);
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            AttachHeaderPainter();
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            DetachHeaderPainter();
+            base.OnHandleDestroyed(e);
+        }
+
+        /// <summary>
+        /// Repaints the unoccupied header area (used by the theme engine when
+        /// the themed colors change).
+        /// </summary>
+        public void InvalidateThemeHeader()
+        {
+            if (fHeaderFillerPainter != null) {
+                fHeaderFillerPainter.Invalidate();
+            }
+        }
+
+        private void AttachHeaderPainter()
+        {
+            try {
+                if (!IsHandleCreated) return;
+
+                IntPtr headerHandle = Win32.GetHeaderControl(this);
+                if (headerHandle != IntPtr.Zero) {
+                    fHeaderFillerPainter = new HeaderFillerPainter(this, headerHandle);
+                }
+            } catch (Exception ex) {
+                Logger.WriteError("GKListView.AttachHeaderPainter()", ex);
+            }
+        }
+
+        private void DetachHeaderPainter()
+        {
+            if (fHeaderFillerPainter != null) {
+                fHeaderFillerPainter.ReleaseHandle();
+                fHeaderFillerPainter = null;
+            }
         }
 
         public void Activate()
@@ -169,6 +218,72 @@ namespace GKUI.Components
             base.OnColumnClick(e);
         }
 
+        /// <summary>
+        /// Subclass of the native header control (SysHeader32) that paints the
+        /// unoccupied area to the right of the last column with the themed
+        /// colors, on top of the native painting. No fake column is involved.
+        /// </summary>
+        private sealed class HeaderFillerPainter : NativeWindow
+        {
+            private readonly GKListView fOwner;
+
+            public HeaderFillerPainter(GKListView owner, IntPtr headerHandle)
+            {
+                fOwner = owner;
+                AssignHandle(headerHandle);
+            }
+
+            public void Invalidate()
+            {
+                try {
+                    if (Handle != IntPtr.Zero) {
+                        Rectangle rect = Rectangle.Empty;
+                        Win32.InvalidateRect(Handle, ref rect, true);
+                    }
+                } catch {
+                    // cosmetic decoration; non-fatal
+                }
+            }
+
+            protected override void WndProc(ref Message m)
+            {
+                base.WndProc(ref m);
+
+                if (m.Msg == Win32.WM_PAINT) {
+                    PaintFiller();
+                }
+            }
+
+            private void PaintFiller()
+            {
+                try {
+                    GKListView owner = fOwner;
+                    if (owner == null || owner.Columns.Count == 0) return;
+
+                    Rectangle rect = Rectangle.Empty;
+                    Win32.GetClientRect(Handle, ref rect);
+                    if (rect.Width <= 0 || rect.Height <= 0) return;
+
+                    int usedWidth = 0;
+                    for (int i = 0; i < owner.Columns.Count; i++) {
+                        usedWidth += owner.Columns[i].Width;
+                    }
+
+                    int width = rect.Width - usedWidth;
+                    if (width <= 0) return;
+
+                    var app = owner.Appearance;
+                    var bounds = new Rectangle(usedWidth, 0, width, rect.Height);
+
+                    using (var gfx = Graphics.FromHwnd(Handle)) {
+                        UIHelper.DrawHeaderBackground(gfx, app.Header, bounds, false, app.HeaderBorder);
+                    }
+                } catch {
+                    // cosmetic decoration; non-fatal
+                }
+            }
+        }
+
         protected override void OnDrawColumnHeader(DrawListViewColumnHeaderEventArgs e)
         {
             e.DrawDefault = false;
@@ -178,9 +293,9 @@ namespace GKUI.Components
                 Rectangle rt = e.Bounds;
 
                 if ((e.State & ListViewItemStates.Selected) == ListViewItemStates.Selected) {
-                    UIHelper.DrawHeaderBackground(gfx, fAppearance.HeaderPressed, rt);
+                    UIHelper.DrawHeaderBackground(gfx, fAppearance.HeaderPressed, rt, false, fAppearance.HeaderBorder);
                 } else {
-                    UIHelper.DrawHeaderBackground(gfx, fAppearance.Header, rt);
+                    UIHelper.DrawHeaderBackground(gfx, fAppearance.Header, rt, false, fAppearance.HeaderBorder);
                 }
 
                 switch (e.Header.TextAlign) {
@@ -208,10 +323,10 @@ namespace GKUI.Components
 
                 switch (GetColumnSortOrder(e.ColumnIndex)) {
                     case GKSortOrder.Ascending:
-                        UIHelper.DrawSortArrow(gfx, this.Font, rt, "▲");
+                        UIHelper.DrawSortArrow(gfx, this.Font, rt, "▲", fAppearance.HeaderText);
                         break;
                     case GKSortOrder.Descending:
-                        UIHelper.DrawSortArrow(gfx, this.Font, rt, "▼");
+                        UIHelper.DrawSortArrow(gfx, this.Font, rt, "▼", fAppearance.HeaderText);
                         break;
                 }
             }
@@ -232,8 +347,58 @@ namespace GKUI.Components
 
         protected override void OnDrawSubItem(DrawListViewSubItemEventArgs e)
         {
-            e.DrawDefault = true;
+            if (e.Item != null && e.Item.Selected) {
+                e.DrawDefault = false;
+                DrawSelectedSubItem(e);
+            } else {
+                e.DrawDefault = true;
+            }
             base.OnDrawSubItem(e);
+        }
+
+        private void DrawSelectedSubItem(DrawListViewSubItemEventArgs e)
+        {
+            Graphics gfx = e.Graphics;
+            Rectangle bounds = e.Bounds;
+
+            using (var brush = new SolidBrush(fAppearance.ItemSelected)) {
+                gfx.FillRectangle(brush, bounds);
+            }
+
+            bool firstColumn = (e.ColumnIndex == 0);
+
+            if (firstColumn && CheckBoxes) {
+                CheckBoxState state = e.Item.Checked ? CheckBoxState.CheckedNormal : CheckBoxState.UncheckedNormal;
+                Size glyphSize = CheckBoxRenderer.GetGlyphSize(gfx, state);
+                int glyphY = bounds.Y + (bounds.Height - glyphSize.Height) / 2;
+                CheckBoxRenderer.DrawCheckBox(gfx, new Point(bounds.X + 2, glyphY), state);
+                bounds.X += glyphSize.Width + 2;
+                bounds.Width -= glyphSize.Width + 2;
+            }
+
+            if (firstColumn && SmallImageList != null && e.Item.ImageIndex >= 0
+                && e.Item.ImageIndex < SmallImageList.Images.Count) {
+                Image img = SmallImageList.Images[e.Item.ImageIndex];
+                int imgY = bounds.Y + (bounds.Height - SmallImageList.ImageSize.Height) / 2;
+                gfx.DrawImage(img, new Rectangle(bounds.X, imgY, SmallImageList.ImageSize.Width, SmallImageList.ImageSize.Height));
+                bounds.X += SmallImageList.ImageSize.Width + 2;
+                bounds.Width -= SmallImageList.ImageSize.Width + 2;
+            }
+
+            if (bounds.Width > 4) {
+                string text = string.Empty;
+                if (e.SubItem != null) {
+                    text = e.SubItem.Text;
+                } else if (e.ColumnIndex < e.Item.SubItems.Count) {
+                    text = e.Item.SubItems[e.ColumnIndex].Text;
+                }
+
+                if (!string.IsNullOrEmpty(text)) {
+                    TextRenderer.DrawText(gfx, text, Font, bounds, fAppearance.ItemSelectedText,
+                        TextFormatFlags.LeftAndRightPadding | TextFormatFlags.VerticalCenter
+                        | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                }
+            }
         }
 
         protected override void OnItemCheck(ItemCheckEventArgs e)
@@ -555,10 +720,12 @@ namespace GKUI.Components
         private readonly ListView fOwner;
         private Color fBackColor;
         private Color fHeader;
+        private Color fHeaderBorder;
         private Color fHeaderPressed;
         private Color fHeaderText;
         private Color fInterlaced;
         private Color fItemSelected;
+        private Color fItemSelectedText;
 
         public Color BackColor
         {
@@ -581,6 +748,19 @@ namespace GKUI.Components
             set {
                 if (fHeader != value) {
                     fHeader = value;
+                    fOwner.Invalidate();
+                }
+            }
+        }
+
+        public Color HeaderBorder
+        {
+            get {
+                return fHeaderBorder;
+            }
+            set {
+                if (fHeaderBorder != value) {
+                    fHeaderBorder = value;
                     fOwner.Invalidate();
                 }
             }
@@ -638,6 +818,19 @@ namespace GKUI.Components
             }
         }
 
+        public Color ItemSelectedText
+        {
+            get {
+                return fItemSelectedText;
+            }
+            set {
+                if (fItemSelectedText != value) {
+                    fItemSelectedText = value;
+                    fOwner.Invalidate();
+                }
+            }
+        }
+
         public ListViewAppearance(ListView owner)
         {
             fOwner = owner;
@@ -648,10 +841,12 @@ namespace GKUI.Components
         {
             fBackColor = SystemColors.Control;
             fHeader = SystemColors.Control;
+            fHeaderBorder = SystemColors.ControlDark;
             fHeaderPressed = Color.FromArgb(188, 220, 244); // BCDCF4;
             fHeaderText = SystemColors.ControlText;
             fInterlaced = SystemColors.ControlDark;
             fItemSelected = SystemColors.Highlight;
+            fItemSelectedText = SystemColors.HighlightText;
 
             if (invalidate)
                 fOwner.Invalidate();

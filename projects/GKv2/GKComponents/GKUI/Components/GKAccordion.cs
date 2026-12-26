@@ -241,14 +241,9 @@ namespace GKUI.Components
             Color clrStrip = WFThemeManager.GetThemeColor(ThemeElement.Strip);
             Color clrWindow = WFThemeManager.GetThemeColor(ThemeElement.Window);
             Color clrText = WFThemeManager.GetThemeColor(ThemeElement.ControlText);
-            Color clrSelBack = WFThemeManager.GetThemeColor(ThemeElement.ButtonFace);
-            Color clrSelText = WFThemeManager.GetThemeColor(ThemeElement.ButtonText);
-
-            var curTheme = AppHost.ThemeManager.CurrentTheme;
-            if (curTheme != null && curTheme.Name == BaseThemeManager.DefaultThemeName) {
-                clrSelBack = WFThemeManager.GetThemeColor(ThemeElement.Highlight);
-                clrSelText = WFThemeManager.GetThemeColor(ThemeElement.HighlightText);
-            }
+            Color clrSelBack = WFThemeManager.GetThemeColor(ThemeElement.Highlight, WFThemeManager.GetThemeColor(ThemeElement.ButtonFace));
+            Color clrSelText = WFThemeManager.GetThemeColor(ThemeElement.HighlightText, WFThemeManager.GetThemeColor(ThemeElement.ButtonText));
+            Color clrGlow = WFThemeManager.GetThemeColor(ThemeElement.Glow, Color.Empty);
 
             if (item.IsGroup) {
                 using (var backBrush = new SolidBrush(clrStrip)) {
@@ -268,6 +263,12 @@ namespace GKUI.Components
 
                 using (var backBrush = new SolidBrush(backColor)) {
                     e.Graphics.FillRectangle(backBrush, rt);
+                }
+
+                if (selected && !clrGlow.IsEmpty) {
+                    using (var pen = new Pen(clrGlow, 2f)) {
+                        e.Graphics.DrawLine(pen, rt.Left + 3, rt.Bottom - 1, rt.Right - 3, rt.Bottom - 1);
+                    }
                 }
 
                 rt.Inflate(-5, -2);

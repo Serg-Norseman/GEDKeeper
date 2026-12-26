@@ -13,6 +13,7 @@ using GDModel;
 using GKCore.Design;
 using GKCore.Design.Graphics;
 using GKCore.Options;
+using GKUI.Themes;
 
 namespace GKCore.Charts
 {
@@ -96,6 +97,7 @@ namespace GKCore.Charts
         private int fIndividualsCount;
         private CircleChartOptions fOptions;
         private IPen fPen;
+        private bool fThemeOverride;
         private GDMIndividualRecord fRootPerson;
         private readonly List<CircleSegment> fSegments;
         private CircleSegment fSelected;
@@ -239,19 +241,99 @@ namespace GKCore.Charts
             base.Dispose(disposing);
         }
 
+        /// <summary>
+        /// The current rendering is an interactive screen drawing and the
+        /// active theme explicitly overrides chart decorations.
+        /// </summary>
+        public bool ThemeOverride
+        {
+            get { return fThemeOverride; }
+            private set { fThemeOverride = value; }
+        }
+
+        /// <summary>
+        /// Called by the host component before every rendering pass: switches
+        /// the themed decorations on/off and rebuilds the palette when needed.
+        /// </summary>
+        public void BeginRenderPass(bool themeOverride)
+        {
+            if (fThemeOverride != themeOverride) {
+                ThemeOverride = themeOverride;
+                DisposeBrushes();
+                CreateBrushes();
+            }
+        }
+
+        private static IColor LerpColor(IColor a, IColor b, float t)
+        {
+            if (t < 0.0f) t = 0.0f;
+            if (t > 1.0f) t = 1.0f;
+
+            int r = a.GetR() + (int)((b.GetR() - a.GetR()) * t);
+            int g = a.GetG() + (int)((b.GetG() - a.GetG()) * t);
+            int bl = a.GetB() + (int)((b.GetB() - a.GetB()) * t);
+            return ChartRenderer.GetColor((r << 16) | (g << 8) | bl);
+        }
+
         public void CreateBrushes()
         {
+            IColor clrSegmentA = null, clrSegmentB = null, clrBack = null, clrLine = null, clrText = null, clrGroup = null;
+            if (fThemeOverride) {
+                ChartThemeProvider.TryGetColor(ThemeElement.CircleSegmentA, out clrSegmentA);
+                ChartThemeProvider.TryGetColor(ThemeElement.CircleSegmentB, out clrSegmentB);
+                ChartThemeProvider.TryGetColor(ThemeElement.CircleBackground, out clrBack);
+                ChartThemeProvider.TryGetColor(ThemeElement.CircleLine, out clrLine);
+                ChartThemeProvider.TryGetColor(ThemeElement.CircleText, out clrText);
+                ChartThemeProvider.TryGetColor(ThemeElement.CircleGroup, out clrGroup);
+            }
+
             for (int i = 0; i < fOptions.BrushColor.Length; i++) {
                 IColor col = fOptions.BrushColor[i];
+
+                if (fThemeOverride) {
+                    switch (i) {
+                        case 8: // text
+                            if (clrText != null) col = clrText;
+                            break;
+
+                        case CircleChartModel.CENTRAL_INDEX: // background and central
+                            if (clrBack != null) col = clrBack;
+                            break;
+
+                        case 10: // lines
+                            if (clrLine != null) col = clrLine;
+                            break;
+
+                        case 11: // groups
+                            if (clrGroup != null) col = clrGroup;
+                            break;
+
+                        default: // generation segments
+                            if (clrSegmentA != null && clrSegmentB != null) {
+                                col = LerpColor(clrSegmentA, clrSegmentB, (float)i / 7.0f);
+                            }
+                            break;
+                    }
+                }
 
                 fCircleBrushes[i] = fRenderer.CreateBrush(col);
                 fDarkBrushes[i] = fRenderer.CreateBrush(col.Darker(0.2f));
             }
 
-            fFemaleColor = ChartRenderer.GetColor(TreeChartOptions.FEMALE_COLOR).Darker(0.4f);
-            fMaleColor = ChartRenderer.GetColor(TreeChartOptions.MALE_COLOR).Darker(0.4f);
+            if (fThemeOverride) {
+                IColor clrFace;
+                if (ChartThemeProvider.TryGetColor(ThemeElement.TreeFemaleFace, out clrFace)) {
+                    fFemaleColor = clrFace.Darker(0.4f);
+                }
+                if (ChartThemeProvider.TryGetColor(ThemeElement.TreeMaleFace, out clrFace)) {
+                    fMaleColor = clrFace.Darker(0.4f);
+                }
+            } else {
+                fFemaleColor = ChartRenderer.GetColor(TreeChartOptions.FEMALE_COLOR).Darker(0.4f);
+                fMaleColor = ChartRenderer.GetColor(TreeChartOptions.MALE_COLOR).Darker(0.4f);
+            }
 
-            fPen = fRenderer.CreatePen(fOptions.BrushColor[10], 1.0f);
+            fPen = fRenderer.CreatePen((fThemeOverride && clrLine != null) ? clrLine : fOptions.BrushColor[10], 1.0f);
         }
 
         public void DisposeBrushes()

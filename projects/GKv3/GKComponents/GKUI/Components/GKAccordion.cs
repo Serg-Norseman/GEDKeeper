@@ -265,14 +265,9 @@ namespace GKUI.Components
             Color groupTextColor = EtoThemeManager.GetThemeColor(ThemeElement.ControlText);
             Color itemColor = EtoThemeManager.GetThemeColor(ThemeElement.Window);
             Color itemTextColor = EtoThemeManager.GetThemeColor(ThemeElement.ControlText);
-            Color selColor = EtoThemeManager.GetThemeColor(ThemeElement.ButtonFace);
-            Color selTextColor = EtoThemeManager.GetThemeColor(ThemeElement.ButtonText);
-
-            var curTheme = AppHost.ThemeManager.CurrentTheme;
-            if (curTheme != null && curTheme.Name == BaseThemeManager.DefaultThemeName) {
-                selColor = EtoThemeManager.GetThemeColor(ThemeElement.Highlight);
-                selTextColor = EtoThemeManager.GetThemeColor(ThemeElement.HighlightText);
-            }
+            Color selColor = EtoThemeManager.GetThemeColor(ThemeElement.Highlight, EtoThemeManager.GetThemeColor(ThemeElement.ButtonFace));
+            Color selTextColor = EtoThemeManager.GetThemeColor(ThemeElement.HighlightText, EtoThemeManager.GetThemeColor(ThemeElement.ButtonText));
+            Color glowColor = EtoThemeManager.GetThemeColor(ThemeElement.Glow, Colors.Transparent);
 
             int y = 0;
 
@@ -291,6 +286,13 @@ namespace GKUI.Components
                     Color foreColor = selected ? selTextColor : itemTextColor;
 
                     g.FillRectangle(backColor, rect);
+
+                    if (selected && glowColor.A > 0) {
+                        using (var pen = new Pen(glowColor, 2f)) {
+                            g.DrawLine(pen, rect.X + 3, rect.Bottom - 1, rect.Right - 3, rect.Bottom - 1);
+                        }
+                    }
+
                     DrawTextVCentered(g, fItemFont, foreColor, ItemTextIndent, rect, item.Text);
                 }
 

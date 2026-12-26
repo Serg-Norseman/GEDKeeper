@@ -130,6 +130,11 @@ namespace GKCore.Charts
         private IPen fLineDottedSelectedPen;
         private IPen fLineTMSYPen;
         private IPen fLineTMSNPen;
+        private IPen fLineMaleBorder;
+        private IPen fLineFemaleBorder;
+        private IPen fLineUnkBorder;
+        private IPen fMourningPen;
+        private IPen fMourningStitchPen;
         private int fMargins;
         private int fNodePadding;
         private TreeChartOptions fOptions;
@@ -141,8 +146,10 @@ namespace GKCore.Charts
         private IBrush fSolidBlack;
         private IBrush fSolidF, fSolidM;
         private int fSpouseDistance;
+        private bool fThemeOverride;
         private GDMTree fTree;
         private ExtRect fTreeBounds;
+        private bool fUseThemeFont;
         private ExtRect fVisibleArea;
         private bool fXRefVisible;
 
@@ -985,6 +992,14 @@ namespace GKCore.Charts
             fsz = Math.Max(fsz, 5.0f);
 #endif
             string fontName = fOptions.DefFontName;
+            if (fUseThemeFont) {
+                string themeFontName;
+                float themeFontSize;
+                if (ChartThemeProvider.TryGetFont(out themeFontName, out themeFontSize)) {
+                    fontName = themeFontName;
+                    fsz = (float)Math.Round(themeFontSize * fScale, 2);
+                }
+            }
             fBoldFont = fRenderer.CreateFont(fontName, fsz, true);
             fDrawFont = fRenderer.CreateFont(fontName, fsz, false);
             if (fRenderer != null) {
@@ -1286,6 +1301,26 @@ namespace GKCore.Charts
             InitGraphics();
         }
 
+        /// <summary>
+        /// The current rendering pass is an interactive screen drawing and
+        /// the active theme explicitly overrides chart decorations.
+        /// </summary>
+        public bool ThemeOverride
+        {
+            get { return fThemeOverride; }
+            private set { fThemeOverride = value; }
+        }
+
+        /// <summary>
+        /// The host window asks the chart to use the theme font for card
+        /// text (layout and drawing); user's INI settings stay untouched.
+        /// </summary>
+        public bool UseThemeFont
+        {
+            get { return fUseThemeFont; }
+            set { fUseThemeFont = value; }
+        }
+
         private static readonly float[] DashPattern = new float[] { 4.0F, 2.0F };
 
         public void InitGraphics()
@@ -1309,10 +1344,45 @@ namespace GKCore.Charts
             clrDecor = ChartRenderer.GetColor(GKColors.DimGray);
 #endif
 
+            IColor clrText = fClrBlack;
+            IColor clrTextM = ChartRenderer.GetColor(GKColors.Blue);
+            IColor clrTextF = ChartRenderer.GetColor(GKColors.Red);
+            IColor clrSel = null;
+            IColor clrTrackYes = ChartRenderer.GetColor(GKColors.ForestGreen);
+            IColor clrTrackNo = ChartRenderer.GetColor(GKColors.Crimson);
+            IColor clrMourn = fClrBlack;
+            IColor clrMournStitch = null;
+
+            if (fThemeOverride) {
+                ChartThemeProvider.TryGetColor(ThemeElement.TreeLine, out clrLine);
+                ChartThemeProvider.TryGetColor(ThemeElement.TreeLineShadow, out clrDecor);
+                ChartThemeProvider.TryGetColor(ThemeElement.TreeSelection, out clrSel);
+                ChartThemeProvider.TryGetColor(ThemeElement.TreeText, out clrText);
+                ChartThemeProvider.TryGetColor(ThemeElement.TreeTextMale, out clrTextM);
+                ChartThemeProvider.TryGetColor(ThemeElement.TreeTextFemale, out clrTextF);
+                ChartThemeProvider.TryGetColor(ThemeElement.TreeTrackYes, out clrTrackYes);
+                ChartThemeProvider.TryGetColor(ThemeElement.TreeTrackNo, out clrTrackNo);
+                ChartThemeProvider.TryGetColor(ThemeElement.TreeDeceasedMark, out clrMourn);
+                if (!ChartThemeProvider.TryGetColor(ThemeElement.Glow, out clrMournStitch) && clrSel != null) {
+                    clrMournStitch = clrSel;
+                }
+            }
+
             fLineBlack = fRenderer.CreatePen(fClrBlack, 1.0f);
-            fLineSelFemale = fRenderer.CreatePen(GKColors.Red, 2.0f);
-            fLineSelMale = fRenderer.CreatePen(GKColors.Blue, 2.0f);
-            fLineSelUnk = fRenderer.CreatePen(GKColors.Black, 2.0f);
+            fLineSelFemale = fRenderer.CreatePen(clrSel ?? ChartRenderer.GetColor(GKColors.Red), 2.0f);
+            fLineSelMale = fRenderer.CreatePen(clrSel ?? ChartRenderer.GetColor(GKColors.Blue), 2.0f);
+            fLineSelUnk = fRenderer.CreatePen(clrSel ?? fClrBlack, 2.0f);
+
+            if (fThemeOverride) {
+                IColor clrBorder;
+                fLineMaleBorder = fRenderer.CreatePen(ChartThemeProvider.TryGetColor(ThemeElement.TreeMaleBorder, out clrBorder) ? clrBorder : clrLine, 1.0f);
+                fLineFemaleBorder = fRenderer.CreatePen(ChartThemeProvider.TryGetColor(ThemeElement.TreeFemaleBorder, out clrBorder) ? clrBorder : clrLine, 1.0f);
+                fLineUnkBorder = fRenderer.CreatePen(ChartThemeProvider.TryGetColor(ThemeElement.TreeUnkBorder, out clrBorder) ? clrBorder : clrLine, 1.0f);
+                // 2.0f: with PixelOffsetMode.HighQuality a 1px diagonal renders with low
+                // coverage and the ribbon falls apart into sparse dotted lines
+                fMourningPen = fRenderer.CreatePen(clrMourn, 2.0f);
+                fMourningStitchPen = fRenderer.CreatePen(clrMournStitch ?? clrSel ?? fClrBlack, 1.0f);
+            }
 
             fLinePen = fRenderer.CreatePen(clrLine, 1f);
             fLineDecorativePen = fRenderer.CreatePen(clrDecor, 1f);
@@ -1320,14 +1390,12 @@ namespace GKCore.Charts
             fLineDottedPen = fRenderer.CreatePen(clrLine, 1f, DashPattern);
             fLineDottedDecorativePen = fRenderer.CreatePen(clrDecor, 1f, DashPattern);
             fLineDottedSelectedPen = fRenderer.CreatePen(clrLine, 2.4f, DashPattern);
-            fSolidBlack = fRenderer.CreateBrush(fClrBlack);
-            fSolidF = fRenderer.CreateBrush(ChartRenderer.GetColor(GKColors.Red));
-            fSolidM = fRenderer.CreateBrush(ChartRenderer.GetColor(GKColors.Blue));
+            fSolidBlack = fRenderer.CreateBrush(clrText);
+            fSolidF = fRenderer.CreateBrush(clrTextF);
+            fSolidM = fRenderer.CreateBrush(clrTextM);
 
-            var clrGreen = ChartRenderer.GetColor(GKColors.ForestGreen);
-            fLineTMSYPen = fRenderer.CreatePen(clrGreen, 2.4f, DashPattern);
-            var clrCrimson = ChartRenderer.GetColor(GKColors.Crimson);
-            fLineTMSNPen = fRenderer.CreatePen(clrCrimson, 2.4f, DashPattern);
+            fLineTMSYPen = fRenderer.CreatePen(clrTrackYes, 2.4f, DashPattern);
+            fLineTMSNPen = fRenderer.CreatePen(clrTrackNo, 2.4f, DashPattern);
         }
 
         private void DoneGraphics()
@@ -1336,6 +1404,11 @@ namespace GKCore.Charts
             fLineSelFemale?.Dispose();
             fLineSelMale?.Dispose();
             fLineSelUnk?.Dispose();
+            fLineMaleBorder?.Dispose();
+            fLineFemaleBorder?.Dispose();
+            fLineUnkBorder?.Dispose();
+            fMourningPen?.Dispose();
+            fMourningStitchPen?.Dispose();
 
             if (fLinePen != null) fLinePen.Dispose();
             if (fLineDecorativePen != null) fLineDecorativePen.Dispose();
@@ -1481,6 +1554,49 @@ namespace GKCore.Charts
             return result;
         }
 
+        private IPen GetBorderPen(GDMSex sex)
+        {
+            if (!fThemeOverride) return fLineBlack;
+
+            IPen result;
+            switch (sex) {
+                case GDMSex.svMale:
+                    result = fLineMaleBorder ?? fLineBlack;
+                    break;
+
+                case GDMSex.svFemale:
+                    result = fLineFemaleBorder ?? fLineBlack;
+                    break;
+
+                default:
+                    result = fLineUnkBorder ?? fLineBlack;
+                    break;
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Themed mourning mark: a dark diagonal ribbon with brass stitching
+        /// in the upper-left corner of the card (instead of the black backing,
+        /// which is invisible on a dark chart background).
+        /// </summary>
+        private void DrawMourningRibbon(ExtRect rt)
+        {
+            int width = rt.GetWidth();
+            int height = rt.GetHeight();
+            int band = Math.Min(Math.Min(width, height) / 5, 16);
+            if (band < 6) return;
+
+            // the band is built from overlapping parallel diagonals (2px pen over
+            // the 1.4px perpendicular spacing), so it is solid and never leaves the card
+            for (int i = 2; i <= band; i += 2) {
+                fRenderer.DrawLine(fMourningPen, rt.Left, rt.Top + i, rt.Left + i, rt.Top);
+            }
+
+            fRenderer.DrawLine(fMourningStitchPen, rt.Left, rt.Top + band + 2, rt.Left + band + 2, rt.Top);
+            fRenderer.DrawLine(fMourningStitchPen, rt.Left, rt.Top + 1, rt.Left + 1, rt.Top);
+        }
+
         private void DrawPerson(TreeChartPerson person, ChartDrawMode drawMode, bool isSelected)
         {
             try {
@@ -1490,7 +1606,7 @@ namespace GKCore.Charts
 
                 persRt.Offset(fOffsetX, fOffsetY);
 
-                if (person.HasFlag(PersonFlag.pfIsDead) && fOptions.MourningEdges) {
+                if (person.HasFlag(PersonFlag.pfIsDead) && fOptions.MourningEdges && !fThemeOverride) {
                     ExtRect dt;
                     if (fGraphicsMode) {
                         dt = persRt.GetOffset(-2, -2);
@@ -1500,7 +1616,7 @@ namespace GKCore.Charts
                     DrawBorder(null, dt, true, person);
                 }
 
-                var xpen = isSelected ? GetSelectedPen(person.Sex) : fLineBlack;
+                var xpen = isSelected ? GetSelectedPen(person.Sex) : GetBorderPen(person.Sex);
                 DrawBorder(xpen, persRt, false, person);
 
                 ExtRect bordRt = persRt;
@@ -1528,11 +1644,17 @@ namespace GKCore.Charts
                     }
 
                     int rx = persRt.Left + (prtWidth - person.Widths[k]) / 2;
-                    fRenderer.DrawString(person.Lines[k], font, fSolidBlack, rx, ry, fOptions.TextEffect);
+                    // Sunken/Raised effects draw a white offset copy - incompatible with themed cards
+                    TextEffect textEffect = fThemeOverride ? TextEffect.Simple : fOptions.TextEffect;
+                    fRenderer.DrawString(person.Lines[k], font, fSolidBlack, rx, ry, textEffect);
                     ry += lh;
                 }
 
                 DrawCoverGlass(bordRt, person);
+
+                if (fThemeOverride && person.HasFlag(PersonFlag.pfIsDead) && fOptions.MourningEdges) {
+                    DrawMourningRibbon(bordRt);
+                }
 
                 if (fGraphicsMode && fOptions.SignsVisible && !person.Signs.IsEmpty()) {
                     int i = 0;
@@ -1922,6 +2044,8 @@ namespace GKCore.Charts
 
         public void Draw(ChartDrawMode drawMode)
         {
+            fThemeOverride = (drawMode == ChartDrawMode.dmInteractive) && ChartThemeProvider.ChartOverrideEnabled;
+
             fRenderer.SetSmoothing(true);
             fRenderer.SetTranslucent(0.0f);
 

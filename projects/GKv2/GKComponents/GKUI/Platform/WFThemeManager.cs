@@ -10,6 +10,9 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using GKCore;
 using GKUI.Components;
@@ -26,6 +29,15 @@ namespace GKUI.Themes
         static WFThemeManager()
         {
             RegisterControlHandlers();
+        }
+
+        /// <summary>
+        /// Identifier of the current implementation for the optional
+        /// compatibility signature of themes (ThemeFile.Implementations).
+        /// </summary>
+        public override string ImplementationId
+        {
+            get { return "v2"; }
         }
 
         public WFThemeManager()
@@ -189,8 +201,25 @@ namespace GKUI.Themes
 
                 ApplyTheme(view, form, fCurrentTheme);
 
+                ApplyDwmTheme(form);
+
                 form.ResumeLayout(true);
             }
+        }
+
+        private static void ApplyDwmTheme(Form form)
+        {
+            if (GetThemeInt(fCurrentTheme, ThemeElement.DarkTitleBar) != 1) return;
+
+            Color face = GetThemeColor(fCurrentTheme, form.Modal ? ThemeElement.Dialog : ThemeElement.Window);
+            Color text = GetThemeColor(fCurrentTheme, form.Modal ? ThemeElement.DialogText : ThemeElement.WindowText);
+
+            Color border;
+            if (!TryGetThemeColor(fCurrentTheme, ThemeElement.StripBorder, out border)) {
+                border = UIHelper.Darker(face, 0.35f);
+            }
+
+            WFDwm.ApplyThemeChrome(form, true, face, border, text);
         }
 
         public override void ApplyTheme(IThemedView view, object component)
@@ -242,9 +271,25 @@ namespace GKUI.Themes
             return Color.Black;
         }
 
+        private static bool TryGetThemeColor(Theme theme, ThemeElement element, out Color color)
+        {
+            object elemValue;
+            if (theme != null && theme.Elements.TryGetValue(element, out elemValue) && elemValue is Color clrValue) {
+                color = clrValue;
+                return true;
+            }
+            color = Color.Empty;
+            return false;
+        }
+
         public static Color GetThemeColor(ThemeElement element)
         {
             return GetThemeColor(fCurrentTheme, element);
+        }
+
+        public static Color GetThemeColor(ThemeElement element, Color fallback)
+        {
+            return TryGetThemeColor(fCurrentTheme, element, out Color result) ? result : fallback;
         }
 
         private static void ThemeButtonHandler(IThemedView view, Component component, Theme theme)
@@ -258,11 +303,27 @@ namespace GKUI.Themes
                 ctl.FlatAppearance.BorderSize = 1;
             }
 
+            Color faceHot, faceDown;
+            bool hasStates = TryGetThemeColor(theme, ThemeElement.ButtonFaceHot, out faceHot);
+            hasStates |= TryGetThemeColor(theme, ThemeElement.ButtonFaceDown, out faceDown);
+
             var form = ctl.FindForm();
             if (ctl == form.AcceptButton) {
                 ctl.BackColor = GetThemeColor(theme, ThemeElement.AccentButtonFace);
+                if (TryGetThemeColor(theme, ThemeElement.AccentButtonText, out Color accentText)) {
+                    ctl.ForeColor = accentText;
+                }
+                if (TryGetThemeColor(theme, ThemeElement.Glow, out Color glow)) {
+                    ctl.FlatAppearance.BorderColor = glow;
+                    ctl.FlatAppearance.MouseOverBackColor = glow;
+                    ctl.FlatAppearance.MouseDownBackColor = UIHelper.Darker(ctl.BackColor, 0.15f);
+                }
             } else {
                 ctl.BackColor = GetThemeColor(theme, ThemeElement.ButtonFace);
+                if (hasStates) {
+                    ctl.FlatAppearance.MouseOverBackColor = faceHot;
+                    ctl.FlatAppearance.MouseDownBackColor = faceDown;
+                }
             }
         }
 
@@ -349,6 +410,17 @@ namespace GKUI.Themes
             var ctl = (GroupBox)component;
             ctl.BackColor = GetThemeColor(theme, ThemeElement.Control);
             ctl.ForeColor = GetThemeColor(theme, ThemeElement.ControlText);
+
+            Color faceTop, faceBottom, borderColor;
+            bool decorated = TryGetThemeColor(theme, ThemeElement.ControlFaceTop, out faceTop)
+                & TryGetThemeColor(theme, ThemeElement.ControlFaceBottom, out faceBottom)
+                & TryGetThemeColor(theme, ThemeElement.ControlBorder, out borderColor);
+
+            if (decorated && !theme.SysDefault) {
+                ApplyDecor(ctl, new DecorState(faceTop, faceBottom, borderColor, 8, true));
+            } else {
+                ApplyDecor(ctl, null);
+            }
         }
 
         private static void ThemeHyperViewHandler(IThemedView view, Component component, Theme theme)
@@ -368,6 +440,11 @@ namespace GKUI.Themes
             ctl.BackColor = GetThemeColor(theme, ThemeElement.Control);
             ctl.ForeColor = GetThemeColor(theme, ThemeElement.ControlText);
             ctl.BorderStyle = (theme.SysDefault) ? BorderStyle.Fixed3D : BorderStyle.FixedSingle;
+
+            // tree charts re-layout with the theme font and repaint the themed decorations
+            if (ctl is TreeChartBox treeBox) {
+                treeBox.OnThemeChanged();
+            }
 
             ThemeContextMenuStripHandler(view, component, theme);
         }
@@ -423,9 +500,28 @@ namespace GKUI.Themes
                     ctl.Appearance.BackColor = GetThemeColor(theme, ThemeElement.Grid);
                     ctl.Appearance.Header = GetThemeColor(theme, ThemeElement.GridHeader);
                     ctl.Appearance.HeaderText = GetThemeColor(theme, ThemeElement.GridHeaderText);
+
+                    if (TryGetThemeColor(theme, ThemeElement.ControlBorder, out Color headerBorder)) {
+                        ctl.Appearance.HeaderBorder = headerBorder;
+                    } else {
+                        ctl.Appearance.HeaderBorder = SystemColors.ControlDark;
+                    }
+
+                    if (TryGetThemeColor(theme, ThemeElement.GridSelection, out Color gridSel)) {
+                        ctl.Appearance.ItemSelected = gridSel;
+                    } else {
+                        ctl.Appearance.ItemSelected = SystemColors.Highlight;
+                    }
+
+                    if (TryGetThemeColor(theme, ThemeElement.GridSelectionText, out Color gridSelText)) {
+                        ctl.Appearance.ItemSelectedText = gridSelText;
+                    } else {
+                        ctl.Appearance.ItemSelectedText = SystemColors.HighlightText;
+                    }
                 }
 
                 ctl.ResetCache();
+                ctl.InvalidateThemeHeader();
             } else {
                 // standard
                 var ctl = (ListView)component;
@@ -455,6 +551,19 @@ namespace GKUI.Themes
                 var ctl = (Panel)component;
                 ctl.BackColor = GetThemeColor(theme, ThemeElement.Control);
                 ctl.ForeColor = GetThemeColor(theme, ThemeElement.ControlText);
+
+                // gradient decor only for plain panels, not for drawing canvases with their own OnPaint
+                if (!(ctl is ScrollablePanel) && !(ctl is LogChart)) {
+                    Color faceTop, faceBottom;
+                    bool decorated = TryGetThemeColor(theme, ThemeElement.ControlFaceTop, out faceTop)
+                        & TryGetThemeColor(theme, ThemeElement.ControlFaceBottom, out faceBottom);
+
+                    if (decorated && !theme.SysDefault) {
+                        ApplyDecor(ctl, new DecorState(faceTop, faceBottom, Color.Empty, 0, false));
+                    } else {
+                        ApplyDecor(ctl, null);
+                    }
+                }
             }
 
             ThemeContextMenuStripHandler(view, component, theme);
@@ -530,6 +639,10 @@ namespace GKUI.Themes
                     ctl.Appearance.Tab = GetThemeColor(theme, ThemeElement.Tab);
                     ctl.Appearance.TabHighlight = GetThemeColor(theme, ThemeElement.TabHighlight);
                     ctl.Appearance.TabSelected = GetThemeColor(theme, ThemeElement.TabSelected);
+
+                    Color empty = Color.Empty;
+                    ctl.Appearance.TabTextSelected = TryGetThemeColor(theme, ThemeElement.ButtonText, out Color tabText) ? tabText : empty;
+                    ctl.Appearance.TabUnderline = TryGetThemeColor(theme, ThemeElement.Glow, out Color tabUnderline) ? tabUnderline : empty;
                 }
             } else {
                 // standard
@@ -546,6 +659,16 @@ namespace GKUI.Themes
             var ctl = (TabPage)component;
             ctl.BackColor = GetThemeColor(theme, ThemeElement.Control);
             ctl.ForeColor = GetThemeColor(theme, ThemeElement.ControlText);
+
+            Color faceTop, faceBottom;
+            bool decorated = TryGetThemeColor(theme, ThemeElement.ControlFaceTop, out faceTop)
+                & TryGetThemeColor(theme, ThemeElement.ControlFaceBottom, out faceBottom);
+
+            if (decorated && !theme.SysDefault) {
+                ApplyDecor(ctl, new DecorState(faceTop, faceBottom, Color.Empty, 0, false));
+            } else {
+                ApplyDecor(ctl, null);
+            }
         }
 
         private static void ThemeContextMenuStripHandler(IThemedView view, Component component, Theme theme)
@@ -690,6 +813,140 @@ namespace GKUI.Themes
 
         #endregion
 
+        #region Decor painter
+
+        private static readonly ConditionalWeakTable<Control, DecorState> fDecorTable = new ConditionalWeakTable<Control, DecorState>();
+
+        private sealed class DecorState
+        {
+            public readonly Color FaceTop;
+            public readonly Color FaceBottom;
+            public readonly Color BorderColor;
+            public readonly int Radius;
+            public readonly bool GroupBoxMode;
+            public readonly PaintEventHandler Handler;
+
+            public DecorState(Color faceTop, Color faceBottom, Color borderColor, int radius, bool groupBoxMode)
+            {
+                FaceTop = faceTop;
+                FaceBottom = faceBottom;
+                BorderColor = borderColor;
+                Radius = radius;
+                GroupBoxMode = groupBoxMode;
+                Handler = DecorPaintHandler;
+            }
+
+            private static void DecorPaintHandler(object sender, PaintEventArgs e)
+            {
+                var ctl = sender as Control;
+                DecorState state;
+                if (ctl == null || e == null || !fDecorTable.TryGetValue(ctl, out state)) return;
+
+                if (state.GroupBoxMode) {
+                    PaintGroupBox(state, ctl, e.Graphics);
+                } else {
+                    PaintGradient(state, ctl, e.Graphics);
+                }
+            }
+        }
+
+        private static void ApplyDecor(Control ctl, DecorState decor)
+        {
+            if (ctl == null) return;
+
+            DecorState existing;
+            if (fDecorTable.TryGetValue(ctl, out existing)) {
+                ctl.Paint -= existing.Handler;
+                fDecorTable.Remove(ctl);
+            }
+
+            if (decor != null) {
+                fDecorTable.Add(ctl, decor);
+                ctl.Paint += decor.Handler;
+                SetDoubleBuffered(ctl);
+            }
+
+            ctl.Invalidate();
+        }
+
+        private static void SetDoubleBuffered(Control ctl)
+        {
+            try {
+                PropertyInfo prop = typeof(Control).GetProperty("DoubleBuffered",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                if (prop != null) {
+                    prop.SetValue(ctl, true, null);
+                }
+            } catch {
+                // non-critical
+            }
+        }
+
+        private static GraphicsPath CreateRoundedRectPath(Rectangle rt, int radius)
+        {
+            var path = new GraphicsPath();
+            if (radius <= 0) {
+                path.AddRectangle(rt);
+                return path;
+            }
+
+            int d = radius * 2;
+            path.AddArc(rt.X, rt.Y, d, d, 180, 90);
+            path.AddArc(rt.Right - d - 1, rt.Y, d, d, 270, 90);
+            path.AddArc(rt.Right - d - 1, rt.Bottom - d - 1, d, d, 0, 90);
+            path.AddArc(rt.X, rt.Bottom - d - 1, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        private static void PaintGradient(DecorState state, Control ctl, Graphics gfx)
+        {
+            Rectangle rt = ctl.ClientRectangle;
+            if (rt.Width <= 0 || rt.Height <= 0) return;
+
+            using (var brush = new LinearGradientBrush(rt, state.FaceTop, state.FaceBottom, LinearGradientMode.Vertical)) {
+                gfx.FillRectangle(brush, rt);
+            }
+        }
+
+        private static void PaintGroupBox(DecorState state, Control ctl, Graphics gfx)
+        {
+            Rectangle rt = ctl.ClientRectangle;
+            if (rt.Width <= 4 || rt.Height <= 4) return;
+
+            Color parentBack = (ctl.Parent != null) ? ctl.Parent.BackColor : ctl.BackColor;
+
+            // wipe native border and legend
+            using (var brush = new SolidBrush(parentBack)) {
+                gfx.FillRectangle(brush, rt);
+            }
+
+            Rectangle inner = new Rectangle(rt.X + 1, rt.Y + 1, rt.Width - 2, rt.Height - 2);
+
+            using (var path = CreateRoundedRectPath(inner, state.Radius)) {
+                using (var grad = new LinearGradientBrush(rt, state.FaceTop, state.FaceBottom, LinearGradientMode.Vertical)) {
+                    gfx.FillPath(grad, path);
+                }
+                using (var pen = new Pen(state.BorderColor)) {
+                    gfx.DrawPath(pen, path);
+                }
+            }
+
+            // clear the border segment behind the legend, like the native GroupBox
+            Size textSize = TextRenderer.MeasureText(ctl.Text, ctl.Font);
+            int textX = rt.X + 8;
+            int textY = rt.Y + 2;
+            Rectangle gap = new Rectangle(textX - 6, textY - 2, textSize.Width + 12, Math.Min(textSize.Height + 4, 18));
+            using (var brush = new SolidBrush(parentBack)) {
+                gfx.FillRectangle(brush, gap);
+            }
+
+            TextRenderer.DrawText(gfx, ctl.Text, ctl.Font, new Point(textX, textY), ctl.ForeColor, parentBack,
+                TextFormatFlags.Default);
+        }
+
+        #endregion
+
         #region Helpers
 
         private class TSRenderer : ToolStripProfessionalRenderer
@@ -780,6 +1037,26 @@ namespace GKUI.Themes
                     e.ArrowColor = GetThemeColor(ThemeElement.MenuBorder);
                 base.OnRenderArrow(e);
             }
+
+            protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+            {
+                if (e.ToolStrip is ToolStripDropDown) {
+                    base.OnRenderToolStripBorder(e);
+                } else {
+                    // strips: single brass hairline at the bottom edge instead of the full frame
+                    Color lineColor;
+                    if (!fTheme.Elements.TryGetValue(ThemeElement.StripBorder, out object elemValue) || !(elemValue is Color)) {
+                        lineColor = GetThemeColor(ThemeElement.MenuBorder);
+                    } else {
+                        lineColor = (Color)elemValue;
+                    }
+
+                    Rectangle rt = new Rectangle(0, e.ToolStrip.Height - 1, e.ToolStrip.Width, 1);
+                    using (var brush = new SolidBrush(lineColor)) {
+                        e.Graphics.FillRectangle(brush, rt);
+                    }
+                }
+            }
         }
 
         public class TMColors : ProfessionalColorTable
@@ -799,6 +1076,26 @@ namespace GKUI.Themes
                 }
 
                 return Color.Black;
+            }
+
+            private Color GetThemeColor(ThemeElement element, Color fallback)
+            {
+                object elemValue;
+                if (fTheme.Elements.TryGetValue(element, out elemValue) && elemValue is Color) {
+                    return (Color)elemValue;
+                }
+
+                return fallback;
+            }
+
+            private Color GetStripBorder()
+            {
+                return GetThemeColor(ThemeElement.StripBorder, GetThemeColor(ThemeElement.MenuBorder));
+            }
+
+            private Color GetMenuSelected()
+            {
+                return GetThemeColor(ThemeElement.MenuItemSelected, GetThemeColor(ThemeElement.Dropdown));
             }
 
             public override Color ImageMarginGradientBegin
@@ -839,16 +1136,16 @@ namespace GKUI.Themes
 
             public override Color MenuItemSelected
             {
-                get { return GetThemeColor(ThemeElement.MenuItemSelected); }
+                get { return GetMenuSelected(); }
             }
 
             public override Color MenuItemSelectedGradientBegin
             {
-                get { return GetThemeColor(ThemeElement.Dropdown); }
+                get { return GetMenuSelected(); }
             }
             public override Color MenuItemSelectedGradientEnd
             {
-                get { return GetThemeColor(ThemeElement.Dropdown); }
+                get { return GetMenuSelected(); }
             }
 
             public override Color MenuStripGradientBegin
@@ -862,7 +1159,16 @@ namespace GKUI.Themes
 
             public override Color SeparatorDark
             {
-                get { return Color.Red; }
+                get { return GetThemeColor(ThemeElement.MenuBorder); }
+            }
+            public override Color SeparatorLight
+            {
+                get { return GetThemeColor(ThemeElement.MenuBorder); }
+            }
+
+            public override Color ToolStripBorder
+            {
+                get { return GetStripBorder(); }
             }
 
             public override Color ToolStripContentPanelGradientBegin
@@ -899,6 +1205,93 @@ namespace GKUI.Themes
             public override Color StatusStripGradientEnd
             {
                 get { return GetThemeColor(ThemeElement.Strip); }
+            }
+
+            public override Color ToolStripPanelGradientBegin
+            {
+                get { return GetThemeColor(ThemeElement.Strip); }
+            }
+            public override Color ToolStripPanelGradientEnd
+            {
+                get { return GetThemeColor(ThemeElement.Strip); }
+            }
+
+            public override Color GripDark
+            {
+                get { return GetStripBorder(); }
+            }
+            public override Color GripLight
+            {
+                get { return GetThemeColor(ThemeElement.Strip); }
+            }
+
+            public override Color OverflowButtonGradientBegin
+            {
+                get { return GetThemeColor(ThemeElement.Strip); }
+            }
+            public override Color OverflowButtonGradientMiddle
+            {
+                get { return GetThemeColor(ThemeElement.Strip); }
+            }
+            public override Color OverflowButtonGradientEnd
+            {
+                get { return GetStripBorder(); }
+            }
+
+            public override Color ButtonSelectedGradientBegin
+            {
+                get { return GetMenuSelected(); }
+            }
+            public override Color ButtonSelectedGradientMiddle
+            {
+                get { return GetMenuSelected(); }
+            }
+            public override Color ButtonSelectedGradientEnd
+            {
+                get { return GetMenuSelected(); }
+            }
+            public override Color ButtonSelectedHighlight
+            {
+                get { return GetMenuSelected(); }
+            }
+
+            public override Color ButtonPressedGradientBegin
+            {
+                get { return GetMenuSelected(); }
+            }
+            public override Color ButtonPressedGradientMiddle
+            {
+                get { return GetMenuSelected(); }
+            }
+            public override Color ButtonPressedGradientEnd
+            {
+                get { return GetMenuSelected(); }
+            }
+            public override Color ButtonPressedHighlight
+            {
+                get { return GetMenuSelected(); }
+            }
+
+            public override Color ButtonSelectedBorder
+            {
+                get { return GetThemeColor(ThemeElement.MenuBorder); }
+            }
+            public override Color ButtonPressedBorder
+            {
+                get { return GetThemeColor(ThemeElement.MenuBorder); }
+            }
+
+            public override Color CheckBackground
+            {
+                get { return GetMenuSelected(); }
+            }
+            public override Color CheckSelectedBackground
+            {
+                get { return GetMenuSelected(); }
+            }
+            public override Color CheckPressedBackground
+            {
+                get { return GetMenuSelected(); }
             }
         }
 

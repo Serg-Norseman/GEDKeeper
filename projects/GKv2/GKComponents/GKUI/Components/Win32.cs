@@ -99,6 +99,8 @@ namespace GKUI.Components
 
         public static IntPtr GetHeaderControl(ListView list)
         {
+            // LVM_GETHEADER = LVM_FIRST + 31; do not "correct" to +33 -
+            // that is LVM_CREATEDRAGIMAGE, which returns an empty handle
             const int LVM_GETHEADER = 0x1000 + 31;
             return SendMessage(list.Handle, LVM_GETHEADER, IntPtr.Zero, IntPtr.Zero);
         }

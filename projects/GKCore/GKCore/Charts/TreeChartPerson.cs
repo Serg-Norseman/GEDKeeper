@@ -17,6 +17,7 @@ using GKCore.Import;
 using GKCore.Locales;
 using GKCore.Media;
 using GKCore.Options;
+using GKUI.Themes;
 
 namespace GKCore.Charts
 {
@@ -762,6 +763,10 @@ namespace GKCore.Charts
             }
 
             if (fFlags.Contains(PersonFlag.pfIsDup)) {
+                // themed duplicate card color (interactive rendering only)
+                if (fModel.ThemeOverride && ChartThemeProvider.TryGetColor(ThemeElement.TreeDupFace, out IColor dupColor)) {
+                    return dupColor;
+                }
                 return ChartRenderer.GetColor(GKColors.Silver);
             }
 
@@ -770,6 +775,29 @@ namespace GKCore.Charts
             }
 
             bool divorced = fFlags.Contains(PersonFlag.pfDivorced);
+
+            // explicit theme override for interactive screen rendering
+            if (fModel.ThemeOverride) {
+                ThemeElement element;
+                switch (fSex) {
+                    case GDMSex.svMale:
+                        element = divorced ? ThemeElement.TreeUnHusbandFace : ThemeElement.TreeMaleFace;
+                        break;
+
+                    case GDMSex.svFemale:
+                        element = divorced ? ThemeElement.TreeUnWifeFace : ThemeElement.TreeFemaleFace;
+                        break;
+
+                    default:
+                        element = ThemeElement.TreeUnkFace;
+                        break;
+                }
+
+                IColor themedColor;
+                if (ChartThemeProvider.TryGetColor(element, out themedColor)) {
+                    return themedColor;
+                }
+            }
 
             IColor result;
             TreeChartOptions options = fModel.Options;

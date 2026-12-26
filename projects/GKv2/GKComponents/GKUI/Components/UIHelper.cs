@@ -289,17 +289,19 @@ namespace GKUI.Components
             button.Image = ((ImageHandler)themeImage).Handle;
         }
 
-        public static void DrawSortArrow(Graphics gfx, Font ctlFont, Rectangle rt, string arrow)
+        public static void DrawSortArrow(Graphics gfx, Font ctlFont, Rectangle rt, string arrow, Color? color = null)
         {
             using (var fnt = new Font(ctlFont.FontFamily, ctlFont.SizeInPoints * 0.6f, FontStyle.Regular)) {
                 float aw = gfx.MeasureString(arrow, fnt).Width;
                 float x = rt.Left + (rt.Width - aw) / 2.0f;
                 gfx.TextRenderingHint = TextRenderingHint.AntiAlias;
-                gfx.DrawString(arrow, fnt, Brushes.Black, x, rt.Top);
+                using (var brush = new SolidBrush(color ?? Color.Black)) {
+                    gfx.DrawString(arrow, fnt, brush, x, rt.Top);
+                }
             }
         }
 
-        public static void DrawHeaderBackground(Graphics g, Color backColor, Rectangle bounds, bool classic3d = false)
+        public static void DrawHeaderBackground(Graphics g, Color backColor, Rectangle bounds, bool classic3d = false, Color? borderColor = null)
         {
             using (Brush brush = new SolidBrush(backColor)) {
                 g.FillRectangle(brush, bounds);
@@ -319,7 +321,13 @@ namespace GKUI.Components
             } else {
                 rect.Width--;
                 rect.Height--;
-                g.DrawLine(SystemPens.ControlDark, rect.Right, rect.Y + 1, rect.Right, rect.Bottom - 1);
+                if (borderColor.HasValue) {
+                    using (var pen = new Pen(borderColor.Value)) {
+                        g.DrawLine(pen, rect.Right, rect.Y + 1, rect.Right, rect.Bottom - 1);
+                    }
+                } else {
+                    g.DrawLine(SystemPens.ControlDark, rect.Right, rect.Y + 1, rect.Right, rect.Bottom - 1);
+                }
             }
         }
 

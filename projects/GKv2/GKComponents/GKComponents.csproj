@@ -176,6 +176,7 @@
     <Compile Include="GKUI\Platform\WFStdDialogs.cs" />
     <Compile Include="GKUI\Platform\WFUITimer.cs" />
     <Compile Include="GKUI\Platform\WFThemeManager.cs" />
+    <Compile Include="GKUI\Platform\WFDwm.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\GKCore\GKCore.csproj">
