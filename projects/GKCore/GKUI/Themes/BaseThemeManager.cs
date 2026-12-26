@@ -185,6 +185,59 @@ namespace GKUI.Themes
 
                 ThemeElementType.Color, // ThemeElement.Highlight
                 ThemeElementType.Color, // ThemeElement.HighlightText
+
+                ThemeElementType.Color, // ThemeElement.ButtonFaceTop
+                ThemeElementType.Color, // ThemeElement.ButtonFaceBottom
+                ThemeElementType.Color, // ThemeElement.ButtonFaceHot
+                ThemeElementType.Color, // ThemeElement.ButtonFaceDown
+                ThemeElementType.Color, // ThemeElement.AccentButtonText
+                ThemeElementType.Color, // ThemeElement.AccentText
+
+                ThemeElementType.Color, // ThemeElement.ControlFaceTop
+                ThemeElementType.Color, // ThemeElement.ControlFaceBottom
+                ThemeElementType.Color, // ThemeElement.ControlBorder
+
+                ThemeElementType.Color, // ThemeElement.StripBorder
+                ThemeElementType.Color, // ThemeElement.Glow
+
+                ThemeElementType.Color, // ThemeElement.GridSelection
+                ThemeElementType.Color, // ThemeElement.GridSelectionText
+
+                ThemeElementType.Integer, // ThemeElement.DarkTitleBar
+
+                ThemeElementType.Integer, // ThemeElement.TreeColorsOverride
+
+                ThemeElementType.Color, // ThemeElement.TreeBackground
+                ThemeElementType.Color, // ThemeElement.TreeLine
+                ThemeElementType.Color, // ThemeElement.TreeLineShadow
+                ThemeElementType.Color, // ThemeElement.TreeSelection
+
+                ThemeElementType.Color, // ThemeElement.TreeMaleFace
+                ThemeElementType.Color, // ThemeElement.TreeMaleBorder
+                ThemeElementType.Color, // ThemeElement.TreeFemaleFace
+                ThemeElementType.Color, // ThemeElement.TreeFemaleBorder
+                ThemeElementType.Color, // ThemeElement.TreeUnkFace
+                ThemeElementType.Color, // ThemeElement.TreeUnkBorder
+                ThemeElementType.Color, // ThemeElement.TreeUnHusbandFace
+                ThemeElementType.Color, // ThemeElement.TreeUnWifeFace
+
+                ThemeElementType.Color, // ThemeElement.TreeText
+                ThemeElementType.Color, // ThemeElement.TreeTextMale
+                ThemeElementType.Color, // ThemeElement.TreeTextFemale
+                ThemeElementType.Color, // ThemeElement.TreeTrackYes
+                ThemeElementType.Color, // ThemeElement.TreeTrackNo
+                ThemeElementType.Color, // ThemeElement.TreeDeceasedMark
+                ThemeElementType.Color, // ThemeElement.TreeDupFace
+
+                ThemeElementType.String, // ThemeElement.TreeFont
+                ThemeElementType.Float,  // ThemeElement.TreeFontSize
+
+                ThemeElementType.Color, // ThemeElement.CircleBackground
+                ThemeElementType.Color, // ThemeElement.CircleLine
+                ThemeElementType.Color, // ThemeElement.CircleText
+                ThemeElementType.Color, // ThemeElement.CircleSegmentA
+                ThemeElementType.Color, // ThemeElement.CircleSegmentB
+                ThemeElementType.Color, // ThemeElement.CircleGroup
             };
         }
 
@@ -249,10 +302,42 @@ namespace GKUI.Themes
                     themeElements.Add(telem, tcVal);
                 }
 
+                if (!IsThemeCompatible(themeFile.Implementations)) {
+                    // skip silently: a theme incompatible with the current
+                    // implementation must not appear anywhere in the program
+                    return;
+                }
+
                 RegisterTheme(themeFile.Name, themeElements, false);
             } catch (Exception ex) {
                 Logger.WriteError("ThemeManager.Load()", ex);
             }
+        }
+
+        /// <summary>
+        /// Identifier of the current implementation ("v2", "v3", "vX"), used
+        /// by the optional compatibility signature of themes
+        /// (ThemeFile.Implementations); empty means no signature checking.
+        /// </summary>
+        public virtual string ImplementationId
+        {
+            get { return string.Empty; }
+        }
+
+        private bool IsThemeCompatible(string implementations)
+        {
+            if (string.IsNullOrWhiteSpace(implementations)) return true;
+
+            string implId = ImplementationId;
+            if (string.IsNullOrEmpty(implId)) return true;
+
+            string[] tokens = implementations.Split(',');
+            for (int i = 0; i < tokens.Length; i++) {
+                if (string.Equals(tokens[i].Trim(), implId, StringComparison.OrdinalIgnoreCase)) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         protected abstract object PreProcessElement(object telVal, ThemeElementType telType);

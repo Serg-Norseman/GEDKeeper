@@ -1,0 +1,302 @@
+---
+Name: Арканная латунь
+Implementations: "v2"
+Elements:
+  - Element: Font
+    Value: "Georgia"
+  - Element: FontSize
+    Value: "9"
+  - Element: Editor
+    Value: "#0C0F16"
+  - Element: EditorText
+    Value: "#D6CDBD"
+  - Element: Control
+    Value: "#171B26"
+  - Element: ControlText
+    Value: "#C9C2B4"
+  - Element: Window
+    Value: "#10131C"
+  - Element: WindowText
+    Value: "#C9C2B4"
+  - Element: Dialog
+    Value: "#10131C"
+  - Element: DialogText
+    Value: "#C9C2B4"
+  - Element: ButtonFaceTop
+    Value: "#262C38"
+  - Element: ButtonFaceBottom
+    Value: "#181C25"
+  - Element: ButtonFaceHot
+    Value: "#3A3424"
+  - Element: ButtonFaceDown
+    Value: "#14181F"
+  - Element: ButtonFace
+    Value: "#1F242E"
+  - Element: AccentButtonFace
+    Value: "#9A7328"
+  - Element: AccentButtonText
+    Value: "#14110A"
+  - Element: AccentText
+    Value: "#D9BA6E"
+  - Element: ButtonBorder
+    Value: "#8A6A33"
+  - Element: ButtonText
+    Value: "#D9BA6E"
+  - Element: Strip
+    Value: "#0D1017"
+  - Element: StripBorder
+    Value: "#5C4823"
+  - Element: Dropdown
+    Value: "#12151D"
+  - Element: MenuBorder
+    Value: "#6E5728"
+  - Element: MenuItemSelected
+    Value: "#3D3119"
+  - Element: Link
+    Value: "#E0A458"
+  - Element: Grid
+    Value: "#0F131B"
+  - Element: GridHeader
+    Value: "#161A24"
+  - Element: GridHeaderText
+    Value: "#D0AA5E"
+  - Element: GridText
+    Value: "#C6BFAF"
+  - Element: GridSelection
+    Value: "#C89B4B"
+  - Element: GridSelectionText
+    Value: "#14110A"
+  - Element: Tab
+    Value: "#141823"
+  - Element: TabHighlight
+    Value: "#232A3A"
+  - Element: TabSelected
+    Value: "#1B202C"
+  - Element: ControlFaceTop
+    Value: "#1C212D"
+  - Element: ControlFaceBottom
+    Value: "#12151E"
+  - Element: ControlBorder
+    Value: "#6E5728"
+  - Element: Glow
+    Value: "#D98E3B"
+  - Element: Highlight
+    Value: "#C89B4B"
+  - Element: HighlightText
+    Value: "#14110A"
+  - Element: HighlightReadabilityRows
+    Value: "#171B26"
+  - Element: HighlightUnparentedIndi
+    Value: "#5A2B1C"
+  - Element: HighlightUnmarriedIndi
+    Value: "#4E4420"
+  - Element: HighlightInaccessibleFiles
+    Value: "#5A2B1C"
+  - Element: ToolItemsImageSize
+    Value: "24"
+  - Element: DarkTitleBar
+    Value: "1"
+  - Element: TreeColorsOverride
+    Value: "1"
+  - Element: TreeBackground
+    Value: "#0E121B"
+  - Element: TreeLine
+    Value: "#6E5728"
+  - Element: TreeLineShadow
+    Value: "#2A2214"
+  - Element: TreeSelection
+    Value: "#D98E3B"
+  - Element: TreeMaleFace
+    Value: "#1F2735"
+  - Element: TreeMaleBorder
+    Value: "#7A5F2E"
+  - Element: TreeFemaleFace
+    Value: "#32212B"
+  - Element: TreeFemaleBorder
+    Value: "#8A5A30"
+  - Element: TreeUnkFace
+    Value: "#1C212D"
+  - Element: TreeUnkBorder
+    Value: "#6E5728"
+  - Element: TreeUnHusbandFace
+    Value: "#272F3F"
+  - Element: TreeUnWifeFace
+    Value: "#3A2733"
+  - Element: TreeText
+    Value: "#D6CDBD"
+  - Element: TreeTextMale
+    Value: "#D9A85E"
+  - Element: TreeTextFemale
+    Value: "#C98A5E"
+  - Element: TreeTrackYes
+    Value: "#7A9A5A"
+  - Element: TreeTrackNo
+    Value: "#A85A4A"
+  - Element: TreeDeceasedMark
+    Value: "#0D0D0F"
+  - Element: TreeDupFace
+    Value: "#4A4438"
+  - Element: TreeFont
+    Value: "Georgia"
+  - Element: TreeFontSize
+    Value: "9"
+  - Element: CircleBackground
+    Value: "#10131C"
+  - Element: CircleLine
+    Value: "#6E5728"
+  - Element: CircleText
+    Value: "#D6CDBD"
+  - Element: CircleSegmentA
+    Value: "#8A6A33"
+  - Element: CircleSegmentB
+    Value: "#3A2E18"
+  - Element: CircleGroup
+    Value: "#4A3D22"
+  - Element: Glyph_FileNew
+    Value: "ArcaneBrass/FileNew.png"
+  - Element: Glyph_FileLoad
+    Value: "ArcaneBrass/FileLoad.png"
+  - Element: Glyph_FileSave
+    Value: "ArcaneBrass/FileSave.png"
+  - Element: Glyph_FileProperties
+    Value: "ArcaneBrass/FileProperties.png"
+  - Element: Glyph_Export
+    Value: "ArcaneBrass/Export.png"
+  - Element: Glyph_ExportTable
+    Value: "ArcaneBrass/ExportTable.png"
+  - Element: Glyph_Exit
+    Value: "ArcaneBrass/Cancel.png"
+  - Element: Glyph_RecordAdd
+    Value: "ArcaneBrass/RecordAdd.png"
+  - Element: Glyph_RecordEdit
+    Value: "ArcaneBrass/RecordEdit.png"
+  - Element: Glyph_RecordDelete
+    Value: "ArcaneBrass/RecordDelete.png"
+  - Element: Glyph_Search
+    Value: "ArcaneBrass/Search.png"
+  - Element: Glyph_Filter
+    Value: "ArcaneBrass/Filter.png"
+  - Element: Glyph_TreeAncestors
+    Value: "ArcaneBrass/TreeAncestors.png"
+  - Element: Glyph_TreeDescendants
+    Value: "ArcaneBrass/TreeDescendants.png"
+  - Element: Glyph_TreeBoth
+    Value: "ArcaneBrass/TreeBoth.png"
+  - Element: Glyph_Pedigree
+    Value: "ArcaneBrass/Pedigree.png"
+  - Element: Glyph_Maps
+    Value: "ArcaneBrass/Maps.png"
+  - Element: Glyph_Stats
+    Value: "ArcaneBrass/Stats.png"
+  - Element: Glyph_Organizer
+    Value: "ArcaneBrass/Organizer.png"
+  - Element: Glyph_Slideshow
+    Value: "ArcaneBrass/Slideshow.png"
+  - Element: Glyph_Settings
+    Value: "ArcaneBrass/Settings.png"
+  - Element: Glyph_Help
+    Value: "ArcaneBrass/Help.png"
+  - Element: Glyph_About
+    Value: "ArcaneBrass/About.png"
+  - Element: Glyph_Prev
+    Value: "ArcaneBrass/Prev.png"
+  - Element: Glyph_Next
+    Value: "ArcaneBrass/Next.png"
+  - Element: Glyph_SendMail
+    Value: "ArcaneBrass/SendMail.png"
+  - Element: Glyph_PartialView
+    Value: "ArcaneBrass/PartialView.png"
+  - Element: Glyph_Accept
+    Value: "ArcaneBrass/Accept.png"
+  - Element: Glyph_Cancel
+    Value: "ArcaneBrass/Cancel.png"
+  - Element: Glyph_ItemAdd
+    Value: "ArcaneBrass/RecordAdd.png"
+  - Element: Glyph_ItemEdit
+    Value: "ArcaneBrass/RecordEdit.png"
+  - Element: Glyph_ItemDelete
+    Value: "ArcaneBrass/RecordDelete.png"
+  - Element: Glyph_LinkJump
+    Value: "ArcaneBrass/LinkJump.png"
+  - Element: Glyph_MoveUp
+    Value: "ArcaneBrass/MoveUp.png"
+  - Element: Glyph_MoveDown
+    Value: "ArcaneBrass/MoveDown.png"
+  - Element: Glyph_Copy
+    Value: "ArcaneBrass/Copy.png"
+  - Element: Glyph_Cut
+    Value: "ArcaneBrass/Cut.png"
+  - Element: Glyph_Paste
+    Value: "ArcaneBrass/Paste.png"
+  - Element: Glyph_ImageSave
+    Value: "ArcaneBrass/ImageSave.png"
+  - Element: Glyph_DocPrint
+    Value: "ArcaneBrass/DocPrint.png"
+  - Element: Glyph_DocPreview
+    Value: "ArcaneBrass/DocPreview.png"
+  - Element: Glyph_Start
+    Value: "ArcaneBrass/Start.png"
+  - Element: Glyph_Stop
+    Value: "ArcaneBrass/Stop.png"
+  - Element: Glyph_Undo
+    Value: "ArcaneBrass/Undo.png"
+  - Element: Glyph_Redo
+    Value: "ArcaneBrass/Redo.png"
+  - Element: Glyph_Attach
+    Value: "ArcaneBrass/Attach.png"
+  - Element: Glyph_Detach
+    Value: "ArcaneBrass/Detach.png"
+  - Element: Glyph_SizeToFit
+    Value: "ArcaneBrass/SizeToFit.png"
+  - Element: Glyph_ZoomIn
+    Value: "ArcaneBrass/ZoomIn.png"
+  - Element: Glyph_ZoomOut
+    Value: "ArcaneBrass/ZoomOut.png"
+  - Element: Glyph_SetPortrait
+    Value: "ArcaneBrass/SetPortrait.png"
+  - Element: Glyph_CopyName
+    Value: "ArcaneBrass/CopyName.png"
+  - Element: Glyph_GenderFemale
+    Value: "ArcaneBrass/GenderFemale.png"
+  - Element: Glyph_GenderMale
+    Value: "ArcaneBrass/GenderMale.png"
+  - Element: Glyph_Info
+    Value: "ArcaneBrass/Info.png"
+  - Element: Glyph_Bookmark
+    Value: "ArcaneBrass/Bookmark.png"
+  - Element: Glyph_Expand
+    Value: "ArcaneBrass/Expand.png"
+  - Element: Glyph_Expand2
+    Value: "ArcaneBrass/Expand2.png"
+  - Element: Glyph_ShieldNone
+    Value: "ArcaneBrass/ShieldNone.png"
+  - Element: Glyph_ShieldMid
+    Value: "ArcaneBrass/ShieldMid.png"
+  - Element: Glyph_ShieldMax
+    Value: "ArcaneBrass/ShieldMax.png"
+  - Element: Glyph_GEDNew
+    Value: "ArcaneBrass/GEDNew.png"
+  - Element: Glyph_GEDLoad
+    Value: "ArcaneBrass/GEDLoad.png"
+  - Element: Glyph_GEDSave
+    Value: "ArcaneBrass/GEDSave.png"
+  - Element: Glyph_CircleAncestors
+    Value: "ArcaneBrass/CircleAncestors.png"
+  - Element: Glyph_CircleDescendants
+    Value: "ArcaneBrass/CircleDescendants.png"
+  - Element: Glyph_Scripts
+    Value: "ArcaneBrass/Scripts.png"
+  - Element: Glyph_FindAndReplace
+    Value: "ArcaneBrass/FindAndReplace.png"
+  - Element: Glyph_View
+    Value: "ArcaneBrass/View.png"
+  - Element: Glyph_Tools
+    Value: "ArcaneBrass/Tools.png"
+  - Element: Glyph_Calculator
+    Value: "ArcaneBrass/Calculator.png"
+  - Element: Glyph_Calendar
+    Value: "ArcaneBrass/Calendar.png"
+  - Element: Glyph_SlideExpand
+    Value: "ArcaneBrass/SlideExpand.png"
+  - Element: Glyph_SlideCollapse
+    Value: "ArcaneBrass/SlideCollapse.png"

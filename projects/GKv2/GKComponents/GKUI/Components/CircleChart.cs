@@ -15,8 +15,10 @@ using GDModel;
 using GKCore;
 using GKCore.Charts;
 using GKCore.Design;
+using GKCore.Design.Graphics;
 using GKCore.Options;
 using GKUI.Platform;
+using GKUI.Themes;
 
 namespace GKUI.Components
 {
@@ -424,9 +426,19 @@ namespace GKUI.Components
         {
             fRenderer.SetSmoothing(true);
 
+            // theme override for interactive screen rendering only
+            fModel.BeginRenderPass((target == RenderTarget.Screen) && ChartThemeProvider.ChartOverrideEnabled);
+
             PointF center = GetCenter(target);
 
             var backColor = fModel.Options.BrushColor[9];
+            if (fModel.ThemeOverride) {
+                IColor themedBack;
+                if (ChartThemeProvider.TryGetColor(ThemeElement.CircleBackground, out themedBack)) {
+                    backColor = themedBack;
+                }
+            }
+
             if (target == RenderTarget.Screen) {
                 fRenderer.DrawRectangle(null, backColor, 0, 0, Width, Height);
             } else if (target == RenderTarget.Printer) {

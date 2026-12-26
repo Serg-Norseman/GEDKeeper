@@ -356,6 +356,15 @@ namespace GKUI.Components
                                 IColor backColor = opts.BackgroundColor;
                                 if (backColor.ToArgb() == GKColors.BlackA)
                                     backColor = UIHelper.ConvertColor(WFThemeManager.GetThemeColor(ThemeElement.Control));
+
+                                // theme override for interactive screen rendering only
+                                if (target == RenderTarget.Screen && ChartThemeProvider.ChartOverrideEnabled) {
+                                    IColor themedBack;
+                                    if (ChartThemeProvider.TryGetColor(ThemeElement.TreeBackground, out themedBack)) {
+                                        backColor = themedBack;
+                                    }
+                                }
+
                                 fRenderer.DrawRectangle(null, backColor, 0, 0, width, height);
                             }
                         }
@@ -405,6 +414,17 @@ namespace GKUI.Components
 
             var imageSize = GetImageSize();
             SetImageSize(imageSize, noRedraw);
+        }
+
+        /// <summary>
+        /// Notification from the theme engine: switch on/off the themed
+        /// decorations (colors and font) of the interactive chart.
+        /// </summary>
+        public void OnThemeChanged()
+        {
+            fModel.UseThemeFont = ChartThemeProvider.ChartOverrideEnabled;
+            RecalcChart(true);
+            InvalidateContent();
         }
 
         public void ToggleCollapse(TreeChartPerson person)

@@ -7,11 +7,14 @@
  */
 
 using System;
+using Eto.Drawing;
 using Eto.Forms;
 using Eto.Serialization.Xaml;
 using GKCore;
 using GKCore.Controllers;
 using GKCore.Design.Views;
+using GKUI.Platform;
+using GKUI.Themes;
 
 namespace GKUI.Forms
 {
@@ -45,6 +48,14 @@ namespace GKUI.Forms
         {
             base.ApplyTheme();
             fController.ApplyTheme();
+
+            // the accent headings: the theme defines AccentText, otherwise
+            // the labels keep their current colors (old themes are untouched)
+            Color accent = EtoThemeManager.GetThemeColor(ThemeElement.AccentText, Colors.Transparent);
+            if (accent.A > 0) {
+                lblVersion.TextColor = accent;
+                lblCopyright.TextColor = accent;
+            }
         }
 
         private void LabelMail_Click(object sender, EventArgs e)

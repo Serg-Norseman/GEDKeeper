@@ -363,6 +363,14 @@ namespace GKUI.Components
                                 if (backInt == GKColors.BlackA)
                                     backColor = UIHelper.ConvertColor(EtoThemeManager.GetThemeColor(ThemeElement.Control));
 
+                                // theme override for interactive screen rendering only
+                                if (target == RenderTarget.Screen && ChartThemeProvider.ChartOverrideEnabled) {
+                                    IColor themedBack;
+                                    if (ChartThemeProvider.TryGetColor(ThemeElement.TreeBackground, out themedBack)) {
+                                        backColor = themedBack;
+                                    }
+                                }
+
                                 // FIXME: some weird stuff in Linux
                                 backInt = backColor.ToArgb();
                                 if (backInt == GKColors.BlackA)
@@ -416,6 +424,17 @@ namespace GKUI.Components
 
             var imageSize = GetImageSize();
             SetImageSize(imageSize, noRedraw);
+        }
+
+        /// <summary>
+        /// Notification from the theme engine: switch on/off the themed
+        /// decorations (colors and font) of the interactive chart.
+        /// </summary>
+        public void OnThemeChanged()
+        {
+            fModel.UseThemeFont = ChartThemeProvider.ChartOverrideEnabled;
+            RecalcChart(true);
+            InvalidateContent();
         }
 
         public void ToggleCollapse(TreeChartPerson person)

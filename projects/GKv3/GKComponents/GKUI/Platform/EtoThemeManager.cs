@@ -30,6 +30,15 @@ namespace GKUI.Themes
             RegisterControlHandlers();
         }
 
+        /// <summary>
+        /// Identifier of the current implementation for the optional
+        /// compatibility signature of themes (ThemeFile.Implementations).
+        /// </summary>
+        public override string ImplementationId
+        {
+            get { return "v3"; }
+        }
+
         public EtoThemeManager()
         {
             RegisterTheme(DefaultThemeName, new ThemeElementsDictionary() {
@@ -267,9 +276,25 @@ namespace GKUI.Themes
             return Colors.Black;
         }
 
+        private static bool TryGetThemeColor(Theme theme, ThemeElement element, out Color color)
+        {
+            object elemValue;
+            if (theme != null && theme.Elements.TryGetValue(element, out elemValue) && elemValue is Color clrValue) {
+                color = clrValue;
+                return true;
+            }
+            color = default(Color);
+            return false;
+        }
+
         public static Color GetThemeColor(ThemeElement element)
         {
             return GetThemeColor(fCurrentTheme, element);
+        }
+
+        public static Color GetThemeColor(ThemeElement element, Color fallback)
+        {
+            return TryGetThemeColor(fCurrentTheme, element, out Color result) ? result : fallback;
         }
 
         private static void ThemeFormHandler(IThemedView view, IDisposable component, Theme theme)
@@ -406,6 +431,11 @@ namespace GKUI.Themes
             if (fCachedFont != null) ctl.Font = fCachedFont;
             ctl.BackgroundColor = GetThemeColor(theme, ThemeElement.Control);
             ctl.TextColor = GetThemeColor(theme, ThemeElement.ControlText);
+
+            // tree charts re-layout with the theme font and repaint the themed decorations
+            if (ctl is TreeChartBox treeBox) {
+                treeBox.OnThemeChanged();
+            }
 
             ThemeContextMenuHostHandler(view, component, theme);
         }

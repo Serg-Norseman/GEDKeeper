@@ -243,6 +243,21 @@ namespace GKUI.Components
                 }
 
                 pen.Dispose();
+
+                // amber accent underline for the selected tab
+                if (!fAppearance.TabUnderline.IsEmpty) {
+                    using (var pen2 = new Pen(fAppearance.TabUnderline, 2f)) {
+                        switch (Alignment) {
+                            case TabAlignment.Top:
+                                g.DrawLine(pen2, tabRect.Left + 2, tabRect.Bottom - 1, tabRect.Right - 2, tabRect.Bottom - 1);
+                                break;
+
+                            case TabAlignment.Bottom:
+                                g.DrawLine(pen2, tabRect.Left + 2, tabRect.Top + 1, tabRect.Right - 2, tabRect.Top + 1);
+                                break;
+                        }
+                    }
+                }
             }
 
             // draw tab's icon
@@ -270,7 +285,12 @@ namespace GKUI.Components
             stringFormat.Alignment = StringAlignment.Center;
             stringFormat.LineAlignment = StringAlignment.Center;
 
-            br = new SolidBrush(tabPage.ForeColor);
+            Color tabTextColor = tabPage.ForeColor;
+            if (selected && !fAppearance.TabTextSelected.IsEmpty) {
+                tabTextColor = fAppearance.TabTextSelected;
+            }
+
+            br = new SolidBrush(tabTextColor);
 
             g.DrawString(tabPage.Text, Font, br, tabTextArea, stringFormat);
 
@@ -321,11 +341,11 @@ namespace GKUI.Components
             Rectangle r0 = new Rectangle();
             Win32.GetClientRect(scUpDown.Handle, ref r0);
 
-            Brush br = new SolidBrush(SystemColors.Control);
+            Brush br = new SolidBrush(fAppearance.BackColor);
             g.FillRectangle(br, r0);
             br.Dispose();
 
-            Pen border = new Pen(SystemColors.ControlDark);
+            Pen border = new Pen(fAppearance.TabBorder);
             Rectangle rborder = r0;
             rborder.Inflate(-1, -1);
             g.DrawRectangle(border, rborder);
@@ -532,6 +552,8 @@ namespace GKUI.Components
         private Color fTabBorder;
         private Color fTabHighlight;
         private Color fTabSelected;
+        private Color fTabTextSelected;
+        private Color fTabUnderline;
 
         public Color BackColor
         {
@@ -598,6 +620,32 @@ namespace GKUI.Components
             }
         }
 
+        public Color TabTextSelected
+        {
+            get {
+                return fTabTextSelected;
+            }
+            set {
+                if (fTabTextSelected != value) {
+                    fTabTextSelected = value;
+                    fOwner.Invalidate();
+                }
+            }
+        }
+
+        public Color TabUnderline
+        {
+            get {
+                return fTabUnderline;
+            }
+            set {
+                if (fTabUnderline != value) {
+                    fTabUnderline = value;
+                    fOwner.Invalidate();
+                }
+            }
+        }
+
         public TabControlAppearance(TabControl owner)
         {
             fOwner = owner;
@@ -611,6 +659,8 @@ namespace GKUI.Components
             fTabBorder = SystemColors.ControlDark;
             fTabHighlight = Color.FromArgb(216, 234, 249);
             fTabSelected = SystemColors.ButtonHighlight;
+            fTabTextSelected = Color.Empty;
+            fTabUnderline = Color.Empty;
 
             if (invalidate)
                 fOwner.Invalidate();

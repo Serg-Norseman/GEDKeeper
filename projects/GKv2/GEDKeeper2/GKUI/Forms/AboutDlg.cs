@@ -7,10 +7,13 @@
  */
 
 using System;
+using System.Drawing;
 using System.Windows.Forms;
 using GKCore;
 using GKCore.Controllers;
 using GKCore.Design.Views;
+using GKUI.Platform;
+using GKUI.Themes;
 
 namespace GKUI.Forms
 {
@@ -30,6 +33,15 @@ namespace GKUI.Forms
         {
             base.ApplyTheme();
             fController.ApplyTheme();
+
+            // the accent headings: the theme defines AccentText, otherwise
+            // the labels keep their current colors (old themes are untouched)
+            Color accent = WFThemeManager.GetThemeColor(ThemeElement.AccentText, Color.Empty);
+            if (!accent.IsEmpty) {
+                lblProduct.ForeColor = accent;
+                lblVersion.ForeColor = accent;
+                lblCopyright.ForeColor = accent;
+            }
         }
 
         private void LabelMail_Click(object sender, EventArgs e)

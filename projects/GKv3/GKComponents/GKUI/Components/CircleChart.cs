@@ -14,8 +14,10 @@ using GDModel;
 using GKCore;
 using GKCore.Charts;
 using GKCore.Design;
+using GKCore.Design.Graphics;
 using GKCore.Options;
 using GKUI.Platform;
+using GKUI.Themes;
 
 namespace GKUI.Components
 {
@@ -425,9 +427,19 @@ namespace GKUI.Components
         /// <param name="forciblyCentered"></param>
         public override void RenderImage(RenderTarget target, bool forciblyCentered = false)
         {
+            // theme override for interactive screen rendering only
+            fModel.BeginRenderPass((target == RenderTarget.Screen) && ChartThemeProvider.ChartOverrideEnabled);
+
             PointF center = GetCenter(target);
 
             var backColor = fModel.Options.BrushColor[9];
+            if (fModel.ThemeOverride) {
+                IColor themedBack;
+                if (ChartThemeProvider.TryGetColor(ThemeElement.CircleBackground, out themedBack)) {
+                    backColor = themedBack;
+                }
+            }
+
             if (target == RenderTarget.Screen) {
                 var rect = CanvasRectangle;
                 fRenderer.DrawRectangle(null, backColor, 0, 0, rect.Width, rect.Height);

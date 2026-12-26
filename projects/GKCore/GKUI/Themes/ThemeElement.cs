@@ -157,6 +157,62 @@ namespace GKUI.Themes
 
         Highlight,
         HighlightText,
+
+        // Extended decoration elements (opt-in per theme; WF engine only)
+        ButtonFaceTop,
+        ButtonFaceBottom,
+        ButtonFaceHot,
+        ButtonFaceDown,
+        AccentButtonText,
+        AccentText,
+
+        ControlFaceTop,
+        ControlFaceBottom,
+        ControlBorder,
+
+        StripBorder,
+        Glow,
+
+        GridSelection,
+        GridSelectionText,
+
+        DarkTitleBar,
+
+        // Chart decorations overrides (opt-in via TreeColorsOverride;
+        // WF engine, interactive screen rendering only)
+        TreeColorsOverride,     // Integer 0/1
+
+        TreeBackground,
+        TreeLine,
+        TreeLineShadow,
+        TreeSelection,
+
+        TreeMaleFace,
+        TreeMaleBorder,
+        TreeFemaleFace,
+        TreeFemaleBorder,
+        TreeUnkFace,
+        TreeUnkBorder,
+        TreeUnHusbandFace,
+        TreeUnWifeFace,
+
+        TreeText,
+        TreeTextMale,
+        TreeTextFemale,
+        TreeTrackYes,
+        TreeTrackNo,
+        TreeDeceasedMark,
+        TreeDupFace,
+
+        TreeFont,               // String
+        TreeFontSize,           // Float
+
+        CircleBackground,
+        CircleLine,
+        CircleText,
+        CircleSegmentA,
+        CircleSegmentB,
+        CircleGroup,
     }
 
 
