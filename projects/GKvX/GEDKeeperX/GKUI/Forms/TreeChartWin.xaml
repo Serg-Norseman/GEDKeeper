@@ -10,11 +10,11 @@
     x:TypeArguments="mvp:ITreeChartWin, contr:TreeChartWinController">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem x:Name="tbImageSave" Order="Primary" Priority="0" IconImageSource="{plat:ImageResourceExt Resources.btn_save_image.gif}" Clicked="tbImageSave_Click" />
-        <ToolbarItem x:Name="tbFilter" Order="Primary" Priority="1" IconImageSource="{plat:ImageResourceExt Resources.btn_filter.gif}" Clicked="ToolBar1_ButtonClick" />
-        <ToolbarItem x:Name="tbPrev" Order="Primary" Priority="2" IconImageSource="{plat:ImageResourceExt Resources.btn_left.gif}" Clicked="ToolBar1_ButtonClick" />
-        <ToolbarItem x:Name="tbNext" Order="Primary" Priority="3" IconImageSource="{plat:ImageResourceExt Resources.btn_right.gif}" Clicked="ToolBar1_ButtonClick" />
-        <ToolbarItem x:Name="tbOptions" Order="Primary" Priority="4" IconImageSource="{plat:ImageResourceExt Resources.btn_tools.gif}" Clicked="tbOptions_Click" />
+        <ToolbarItem x:Name="tbImageSave" Order="Primary" Priority="0" IconImageSource="gkx_save_image.png" Clicked="tbImageSave_Click" />
+        <ToolbarItem x:Name="tbFilter" Order="Primary" Priority="1" IconImageSource="gkx_filter.png" Clicked="ToolBar1_ButtonClick" />
+        <ToolbarItem x:Name="tbPrev" Order="Primary" Priority="2" IconImageSource="gkx_left.png" Clicked="ToolBar1_ButtonClick" />
+        <ToolbarItem x:Name="tbNext" Order="Primary" Priority="3" IconImageSource="gkx_right.png" Clicked="ToolBar1_ButtonClick" />
+        <ToolbarItem x:Name="tbOptions" Order="Primary" Priority="4" IconImageSource="gkx_tools.png" Clicked="tbOptions_Click" />
 
         <ToolbarItem x:Name="tbModes" Order="Primary" Priority="5" Clicked="miModeItem_Click" />
 

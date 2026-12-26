@@ -30,7 +30,10 @@ namespace GKUI.Forms
         {
             FlyoutLayoutBehavior = FlyoutLayoutBehavior.Popover;
             Flyout = new MenuPage();
-            Detail = new NavigationPage(new LaunchPage());
+            Detail = new NavigationPage(new LaunchPage()) {
+                BarBackgroundColor = Microsoft.Maui.Graphics.Color.FromArgb("#19344A"),
+                BarTextColor = Microsoft.Maui.Graphics.Colors.White
+            };
 
             fMenuPages = new Dictionary<int, Page>();
 

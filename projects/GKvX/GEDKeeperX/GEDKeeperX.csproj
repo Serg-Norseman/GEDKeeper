@@ -109,6 +109,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <MauiImage Include="Resources/Toolbar/gkx_*.svg" BaseSize="24,24" />
         <EmbeddedResource Include="../../../themes/gkx_0?.yaml" LogicalName="GKThemes.%(Filename)%(Extension)" />
     </ItemGroup>
 
