@@ -58,9 +58,9 @@ namespace GKUI.Forms
             bool active = fController.SwitchActive();
 
             if (active) {
-                tbStart.IconImageSource = UIHelper.LoadResourceImage("Resources.btn_stop.gif");
+                tbStart.IconImageSource = "gkx_stop.png";
             } else {
-                tbStart.IconImageSource = UIHelper.LoadResourceImage("Resources.btn_start.gif");
+                tbStart.IconImageSource = "gkx_start.png";
             }
         }
 

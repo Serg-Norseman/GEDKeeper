@@ -80,6 +80,11 @@ namespace GKUI.Forms
             ToolbarItems.Remove(tbFileNew);
             ToolbarItems.Remove(tbFileLoad);
 
+            tabsRecords.SelectedTabColor = Color.FromArgb("#006891");
+            tabsRecords.UnselectedTabColor = Color.FromArgb("#E3EBF1");
+            tabsRecords.TabTextColor = Colors.White;
+            tabsRecords.InactiveTextColor = Color.FromArgb("#20394C");
+
             tabsRecords.PositionChanged += tabsRecords_SelectedIndexChanged;
 
             fController = new BaseWinController(this, true, sharedContext);
