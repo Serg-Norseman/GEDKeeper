@@ -196,6 +196,28 @@ namespace GKUI.Themes
                         case ContentView content:
                             Paint(content.Content);
                             break;
+                        // Must precede the Layout case: Controls.RadioButton is a TemplatedView (a Layout).
+                        case Microsoft.Maui.Controls.RadioButton radio:
+                            // Native radios carry an opaque default background (white on
+                            // Android); clear it so the circle sits on the dialog
+                            // background, like CheckBox does.
+                            radio.BackgroundColor = Colors.Transparent;
+#if ANDROID
+                            // The checked glyph follows the system accent otherwise;
+                            // CheckBox gets the theme accent via Color, radios need a
+                            // native button tint (BorderColor is not propagated there).
+                            void TintRadio(object sender, EventArgs args)
+                            {
+                                if (radio.Handler?.PlatformView
+                                    is not AndroidX.AppCompat.Widget.AppCompatRadioButton native) return;
+                                var states = new[] { new[] { Android.Resource.Attribute.StateChecked }, Array.Empty<int>() };
+                                native.ButtonTintList = new Android.Content.Res.ColorStateList(
+                                    states, new[] { accent.ToInt(), accent.ToInt() });
+                            }
+                            if (radio.Handler != null) TintRadio(radio, EventArgs.Empty);
+                            else radio.HandlerChanged += TintRadio;
+#endif
+                            break;
                         case Microsoft.Maui.Controls.Layout layout:
                             foreach (var child in layout.Children) Paint(child as VisualElement);
                             break;
