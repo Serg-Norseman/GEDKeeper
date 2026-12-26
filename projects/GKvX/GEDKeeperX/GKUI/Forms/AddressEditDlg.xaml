@@ -47,8 +47,8 @@
 
         <Grid Style="{StaticResource dlgGridFooter}" ColumnDefinitions="*, Auto, Auto">
             <BoxView Grid.Column="0" VerticalOptions="Fill" />
-            <Button x:Name="btnAccept" Grid.Column="1" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_accept.gif}" Clicked="AcceptClickHandler" />
-            <Button x:Name="btnCancel" Grid.Column="2" Style="{StaticResource dlgBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_cancel.gif}" Clicked="CancelClickHandler" />
+            <Button x:Name="btnAccept" Grid.Column="1" Style="{StaticResource dlgBtn}" ImageSource="gkf_light_accept.png" Clicked="AcceptClickHandler" />
+            <Button x:Name="btnCancel" Grid.Column="2" Style="{StaticResource dlgBtn}" ImageSource="gkf_light_cancel.png" Clicked="CancelClickHandler" />
         </Grid>
 
     </StackLayout>

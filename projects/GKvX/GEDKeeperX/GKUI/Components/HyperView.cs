@@ -164,7 +164,7 @@ namespace GKUI.Components
         {
             FakeFont fakeFont = font as FakeFont;
             var size = _canvas.GetStringSize(chunkStr, fakeFont.Font, fakeFont.Size);
-            return new ExtSizeF(size.Width, size.Height);
+            return new ExtSizeF(MathF.Ceiling(size.Width), MathF.Ceiling(MathF.Max(size.Height, fakeFont.Size * 1.35f)));
         }
 
         private bool ArrangeText(ICanvas canvas)
@@ -240,14 +240,19 @@ namespace GKUI.Components
         {
             Color chunkColor = (chunk.Color == null) ? Colors.Black : ((ColorHandler)chunk.Color).Handle;
 
-            // Approximate baseline (typically ~78–80% of the box height)
-            float ascent = chunk.Height * 0.78f;
-            float baselineY = y + ascent;
-
             canvas.Font = GetFont(chunk.Style);
             canvas.FontSize = chunk.Size;
             canvas.FontColor = chunkColor;
-            canvas.DrawString(chunk.Text, x, baselineY, HorizontalAlignment.Left);
+            // HyperHelper already wraps the text. Allow for glyph overhang without
+            // letting the platform wrap a chunk onto the following link.
+            canvas.SaveState();
+            try {
+                canvas.ClipRectangle(x, y, chunk.Width + 2, chunk.Height);
+                canvas.DrawString(chunk.Text, x, y, chunk.Width + chunk.Size, chunk.Height,
+                    HorizontalAlignment.Left, VerticalAlignment.Center, TextFlow.ClipBounds);
+            } finally {
+                canvas.RestoreState();
+            }
 
             if ((chunk.Style & GKFontStyle.Underline) == GKFontStyle.Underline) {
                 canvas.StrokeColor = chunkColor;

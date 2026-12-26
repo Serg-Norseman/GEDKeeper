@@ -29,8 +29,8 @@
                         <Label x:Name="lblPlace" Grid.Column="0" Grid.Row="2" />
                         <StackLayout Orientation="Horizontal" Spacing="4" Grid.Column="1" Grid.Row="2">
                             <Entry x:Name="txtEventPlace" HorizontalOptions="FillAndExpand" />
-                            <Button x:Name="btnPlaceAdd" Style="{StaticResource iconBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_rec_new.gif}" IsEnabled="False" Clicked="btnPlaceAdd_Click" />
-                            <Button x:Name="btnPlaceDelete" Style="{StaticResource iconBtn}" ImageSource="{plat:ImageResourceExt Resources.btn_rec_delete.gif}" IsEnabled="False" Clicked="btnPlaceDelete_Click" />
+                            <Button x:Name="btnPlaceAdd" Style="{StaticResource iconBtn}" ImageSource="gkf_light_add.png" IsEnabled="False" Clicked="btnPlaceAdd_Click" />
+                            <Button x:Name="btnPlaceDelete" Style="{StaticResource iconBtn}" ImageSource="gkf_light_delete.png" IsEnabled="False" Clicked="btnPlaceDelete_Click" />
                         </StackLayout>
 
                         <Label x:Name="lblDate" Grid.Column="0" Grid.Row="3" />

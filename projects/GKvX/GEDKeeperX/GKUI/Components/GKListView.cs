@@ -338,6 +338,7 @@ namespace GKUI.Components
                 Title = caption,
                 Width = width,
                 PropertyName = binding,
+                LineBreakMode = Microsoft.Maui.LineBreakMode.TailTruncation,
                 HorizontalContentAlignment = hca
             };
 

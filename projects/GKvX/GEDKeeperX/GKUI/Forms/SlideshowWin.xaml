@@ -12,9 +12,9 @@
     Appearing="SlideshowWin_Load" Disappearing="SlideshowWin_Closed">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem x:Name="tbStart" Order="Primary" Priority="0" IconImageSource="{plat:ImageResourceExt Resources.btn_start.gif}" Clicked="tsbStart_Click" />
-        <ToolbarItem x:Name="tbPrev" Order="Primary" Priority="1" IconImageSource="{plat:ImageResourceExt Resources.btn_left.gif}" Clicked="tsbPrev_Click" />
-        <ToolbarItem x:Name="tbNext" Order="Primary" Priority="2" IconImageSource="{plat:ImageResourceExt Resources.btn_right.gif}" Clicked="tsbNext_Click" />
+        <ToolbarItem x:Name="tbStart" Order="Primary" Priority="0" IconImageSource="gkx_start.png" Clicked="tsbStart_Click" />
+        <ToolbarItem x:Name="tbPrev" Order="Primary" Priority="1" IconImageSource="gkx_left.png" Clicked="tsbPrev_Click" />
+        <ToolbarItem x:Name="tbNext" Order="Primary" Priority="2" IconImageSource="gkx_right.png" Clicked="tsbNext_Click" />
     </ContentPage.ToolbarItems>
 
     <comcom:ImageBox x:Name="fImageCtl" SelectionMode="Zoom" />

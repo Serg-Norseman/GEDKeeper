@@ -76,6 +76,8 @@ public partial class GKTabControl : ContentView
         BindableProperty.Create(nameof(TabTextColor), typeof(Color), typeof(GKTabControl), Colors.White,
             propertyChanged: (b, o, n) => ((GKTabControl)b).UpdateTabVisuals());
 
+    internal Color InactiveTextColor { get; set; }
+
     public Color TabTextColor
     {
         get => (Color)GetValue(TabTextColorProperty);
@@ -199,7 +201,7 @@ public partial class GKTabControl : ContentView
             if (child is Button btn) {
                 bool isCurrent = btn.BindingContext == selectedItem;
                 btn.BackgroundColor = isCurrent ? SelectedTabColor : UnselectedTabColor;
-                btn.TextColor = TabTextColor;
+                btn.TextColor = isCurrent ? TabTextColor : (InactiveTextColor ?? TabTextColor);
             }
         }
     }

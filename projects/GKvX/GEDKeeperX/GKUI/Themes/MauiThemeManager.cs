@@ -112,6 +112,57 @@ namespace GKUI.Themes
                 int radius = index == 1 ? 4 : 2;
                 var seen = new HashSet<VisualElement>();
 
+
+                string prefix = index >= 3 ? "gkf_dark_" : "gkf_light_";
+                void SetIcon(Button button, string icon)
+                {
+                    if (button == null) return;
+                    button.ImageSource = prefix + icon + ".png";
+                }
+
+                if (view is ContentPage dialog) {
+                    foreach (string name in new[] { "Accept", "Cancel", "NameCopy", "ParentsAdd", "ParentsEdit",
+                        "ParentsDelete", "FatherAdd", "FatherDelete", "FatherSel", "MotherAdd", "MotherDelete",
+                        "MotherSel", "PortraitAdd", "PortraitDelete", "PlaceAdd", "PlaceDelete" }) {
+                        string icon = name.EndsWith("Sel") ? "jump" : name.EndsWith("Add") ? "add" :
+                            name.EndsWith("Delete") ? "delete" : name.EndsWith("Edit") ? "edit" :
+                            name.EndsWith("Copy") ? "copy" : name.ToLowerInvariant();
+                        SetIcon(dialog.FindByName<Button>("btn" + name), icon);
+                    }
+                }
+
+                void Outline(VisualElement field)
+                {
+#if ANDROID
+                    if (index < 3) return;
+                    void Draw(object sender, EventArgs args)
+                    {
+                        if (field.Handler?.PlatformView is not Android.Widget.TextView native) return;
+                        float scale = native.Resources.DisplayMetrics.Density;
+                        Android.Graphics.Drawables.GradientDrawable Frame(bool focused)
+                        {
+                            var shape = new Android.Graphics.Drawables.GradientDrawable();
+                            shape.SetCornerRadius(3 * scale);
+                            var ink = focused ? accent : Color.FromRgba(
+                                (accent.Red + surface.Red) * 0.5f + 0.11f,
+                                (accent.Green + surface.Green) * 0.5f + 0.11f,
+                                (accent.Blue + surface.Blue) * 0.5f + 0.11f, 1f);
+                            shape.SetStroke(Math.Max(1, (int)Math.Round(scale * (focused ? 2 : 1))),
+                                Android.Graphics.Color.ParseColor(ink.ToHex()));
+                            return shape;
+                        }
+                        var states = new Android.Graphics.Drawables.StateListDrawable();
+                        states.AddState(new[] { Android.Resource.Attribute.StateFocused }, Frame(true));
+                        states.AddState(Array.Empty<int>(), Frame(false));
+                        native.Foreground = states;
+                    }
+                    if (OperatingSystem.IsAndroidVersionAtLeast(23)) {
+                        if (field.Handler != null) Draw(field, EventArgs.Empty);
+                        else field.HandlerChanged += Draw;
+                    }
+#endif
+                }
+
                 void Paint(VisualElement item)
                 {
                     if (item == null || !seen.Add(item)) return;
@@ -154,11 +205,13 @@ namespace GKUI.Themes
                                 label.FontFamily = "serif";
                             break;
                         case InputView input:
+                            Outline(input);
                             input.BackgroundColor = C(ThemeElement.Editor);
                             input.TextColor = C(ThemeElement.EditorText);
                             input.PlaceholderColor = accent;
                             break;
                         case Picker picker:
+                            Outline(picker);
                             picker.BackgroundColor = C(ThemeElement.Editor);
                             picker.TextColor = C(ThemeElement.EditorText);
                             picker.TitleColor = accent;
@@ -167,6 +220,8 @@ namespace GKUI.Themes
                             check.Color = accent;
                             break;
                         case Button button:
+                            if (button.ClassId?.StartsWith("Sheet.btn", StringComparison.Ordinal) == true)
+                                SetIcon(button, button.ClassId.Substring("Sheet.btn".Length).ToLowerInvariant());
                             button.CornerRadius = radius;
                             button.TextColor = C(ThemeElement.ButtonText);
                             button.BorderColor = index >= 4 ? accent : line;
