@@ -7,6 +7,7 @@
  */
 
 using System;
+using System.Globalization;
 using System.IO;
 using BSLib;
 using GKCore.Locales;
@@ -38,6 +39,8 @@ namespace GKCore.ExtData
     /// </summary>
     public sealed class Holidays
     {
+        private static readonly string[] DateFormats = new string[] { "dd MMM", "d MMM" };
+
         private HolidaysList fHolidays;
 
         public Holidays()
@@ -61,7 +64,10 @@ namespace GKCore.ExtData
                     var holiday = fHolidays.Holidays[i];
                     string sdt = holiday.Date;
                     DateTime dtx;
-                    if (DateTime.TryParse(sdt, out dtx)) {
+                    // holiday files always use English month names (01 jan),
+                    // so the parsing must be independent of the user locale;
+                    // the missing year is set to the current one
+                    if (DateTime.TryParseExact(sdt, DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out dtx)) {
                         holiday.XDate = dtx;
                     } else {
                         holiday.XDate = DateTime.FromBinary(0);

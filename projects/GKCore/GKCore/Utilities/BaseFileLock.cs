@@ -115,6 +115,13 @@ namespace GKCore.Utilities
 
         private static bool IsProcessAlive(int pid)
         {
+            if (pid <= 0) {
+                // zero and negative PIDs are special for the Unix kill() call
+                // (used by Process.GetProcessById on Unix) and succeed for them,
+                // so a dead process check by such a PID must be ruled out
+                return false;
+            }
+
             try {
                 Process.GetProcessById(pid); // Throws if the process is not running
                 return true;
