@@ -272,11 +272,11 @@ namespace GKUI.Components
 
         protected override void OnSizeChanged(EventArgs e)
         {
+            base.OnSizeChanged(e);
+
             if (fAcceptFontChange) {
                 ArrangeText();
             }
-
-            base.OnSizeChanged(e);
         }
 
         // FIXME: move call to fCanvas handler

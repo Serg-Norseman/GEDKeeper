@@ -1443,7 +1443,7 @@ end</code></pre>
                 <li>rtNote - registro de nota,</li>
                 <li>rtMultimedia - registro de contenido multimedia,</li>
                 <li>rtSource - registro de fuente,</li>
-                <li>rtRepository - registro de archivo o de almacenamiento de fuentes,</li>
+                <li>rtRepository - registro de archivo (almacenamiento) de fuentes,</li>
                 <li>rtGroup - registro de grupo,</li>
                 <li>rtResearch - registro de investigación,</li>
                 <li>rtTask - registro de tarea,</li>
@@ -1670,6 +1670,20 @@ end</code></pre>
         <dt>string get_geopoint_name(coordsList, int index)</dt>
         <dd>devuelve el nombre del punto geográfico de la lista</dd>
     </dl>
+
+    <h2><a id="3.4">3.4 - Scripts incluidos en el paquete del programa</a></h2>
+
+    <p>
+        En la carpeta scripts del lugar de instalación del programa hay un conjunto de scripts de ejemplo
+        (introducción de lugares, vinculación de grupos y fuentes, limpieza de registros, etc.).
+    </p>
+    <p>
+        Cabe destacar el script "ancestors_map.lua" [Miguel A. Pérez Valdenebro]: genera un archivo HTML con un
+        mapa de OpenStreetMap que muestra los lugares de nacimiento de los antepasados de la persona seleccionada -
+        según las coordenadas indicadas en los registros de lugares geográficos; si no hay coordenadas, se intenta
+        determinarlas mediante un geocodificador. El tamaño del círculo en el mapa es proporcional al número de
+        personas nacidas en ese lugar.
+    </p>
 
 </body>
 </html>

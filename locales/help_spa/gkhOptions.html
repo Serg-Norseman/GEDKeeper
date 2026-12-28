@@ -66,11 +66,15 @@
     <dl>
         <dt>Mostrar consejos al inicio</dt>
         <dd>
-            When this option is enabled, useful tips and recommendations
-            for working in the program will be shown when the program starts.
-            Also, after loading any database, reminders about upcoming birthdays and anniversaries will be shown.
             Si esta opción está marcada, se mostrarán consejos útiles y recomendaciones para trabajar con el programa al inicio del mismo.
-            También, después de cargar una base de datos, se mostrarán recordatorios sobre cumpleaños y aniversarios próximos.
+            También, después de cargar una base de datos, se mostrarán recordatorios sobre cumpleaños y aniversarios próximos,
+            aniversarios de bodas y aniversarios de defunción.
+        </dd>
+
+        <dt>Eventos sólo para los vivos</dt>
+        <dd>
+            Limita los recordatorios en los consejos al cargar un archivo sólo a las personas vivas.
+            Disponible cuando la opción de mostrar consejos está activada.
         </dd>
 
         <dt>Cargar al inicio los archivos abiertos recientemente</dt>
@@ -160,8 +164,8 @@
             <a href="gkhRec_Media.html">registros multimedia</a>.
         </dd>
 
-        <dt>Permitir eliminar archivos multimedia del almacenamiento y archivo</dt>
-        <dd>Si esta opción está activada, el programa le permitirá eliminar archivos multimedia del almacenamiento y archivo.</dd>
+        <dt>Permitir eliminar archivos multimedia del archivo (ZIP)</dt>
+        <dd>Si esta opción está activada, el programa le permitirá eliminar archivos multimedia del archivo (ZIP).</dd>
 
         <dt>Permitir eliminar archivos multimedia por referencias directas y relativas</dt>
         <dd>
@@ -179,6 +183,12 @@
         <dd>
             Cuando esta opción está activada, se comprobará en la lista principal de registros multimedia la presencia/disponibilidad
             de los archivos correspondientes y se resaltará en rojo claro si el archivo no está disponible.
+        </dd>
+
+        <dt>Presentación: intervalo de cambio de imagen, seg</dt>
+        <dd>
+            Especifica el intervalo de cambio automático de imágenes
+            en el modo <a href="gkhSvc_Slideshow.html">Presentación</a>.
         </dd>
     </dl>
 
@@ -294,6 +304,12 @@
         <dt>Ocultar cónyuges desconocidos</dt>
         <dd>Si la casilla está marcada y no se conoce al cónyuge, no se mostrará el marcador de posición del cónyuge.</dd>
 
+        <dt>Múltiples líneas de cónyuges</dt>
+        <dd>
+            Muestra en el árbol líneas de conexión separadas para cada uno de los cónyuges de la persona
+            en matrimonios repetidos. Cuando la opción está desactivada, se dibuja una sola línea (GKv3).
+        </dd>
+
         <dt>Comprobar el tamaño de árbol permitido</dt>
         <dd>
             Si está marcada, se comprueba el número máximo de personas en el árbol y la resolución máxima de la imagen.
@@ -388,6 +404,19 @@
         <dd>
             La opción incluye la posibilidad de gestionar diagramas de árbol (véase <a href="gkhTreeChart.html">Árboles genealógicos</a>)
             mediante controles emergentes adicionales.
+        </dd>
+
+        <dt>Guardar la escala</dt>
+        <dd>
+            Si la opción está activada, la escala seleccionada del diagrama de árbol se recuerda
+            y se restaura la próxima vez que se abre el árbol.
+        </dd>
+
+        <dt>Mini mapa</dt>
+        <dd>
+            Muestra un esquema de vista general de todo el árbol en la esquina inferior izquierda de la ventana
+            del diagrama, con navegación por clic/arrastre (véase <a href="gkhTreeChart.html">Árboles genealógicos</a>).
+            Desactivado por defecto.
         </dd>
     </dl>
 
@@ -642,6 +671,19 @@
         </dd>
     </dl>
 
+    <h4>Fuente de la interfaz</h4>
+
+    <dl>
+        <dt>Fuente</dt>
+        <dd>Especifica la fuente y el tamaño del texto de la interfaz del programa.</dd>
+
+        <dt>Anular fuente de temas</dt>
+        <dd>
+            Cuando la opción está activada, la fuente de interfaz especificada se aplica sobre la fuente
+            asignada por el <a href="gkhThemes.html">tema</a> activo.
+        </dd>
+    </dl>
+
     <h3>Lista de personas</h3>
 
     <p>
@@ -685,6 +727,18 @@
         <dd>
             Si hay más de un nombre en los registros personales - con la opción activada, la búsqueda y filtrado se
             realizará por todos los nombres.  Si la opción está desactivada - sólo por los nombres de pila.
+        </dd>
+
+        <dt>Enviar las fuentes de salida a los filtros en un formato adecuado</dt>
+        <dd>
+            Las fuentes en las listas de <a href="gkhNav_Filters.html">filtros</a> se muestran en el formato
+            «nombre, fecha, repositorios», lo que facilita encontrar la fuente deseada.
+        </dd>
+
+        <dt>El filtrado de las fuentes también comprueba los eventos</dt>
+        <dd>
+            Al filtrar personas por fuente, también se tienen en cuenta las fuentes indicadas en los eventos
+            de la persona, y no sólo las referencias del propio registro.
         </dd>
     </dl>
 
@@ -787,6 +841,68 @@
             tradicionales. GEDKeeper utiliza los sistemas Kobrin-Konovalov y Sosa-Stradonitz para la numeración de los
             pedigríes ascendentes. Para los pedigríes descendentes, los sistemas Kobrin-Konovalov y d'Aboville.
         </dd>
+
+        <dt>Incluye páginas fuente</dt>
+        <dd>Las marcas de fuentes de las personas muestran los números de página de las fuentes utilizadas.</dd>
+
+        <dt>Incluir fuentes de las citas</dt>
+        <dd>
+            La genealogía incluye citas (fragmentos de texto) de las fuentes utilizadas,
+            con la lista de fuentes al final de la genealogía.
+        </dd>
+
+        <dt>Incluir asociaciones</dt>
+        <dd>La genealogía incluye las asociaciones de las personas (véase <a href="gkhRec_Asso.html">Asociaciones</a>).</dd>
+
+        <dt>Ordenar los eventos</dt>
+        <dd>
+            Los eventos de la persona se muestran en la genealogía en orden cronológico;
+            cuando la opción está desactivada - en el orden de los registros.
+        </dd>
+    </dl>
+
+    <hr>
+    <a id="reports"><h2>Reportes</h2></a>
+
+    <a id="familyBook"><h3>Libro de las familias</h3></a>
+
+    <dl>
+        <dt>Incluir los eventos</dt>
+        <dd>
+            Especifica si se incluyen los eventos de vida en las tarjetas de personas del
+            <a href="gkhFamilyBook.html">Libro de las familias</a>.
+        </dd>
+
+        <dt>Incluye eventos familiares</dt>
+        <dd>
+            Especifica si se incluyen adicionalmente los eventos de las familias
+            en las que participa la persona.
+        </dd>
+
+        <dt>Incluir notas</dt>
+        <dd>Especifica si se incluyen las notas de texto en las tarjetas de personas.</dd>
+
+        <dt>Notas sin saltos de línea</dt>
+        <dd>Las notas se muestran como un solo párrafo: se ignoran los saltos de línea y las líneas vacías de la nota.</dd>
+    </dl>
+
+    <a id="treesAlbum"><h3>Álbum de árboles</h3></a>
+
+    <dl>
+        <dt>Empaquetado compacto de fragmentos</dt>
+        <dd>
+            Especifica la colocación de varios fragmentos del
+            <a href="gkhTreesAlbum.html">Álbum de árboles</a> en una misma página, siempre que sea posible.
+        </dd>
+
+        <dt>Generaciones mínimas para un fragmento independiente</dt>
+        <dd>
+            Define cuántas generaciones de descendientes debe tener una persona
+            para obtener un fragmento propio en el álbum.
+        </dd>
+
+        <dt>Bordes</dt>
+        <dd>Especifica el estilo del marco que se dibuja alrededor de los fragmentos del álbum (los mismos estilos que los bordes de los diagramas de árboles).</dd>
     </dl>
 
     <hr>
@@ -856,6 +972,27 @@
     <p>Una herramienta para personalizar el uso de tipos de eventos estándar y personalizados.</p>
 
     <p style="text-align:center"><img src="images/dlgOptions_EventTypes.png" alt="Cuadro de dialogo de opciones de tipos de evento"></p>
+
+    <hr>
+    <a id="namesTable"><h2>Nombres recopilados</h2></a>
+
+    <p>
+        Editor del diccionario de nombres recopilados automáticamente. Durante el funcionamiento, el programa
+        recopila automáticamente los nombres personales introducidos en un diccionario de la forma
+        «nombre - sexo - patronímicos»; se utiliza para determinar el sexo y para sugerir patronímicos durante
+        la introducción.
+    </p>
+
+    <p>
+        El editor permite ver y buscar los registros del diccionario, añadirlos, modificarlos
+        (a través del diálogo de edición de nombres) y eliminarlos. El diccionario se guarda en un fichero
+        «.nms» al confirmar el diálogo de opciones y al salir del programa.
+    </p>
+    <p>
+        Nota: este diccionario se recopila automáticamente de sus datos; no lo confunda con el plugin
+        <a href="gkhSvc_NamesBook.html">Libro de referencia de nombres</a> - un servicio independiente con grandes tablas
+        de referencia de nombres.
+    </p>
 
     <hr>
     <a id="plugins"><h2>Plugins</h2></a>

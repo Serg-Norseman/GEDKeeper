@@ -96,6 +96,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "llm", "llm", "{02EA681E-C7D
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "themes", "themes", "{D944C271-1DAA-4A5B-9D85-642BABB32210}"
 	ProjectSection(SolutionItems) = preProject
+		..\..\themes\Arcanum.yaml = ..\..\themes\Arcanum.yaml
 		..\..\themes\gk_dark.yaml = ..\..\themes\gk_dark.yaml
 		..\..\themes\gk_forest.yaml = ..\..\themes\gk_forest.yaml
 		..\..\themes\gk_light.yaml = ..\..\themes\gk_light.yaml

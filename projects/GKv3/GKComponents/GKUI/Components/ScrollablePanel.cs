@@ -13,6 +13,7 @@ using System.Runtime.InteropServices;
 using BSLib;
 using Eto.Drawing;
 using Eto.Forms;
+using GKCore;
 using GKCore.Design;
 
 namespace GKUI.Components
@@ -250,35 +251,36 @@ namespace GKUI.Components
 
         protected override void OnShown(EventArgs e)
         {
-            if (Loaded) {
-                try {
-                    fViewport = UIHelper.Rt2Rt(VisibleRect);
-                    UpdateProperties();
-                } catch {
-                    // FIXME: works in MacOS and doesn't work in Wpf
-                }
-            }
-
+            UpdateViewport();
             base.OnShown(e);
         }
 
         protected override void OnSizeChanged(EventArgs e)
         {
-            if (Loaded) {
-                fViewport = UIHelper.Rt2Rt(VisibleRect);
-                UpdateProperties();
-            }
+            UpdateViewport();
             base.OnSizeChanged(e);
         }
 
         protected override void OnScroll(ScrollEventArgs e)
         {
-            if (Loaded) {
-                fViewport = UIHelper.Rt2Rt(VisibleRect);
-                UpdateProperties();
+            if (UpdateViewport())
                 fCanvas.Invalidate();
-            }
             base.OnScroll(e);
+        }
+
+        private bool UpdateViewport()
+        {
+            try {
+                if (Loaded) {
+                    fViewport = UIHelper.Rt2Rt(VisibleRect);
+                    UpdateProperties();
+                    return true;
+                }
+                return false;
+            } catch (Exception ex) {
+                Logger.WriteError("ScrollablePanel.UpdateProperties()", ex);
+                return false;
+            }
         }
 
         /// <summary>
@@ -423,7 +425,7 @@ namespace GKUI.Components
             OnPaint(e);
 
             // Diagnostics of viewport/image geometry (DEBUG_VIEWPORT only)
-            #if DEBUG_VIEWPORT
+#if DEBUG_VIEWPORT
             var gfx = e.Graphics;
             using (var pen = new Pen(Colors.Red, 1.0f)) {
                 gfx.DrawRectangle(pen, new Rectangle(fImageViewport.Left, fImageViewport.Top, fImageSize.Width - 1, fImageSize.Height - 1));
@@ -435,7 +437,7 @@ namespace GKUI.Components
                 Point center = fImageRect.Center;
                 gfx.FillRectangle(brush, new Rectangle(center.X - 3, center.Y - 3, 6, 6));
             }
-            #endif
+#endif
         }
 
         /// <summary>

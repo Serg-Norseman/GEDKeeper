@@ -68,7 +68,14 @@
         <dd>
             When this option is enabled, useful tips and recommendations
             for working in the program will be shown when the program starts.
-            Also, after loading any database, reminders about upcoming birthdays and anniversaries will be shown.
+            Also, after loading any database, reminders about upcoming birthdays and anniversaries,
+            wedding anniversaries and death anniversaries will be shown.
+        </dd>
+
+        <dt>Events for the living only</dt>
+        <dd>
+            Limits the reminders in the tips when loading a file to living people only.
+            Available when the tips display option is enabled.
         </dd>
 
         <dt>Load recently opened files at startup</dt>
@@ -158,8 +165,8 @@
             <a href="gkhRec_Media.html">multimedia records</a>.
         </dd>
 
-        <dt>Allow delete media files from storage and archive</dt>
-        <dd>If this option is enabled, the program will allow you to delete media files from storage and archive.</dd>
+        <dt>Allow delete media files from archive</dt>
+        <dd>If this option is enabled, the program will allow you to delete media files from the archive.</dd>
 
         <dt>Allow delete media files by direct and relative references</dt>
         <dd>
@@ -178,6 +185,12 @@
         <dd>
             When this option is enabled, the main list of multimedia records will be checked for the presence/availability
             of the corresponding files and highlighted in light red if the file is not available.
+        </dd>
+
+        <dt>Slideshow: image switching interval, sec</dt>
+        <dd>
+            Specifies the interval of automatic image switching
+            in the <a href="gkhSvc_Slideshow.html">Slideshow</a> mode.
         </dd>
     </dl>
 
@@ -286,6 +299,12 @@
             If checked, and the spouse is not known, then the spouse placeholder is not rendered.
         </dd>
 
+        <dt>Multiple lines of spouses</dt>
+        <dd>
+            Displays separate connection lines for each of the person's spouses
+            in repeated marriages. When the option is disabled, a single line is drawn (GKv3).
+        </dd>
+
         <dt>Check tree size allowed</dt>
         <dd>
             If checked, then the maximum number of persons in the tree and the maximum image resolution are checked.
@@ -388,6 +407,19 @@
         <dd>
             The option includes the ability to manage tree diagrams (see <a href="gkhTreeChart.html">Family Trees</a>)
             using additional pop-up controls.
+        </dd>
+
+        <dt>Save scale</dt>
+        <dd>
+            If the option is enabled, the selected scale of the tree diagram is remembered
+            and restored the next time the tree is opened.
+        </dd>
+
+        <dt>Mini map</dt>
+        <dd>
+            Shows a schematic overview of the whole tree in the lower left corner of the diagram window,
+            with navigation by click/drag (see <a href="gkhTreeChart.html">Family Trees</a>).
+            Disabled by default.
         </dd>
     </dl>
 
@@ -632,6 +664,19 @@
         </dd>
     </dl>
 
+    <h4>Interface font</h4>
+
+    <dl>
+        <dt>Font</dt>
+        <dd>Specifies the font and size of the program interface text.</dd>
+
+        <dt>Override themes font</dt>
+        <dd>
+            When the option is enabled, the specified interface font is applied over the font
+            assigned by the active <a href="gkhThemes.html">theme</a>.
+        </dd>
+    </dl>
+
     <h3>List of individuals</h3>
 
     <p>
@@ -675,6 +720,18 @@
             If there is more than one name in personal records - with the option enabled,
             the search and filtering will be performed by all names.
             If the option is disabled - only by the first names.
+        </dd>
+
+        <dt>Output sources to filters in a convenient format</dt>
+        <dd>
+            Sources in the <a href="gkhNav_Filters.html">filter</a> lists are displayed in the format
+            "name, date, repositories", which makes it easier to find the desired source.
+        </dd>
+
+        <dt>Source filtering also checks events</dt>
+        <dd>
+            When filtering persons by source, the sources specified in the person's events
+            are also taken into account, not only the references in the record itself.
         </dd>
     </dl>
 
@@ -775,6 +832,68 @@
             GEDKeeper uses the Kobrin-Konovalov and Sosa-Stradonitz systems for numbering ascending pedigrees.
             For descending pedigrees, the Kobrin-Konovalov and d'Aboville systems.
         </dd>
+
+        <dt>Include source pages</dt>
+        <dd>The source marks of persons display the page numbers of the used sources.</dd>
+
+        <dt>Include source citations</dt>
+        <dd>
+            The pedigree includes citations (text fragments) of the used sources,
+            with the list of sources at the end of the pedigree.
+        </dd>
+
+        <dt>Include associations</dt>
+        <dd>The pedigree includes person associations (see <a href="gkhRec_Asso.html">Associations</a>).</dd>
+
+        <dt>Sort events</dt>
+        <dd>
+            The person's events are output in the pedigree in chronological order;
+            when the option is disabled - in the record order.
+        </dd>
+    </dl>
+
+    <hr>
+    <a id="reports"><h2>Reports</h2></a>
+
+    <a id="familyBook"><h3>Book of families</h3></a>
+
+    <dl>
+        <dt>Include events</dt>
+        <dd>
+            Specifies whether to include life events in the person cards of the
+            <a href="gkhFamilyBook.html">Book of families</a>.
+        </dd>
+
+        <dt>Include family events</dt>
+        <dd>
+            Specifies whether to additionally include events of the families
+            the person participates in.
+        </dd>
+
+        <dt>Include notes</dt>
+        <dd>Specifies whether to include text notes in the person cards.</dd>
+
+        <dt>Notes without line breaks</dt>
+        <dd>Notes are output as a single paragraph: line breaks and empty lines of the note are ignored.</dd>
+    </dl>
+
+    <a id="treesAlbum"><h3>Album of Trees</h3></a>
+
+    <dl>
+        <dt>Compact packing of fragments</dt>
+        <dd>
+            Specifies placing several fragments of the
+            <a href="gkhTreesAlbum.html">Album of Trees</a> on one page at once, whenever possible.
+        </dd>
+
+        <dt>Minimum generations for a separate fragment</dt>
+        <dd>
+            Defines how many generations of descendants a person must have
+            to get a separate fragment in the album.
+        </dd>
+
+        <dt>Borders</dt>
+        <dd>Specifies the style of the frame drawn around album fragments (the same styles as the borders of tree charts).</dd>
     </dl>
 
     <hr>
@@ -844,6 +963,26 @@
     <p>A tool for customizing the use of standard and custom event types.</p>
 
     <p style="text-align:center"><img src="images/dlgOptions_EventTypes.png"></p>
+
+    <hr>
+    <a id="namesTable"><h2>Collected names</h2></a>
+
+    <p>
+        Editor of the automatically collected names dictionary. During operation, the program automatically
+        collects the entered personal names into a dictionary of the form "name - sex - patronymics";
+        it is used to determine sex and to prompt patronymics during input.
+    </p>
+
+    <p>
+        The editor allows you to view and search the dictionary records, add, edit
+        (via the name editing dialog) and delete them. The dictionary is saved to a ".nms" file
+        when the options dialog is confirmed and when the program exits.
+    </p>
+    <p>
+        Note: this dictionary is collected automatically from your data; do not confuse it
+        with the plug-in <a href="gkhSvc_NamesBook.html">Names book</a> - a separate service
+        with large reference tables of names.
+    </p>
 
     <hr>
     <a id="plugins"><h2>Plugins</h2></a>

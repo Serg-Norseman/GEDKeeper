@@ -631,16 +631,16 @@ namespace GKUI.Components
 
         protected override void OnSizeChanged(EventArgs e)
         {
-            AdjustLayout();
-
             base.OnSizeChanged(e);
+
+            AdjustLayout();
         }
 
         protected override void OnScroll(ScrollEventArgs e)
         {
-            AdjustLayout();
-
             base.OnScroll(e);
+
+            AdjustLayout();
         }
 
         private void OnImageChanged(EventArgs e)

@@ -35,6 +35,14 @@
     <hr>
 
     <p>
+        In cases of gaps in the data sources (for example, censuses), it may be known that a couple
+        had a child, but the sex of the child person remained unknown. The descendants tree diagram
+        branch continues through such a person with undefined sex as well: their children attach
+        directly to them.
+    </p>
+
+
+    <p>
         After a tree is created, you can use the <img src="../help/images/iSaveImage.gif" alt="save"> button to export the
         tree in one of the following formats: raster format (BMP, GIF, JPEG, PNG) or vector (EMF, SVG, PDF).
         Not every family tree may be saved as a raster file since they may not store more than 65k pixels per horizontal line.
@@ -66,6 +74,20 @@
     </ul>
 
     <hr>
+    <p>
+        With the "Mini map" option enabled, a schematic overview of the whole tree is displayed
+        in the lower left corner of the diagram window: the cards are shown with the same colors
+        as on the diagram itself, a frame marks the visible area. Clicking or dragging on the mini map
+        navigates to the corresponding place of the tree. The mini map is not shown when the whole tree
+        fits in the window. The option is enabled in <a href="gkhOptions.html">Options</a>,
+        "Charts" group, "Trees" page; it is disabled by default.
+    </p>
+
+    <p>
+        With the "Save scale" option enabled, the selected diagram scale is remembered
+        and restored the next time the tree is opened.
+    </p>
+
     <p>
         The number of visible generations (of both ancestors and descendants) can be adjusted from one to nine (or unlimited)
         by the &quot;Generations&quot; button using the dropdown menu.
@@ -241,15 +263,25 @@
         <dt>By specified persons</dt>
         <dd>
             This is a way to get a simplified tree for one or two or more persons, if it is necessary to clearly
-            display their relationship. That is, when building a tree from some ancestor and setting one or more
+            display their relationship. In a descendants tree, when building from some ancestor and setting one or more
             descendants in this filter - the tree will display <i>only</i> chains of people that unite the ancestor
-            with the selected descendants.
+            with the selected descendants. In an ancestors tree, symmetrically, only the kinship lines
+            from the central person to the marked ancestors remain.
         </dd>
 
         <dt>Additionally - by sources</dt>
         <dd>
             Allows you to simplify working with the tree when processing some source. Only those persons
-            will remain in the tree, who have links to the specified source.
+            will remain in the tree, who have links to the specified source. Sources in the list can be output
+            in a convenient format ("name, date, repositories") - an option in <a href="gkhOptions.html">Options</a>,
+            "Interface" group, "Navigation" page.
+        </dd>
+
+        <dt>Hide dates after the boundary</dt>
+        <dd>
+            Hides the dates of events that occurred after the specified boundary date in the tree cards.
+            Useful for analyzing the tree at a certain point in time, or for hiding the dates of living people
+            when publishing the tree.
         </dd>
     </dl>
 

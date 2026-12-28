@@ -27,6 +27,15 @@
 
     <p>You may also use the [<kbd>Ctrl + O</kbd>] hotkey.</p>
 
+    <h3><a id="file_load_copy">Forced copy on load</a></h3>
+
+    <p>
+        If a file created in another program or having an old format is loaded, the program forcibly creates
+        a backup copy of the original file in the same folder with the "_prev_format" suffix
+        (the copy is marked read-only). The copy is created once and protects the original data
+        from possible loss during conversion.
+    </p>
+
     <h3><a id="file_save">Save file</a></h3>
 
     <p>
@@ -36,6 +45,14 @@
 
     <p>You may also use the [<kbd>Ctrl + S</kbd>] hotkey.</p>
 
+    <h3><a id="file_reload">Reload file</a></h3>
+
+    <p>
+        Select the &quot;Reload&quot; menu item in the &quot;File&quot; menu (GKv3). The command re-reads
+        the database file from disk, discarding unsaved changes; it is convenient if the file was modified
+        by an external program.
+    </p>
+
     <h3><a id="file_props">File properties</a></h3>
 
     <p>
@@ -43,6 +60,21 @@
         opened window, specify a document author. In this window you can
         view file summary information and a file integrity report.
     </p>
+
+    <h3><a id="file_export">Export</a></h3>
+
+    <p>
+        The &quot;File&quot; menu, &quot;Export&quot; submenu, provides the following commands:
+    </p>
+    <ul>
+        <li>&quot;Table...&quot; - export of the record list of the current tab to a table file;</li>
+        <li>
+            &quot;Export to strict GEDCOM...&quot; - export of the database to a file containing only
+            GEDCOM standard constructions, without program extensions; such a file is maximally
+            compatible with other genealogical programs. Place coordinates are saved in the standard
+            format, portrait media are output at the beginning of individual records.
+        </li>
+    </ul>
 
     <h2><a id="opers_recs">Record operation</a></h2>
 

@@ -39,8 +39,44 @@
 
     <hr>
     <p>
-        <strong>Atención</strong>: Las copias de seguridad automáticas sólo crean copias del archivo de base de datos (*.ged). No se crean copias del archivo ni del almacenamiento.
+        <strong>Atención</strong>: Las copias de seguridad automáticas sólo crean copias del archivo de base de datos (*.ged). No se crean copias del archivo ZIP de multimedia.
     </p>
+
+    <hr>
+    <h2>Protección de los archivos de bases de datos</h2>
+
+    <p>
+        Además de las copias de seguridad, el programa protege automáticamente los archivos de las bases de datos
+        abiertas frente a situaciones típicas de pérdida de datos:
+    </p>
+    <ul>
+        <li>
+            <b>Ficheros de bloqueo.</b> Junto al archivo de la base de datos, el programa crea un fichero de servicio
+            de bloqueo (con la extensión «.gklock»). Al intentar abrir una base de datos que ya está abierta en otra
+            instancia de GEDKeeper (en otro ordenador, en otra sesión o máquina virtual), el programa informa de quién
+            y cuándo se abrió el fichero, y ofrece abrir la base en modo «sólo lectura» o cancelar la apertura.
+            Los bloqueos caducados (no renovados durante más de 5 minutos) se toman automáticamente.
+        </li>
+        <li>
+            <b>Modo «sólo lectura».</b> En este modo, la edición y el guardado de la base están bloqueados,
+            los botones correspondientes de la interfaz están inactivos y en el título de la ventana se muestra
+            la marca «[sólo lectura]».
+        </li>
+        <li>
+            <b>Guardado atómico.</b> El archivo de la base se escribe en un archivo temporal con fijación forzada
+            en disco y sustitución atómica: un fallo en cualquier momento del guardado no puede dejar un archivo
+            de base truncado o vacío. Cuando la opción de copia de seguridad del archivo anterior está activada,
+            la versión anterior se guarda atómicamente en un archivo «.bak». Lo mismo se aplica a la exportación
+            de una parte de la base en la herramienta de división.
+        </li>
+        <li>
+            <b>Recuperación de emergencia.</b> Cuando se produce un error crítico del programa, se realiza un
+            autoguardado de emergencia de la base en un archivo «.restore»; la escritura es atómica y no puede
+            quedar truncada. Al abrir una base de datos, junto a la cual se encuentra un archivo de recuperación,
+            el programa ofrece restaurar los datos de él; el archivo de recuperación se elimina después del primer
+            guardado con éxito.
+        </li>
+    </ul>
 
     <hr>
     <p>Vea también: <a href="gkhOptions.html">Opciones</a>.</p>

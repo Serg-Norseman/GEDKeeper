@@ -2,7 +2,7 @@
 %define	        summary GEDKeeper - program for work with personal genealogical database
 
 Name:		gedkeeper
-Version:	3.16.0
+Version:	3.17.0
 Release:	1
 Summary:	%{summary}
 License:	GPLv3
@@ -51,5 +51,5 @@ cp -r bin \
 #rm -rf %{buildroot}%{_libdir}/%{name}/scripts/readme.txt
 
 %changelog
-* Dec 14 2026 GEDKeeper - 3.16.0
+* Dec 28 2026 GEDKeeper - 3.17.0
 - New upstream release

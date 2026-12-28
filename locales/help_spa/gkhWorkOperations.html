@@ -27,6 +27,15 @@
 
     <p>También puedes usar la combinación de teclas de acceso rápido [<kbd>Ctrl + O</kbd>].</p>
 
+    <h3><a id="file_load_copy">Copia forzosa al cargar</a></h3>
+
+    <p>
+        Si se carga un archivo creado en otro programa o que tiene un formato antiguo, el programa crea
+        forzosamente en la misma carpeta una copia de seguridad del archivo original con el sufijo
+        «_prev_format» (la copia se marca como de sólo lectura). La copia se crea una sola vez
+        y protege los datos originales de posibles pérdidas durante la conversión.
+    </p>
+
     <h3><a id="file_save">Guardar un archivo</a></h3>
 
     <p>
@@ -36,12 +45,35 @@
 
     <p>También puedes usar la combinación de teclas de acceso rápido [<kbd>Ctrl + S</kbd>].</p>
 
+    <h3><a id="file_reload">Recargar el archivo</a></h3>
+
+    <p>
+        Selecciona el item &quot;Recargar&quot; en el menú &quot;Archivo&quot; (GKv3). El comando vuelve a leer
+        el archivo de la base desde el disco, descartando los cambios no guardados; resulta cómodo si
+        el archivo fue modificado por un programa externo.
+    </p>
+
     <h3><a id="file_props">Propiedades</a></h3>
 
     <p>
         Selecciona el item &quot;Propiedades&quot; en el menú &quot;Archivo&quot;. Usando la ventana abierta podrá especificar el autor del documento.
         En esta ventana también encontrarás la información resumida del archivo y un informe de integridad.
     </p>
+
+    <h3><a id="file_export">Exportar</a></h3>
+
+    <p>
+        El menú &quot;Archivo&quot;, submenú &quot;Exportar&quot;, ofrece los siguientes comandos:
+    </p>
+    <ul>
+        <li>&quot;Tabla...&quot; - exportación de la lista de registros de la pestaña actual a un archivo de tabla;</li>
+        <li>
+            &quot;Exportar a formato GEDCOM estricto...&quot; - exportación de la base a un archivo que contiene sólo
+            construcciones del estándar GEDCOM, sin extensiones del programa; dicho archivo es máximamente
+            compatible con otros programas genealógicos. Las coordenadas de los lugares se guardan en el formato
+            del estándar, los medios con retratos se muestran al principio de los registros de individuos.
+        </li>
+    </ul>
 
     <h2><a id="opers_recs">Operación de registro</a></h2>
 

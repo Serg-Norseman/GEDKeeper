@@ -1347,7 +1347,7 @@ end</code></pre>
                 <li>rtNote - note record,</li>
                 <li>rtMultimedia - multimedia content record,</li>
                 <li>rtSource - source record,</li>
-                <li>rtRepository - archive or storage of sources record,</li>
+                <li>rtRepository - archive (storage) of sources record,</li>
                 <li>rtGroup - group record,</li>
                 <li>rtResearch - research record,</li>
                 <li>rtTask - task record,</li>
@@ -1572,6 +1572,20 @@ end</code></pre>
         <dt>collect_faces()</dt>
         <dd>trains a face recognition model on all photos associated with persons</dd>
     </dl>
+
+    <h2><a id="3.4">3.4 - Scripts included in the program package</a></h2>
+
+    <p>
+        The scripts folder of the program installation location contains a set of sample scripts
+        (place input, group and source binding, record cleaning, etc.).
+    </p>
+    <p>
+        Separately note the "ancestors_map.lua" script [Miguel A. Pérez Valdenebro]: it generates
+        an HTML file with an OpenStreetMap map showing the birth places of the ancestors of the selected
+        person - by the coordinates specified in the geographic place records; if the coordinates
+        are not specified, an attempt is made to determine them through a geocoder. The size of a circle
+        on the map is proportional to the number of people born in that place.
+    </p>
 
 </body>
 </html>

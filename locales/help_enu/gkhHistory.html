@@ -10,13 +10,14 @@
 
     <h1>Change log</h1>
 
-    <p><b>??.12.2026 [v2.41.0 &amp; v3.17.0]</b></p>
+    <p><b>28.12.2026 [v2.41.0 &amp; v3.17.0]</b></p>
     <ul>
-        <li>New "Arcane Brass" theme (GKv2): a dark Victorian style with brass accents — gradient panels with rounded brass borders, amber glow of selection and active tabs, brass monochrome glyphs, dark window title bars; the theme engine is extended with gradients, borders and glow. Themes can now override the decorations of the charts (a flag in the theme, interactive screen rendering only — exports and saved files always follow the user settings): colors and shadows of the tree lines, borders and fills of the person cards (including the duplicate-"reduced" ones), a diagonal ribbon in the card corner instead of the black backing for the deceased, chart text and font; the circle charts get background, lines, text and a brass ramp of generations; the unoccupied space of the list headers is shaded with the theme (no fake columns); "About" dialog gets the accent headings from the theme.</li>
-        <li>Base saving is now fail-safe: the data is written to a temporary file with forced disk flushing and atomic replacement, the previous version is atomically kept in a .bak file — a failure at any moment cannot leave a truncated or emptied base file; this also applies to the partial base export (GKv2-v3-vX).</li>
-        <li>Opened base files are protected by lock files: when trying to open a base that is already opened in another GEDKeeper instance (on another computer, in another session or virtual machine), the program warns and offers to open it read-only (GKv2-v3-vX).</li>
+        <li>The program help has been updated in Russian, English, and Spanish.</li>
+        <li>New "Arcanum" theme (GKv2): a dark Victorian style with brass accents.</li>
+        <li>Base saving is now fail-safe: the data is written to a temporary file with forced disk flushing and atomic replacement, the previous version is atomically kept in a .bak file — a failure at any moment cannot leave a truncated or emptied base file; this also applies to the partial base export.</li>
+        <li>Opened base files are protected by lock files: when trying to open a base that is already opened in another GEDKeeper instance (on another computer, in another session or virtual machine), the program warns and offers to open it read-only.</li>
         <li>Added the read-only mode for opening bases: modifications and saving are blocked, the window title shows a mark.</li>
-        <li>Emergency recovery: the critical autosave (.restore) is now also written atomically and cannot remain truncated; when opening a base with a found recovery file, the program offers to restore the data from it, the recovery file is deleted after the first successful save.</li>
+        <li>Emergency recovery: the critical autosave (.restore) is now written atomically and cannot remain truncated; when opening a base with a found recovery file, the program offers to restore the data from it, the recovery file is deleted after the first successful save.</li>
         <li>Added a mini-map of the tree chart: a schematic overview of the whole tree (card colors as on the diagram) with the visible area indicator and click/drag navigation; enabled by an option, off by default; hidden when the tree fits the screen entirely (GKv2/v3).</li>
         <li>Tree charts in GKv2 are now redrawn completely smoothly when scrolling and panning: flickering, torn partial repaints and accumulation of paint artifacts on glyphs, portraits and lines are gone.</li>
         <li>The trees album generator works in the new style of an "old photo album".</li>

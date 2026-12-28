@@ -11,8 +11,33 @@
 
     <p>
         This function searches for a given string and replaces it with another value.
-        In the current implementation, the search is performed only in personal records, only in names, fact values
-        and associations.
+        The dialog is invoked with the "Find and Replace..." command of the "Edit" menu (Ctrl+H).
+        The search is performed in a single record type at a time: the program takes
+        the record type of the current working window bookmark; choosing another type is not possible.
+        Only certain properties are processed for each record type,
+        the list of which is compiled by the program automatically:
+    </p>
+
+    <table>
+        <tr><th>Record type</th><th>Processed properties</th></tr>
+        <tr><td>Individual</td><td>Name, Place, Fact, Association</td></tr>
+        <tr><td>Family</td><td>Place</td></tr>
+        <tr><td>Note</td><td>Text</td></tr>
+        <tr><td>Multimedia</td><td>Name, File (path to file)</td></tr>
+        <tr><td>Source</td><td>Name</td></tr>
+        <tr><td>Repository</td><td>Name</td></tr>
+        <tr><td>Group</td><td>Name</td></tr>
+        <tr><td>Research</td><td>Name</td></tr>
+        <tr><td>Task</td><td>Goal</td></tr>
+        <tr><td>Correspondence</td><td>Theme</td></tr>
+        <tr><td>Location</td><td>Name</td></tr>
+    </table>
+
+    <p>
+        The record type and property are selected in the "Filter" group.
+        Navigation through the found matches is performed with the "Previous" and "Next" buttons,
+        replacement - with the "Replace" (current match) and "Replace all" buttons.
+        The history of the entered search and replacement strings is saved between work sessions.
     </p>
 
     <p>

@@ -45,6 +45,7 @@ namespace GKUI.Components
         private TreeChartOptions fOptions;
         private TreeChartPerson fSelected;
         private GDMIndividualRecord fSaveSelection;
+        //private bool fNeedsInitialCentering;
         private bool fTraceKinships;
         private bool fTraceSelected;
 
@@ -258,7 +259,16 @@ namespace GKUI.Components
 
                 fTreeControls.UpdateState();
 
-                if (rootCenter) CenterPerson(fModel.Root, false);
+                if (rootCenter) {
+                    CenterPerson(fModel.Root, false);
+
+                    // Eto/Wpf: this runs before the window is realized, so the viewport
+                    // is still empty and the tween's scroll assignments may be discarded
+                    // by the first layout (every tree window but the first in a session
+                    // opened uncentered). Arm the one-shot re-centering on the first
+                    // real viewport (see OnSizeChanged); on realized windows it is off.
+                    //fNeedsInitialCentering = !Loaded;
+                }
 
                 DoRootChanged(fModel.Root);
             } catch (Exception ex) {
@@ -510,8 +520,25 @@ namespace GKUI.Components
             }
         }
 
+        /*protected override void OnLoadComplete(EventArgs e)
+        {
+            base.OnLoadComplete(e);
+
+            // Eto/Wpf: the opening centering from GenChartInt runs before the window
+            // is realized: the viewport is still empty, and the pre-layout scroll
+            // assignments are discarded by the first layout, so every tree window
+            // but the first in a session opened uncentered. Re-run the centering
+            // with an animation long enough to survive the first layout.
+            if (fModel.Root != null) {
+                fTween.StopTween();
+                CenterPerson(fSelected ?? fModel.Root, true);
+            }
+        }*/
+
         protected override void OnSizeChanged(EventArgs e)
         {
+            base.OnSizeChanged(e);
+
             SaveSelection();
 
             var imageSize = GetImageSize();
@@ -520,7 +547,16 @@ namespace GKUI.Components
 
             RestoreSelection();
 
-            base.OnSizeChanged(e);
+            // Eto/Wpf: the opening centering from GenChartInt ran before the window was
+            // realized; the viewport was still empty and the pre-layout scroll
+            // assignments are discarded by the first layout. When the real viewport
+            // arrives (the first size change), re-run the opening centering - the
+            // animation ticks keep re-applying the target until the layout settles.
+            /*if (fNeedsInitialCentering && !Viewport.IsEmpty()) {
+                fNeedsInitialCentering = false;
+                fTween.StopTween();
+                CenterPerson(fSelected ?? fModel.Root, true);
+            }*/
         }
 
         protected override void OnScroll(ScrollEventArgs e)
@@ -876,9 +912,12 @@ namespace GKUI.Components
 
         public void CenterPerson(TreeChartPerson person, bool animation = true)
         {
-            if (person == null || fTween.Busy) return;
-
             var viewport = this.Viewport;
+            if (viewport.IsEmpty())
+                viewport = UIHelper.Rt2Rt(this.VisibleRect);
+
+            if (person == null || viewport.IsEmpty() || fTween.Busy) return;
+
             int widthMax = fModel.ImageWidth - viewport.Width;
             int heightMax = fModel.ImageHeight - viewport.Height;
 

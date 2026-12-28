@@ -1,0 +1,80 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <link rel="stylesheet" href="../help/styles.css" type="text/css">
+    <title>Book of families</title>
+</head>
+<body>
+
+    <h1>Book of families</h1>
+
+    <p>
+        The Book of families is a printable document containing cards of all personal records
+        of the database, arranged alphabetically in three columns, plus a number of
+        auxiliary catalogs. The book is intended for printing and viewing in third-party programs.
+    </p>
+
+    <p>
+        To build the book, select the "Book of families..." item in the "Pedigree" menu.
+        The book is built for the entire database, no person selection is required.
+        Generation runs in the background with a progress indicator,
+        so the program interface is not blocked even on large databases.
+    </p>
+
+    <p>A person card includes:</p>
+    <ul>
+        <li>name and years of life;</li>
+        <li>a portrait, if one is assigned in the personal record;</li>
+        <li>links to the father and mother records;</li>
+        <li>life events;</li>
+        <li>notes;</li>
+        <li>links to spouses.</li>
+    </ul>
+
+    <p>
+        The book catalogs collect persons into groups and are supplied with hyperlinks
+        to the cards: birth years, death years, birth places, death places, death causes,
+        occupations, religion and sources. The book begins with a table of contents;
+        all sections and cards are linked with cross-reference hyperlinks.
+    </p>
+
+    <p>
+        The book can be saved in HTML, RTF or PDF formats -
+        the format is determined by the file name extension in the save dialog.
+        The finished file opens in the program registered in the system
+        as the default action for files of the specified type.
+    </p>
+
+    <p>
+        When exporting to HTML, a style.css file is created next to the book file.
+        If a "fb_styles/style.css" file is placed in advance in the "externals" subfolder
+        of the program, it is used as a style template instead of the standard one -
+        this way you can customize the appearance of the HTML version of the book to your liking.
+    </p>
+
+    <p>
+        Book generation options are located in the "Options" dialog,
+        "Reports" section, "<a href="gkhOptions.html#reports">Book of families</a>" page:
+    </p>
+    <ul>
+        <li>The "Include events" option specifies including life events of persons in the cards.</li>
+        <li>
+            The "Include family events" option specifies additionally including events
+            of the families the person participates in.
+        </li>
+        <li>The "Include notes" option specifies including text notes of persons in the cards.</li>
+        <li>
+            The "Notes without line breaks" option - notes are output as a single paragraph:
+            line breaks and empty lines of the note are ignored.
+        </li>
+    </ul>
+
+    <hr>
+    <p>
+        See also: <a href="gkhPedigrees.html">Pedigree</a>,
+        <a href="gkhRec_Individual.html">Personal records</a>, <a href="gkhOptions.html">Options</a>.
+    </p>
+
+</body>
+</html>

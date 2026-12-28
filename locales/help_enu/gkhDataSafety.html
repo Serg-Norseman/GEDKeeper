@@ -38,8 +38,43 @@
 
     <hr>
     <p>
-        Attention: Automatic backups only create copies of the database file (*.ged). No copies of the archive or storage are created.
+        Attention: Automatic backups only create copies of the database file (*.ged). No copies of the archive are created.
     </p>
+
+    <hr>
+    <h2>Database files protection</h2>
+
+    <p>
+        In addition to backups, the program automatically protects the files of open databases
+        from typical data loss situations:
+    </p>
+    <ul>
+        <li>
+            <b>Lock files.</b> Next to the database file, the program creates a service lock file
+            (with the ".gklock" extension). When you try to open a database that is already open in another
+            GEDKeeper instance (on another computer, in another session or virtual machine), the program reports
+            who opened the file and when, and offers to open the database in "read-only" mode or cancel
+            the opening. Stale (not refreshed for more than 5 minutes) locks are taken over automatically.
+        </li>
+        <li>
+            <b>"Read-only" mode.</b> In this mode, editing and saving of the database are blocked,
+            the corresponding interface buttons are inactive, and a "[read-only]" mark is displayed
+            in the window title.
+        </li>
+        <li>
+            <b>Atomic saving.</b> The database file is written to a temporary file with forced disk flush
+            and atomic replacement: a failure at any moment of saving cannot leave a truncated or empty
+            database file. When the option of backing up the previous file is enabled, the previous version
+            is atomically saved to a ".bak" file. The same applies to exporting a part of the database
+            in the split tool.
+        </li>
+        <li>
+            <b>Emergency recovery.</b> When a critical program error occurs, an emergency autosave
+            of the database is performed to a ".restore" file; the writing is atomic and cannot remain
+            truncated. When opening a database, next to which a recovery file is found, the program offers
+            to restore the data from it; the recovery file is deleted after the first successful save.
+        </li>
+    </ul>
 
     <hr>
     <p>See also: <a href="gkhOptions.html">Options</a>.</p>

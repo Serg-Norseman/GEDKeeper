@@ -11,8 +11,33 @@
 
     <p>
         Esta función busca una cadena dada y la sustituye por otro valor.
-        En la implementación actual, la búsqueda se realiza sólo en registros personales, en nombres,
-        valores de hechos y asociaciones.
+        El diálogo se invoca con el comando &quot;Buscar y Reemplazar...&quot; del menú &quot;Editar&quot; (Ctrl+H).
+        La búsqueda se realiza en un solo tipo de registros a la vez: el programa toma
+        el tipo de registros de la pestaña actual de la ventana de trabajo; no se puede elegir otro tipo.
+        Para cada tipo de registros sólo se procesan ciertas propiedades,
+        cuya lista el programa forma automáticamente:
+    </p>
+
+    <table>
+        <tr><th>Tipo de registros</th><th>Propiedades procesadas</th></tr>
+        <tr><td>Individuo</td><td>Nombre, Ubicación, Hecho, Asociación</td></tr>
+        <tr><td>Familia</td><td>Ubicación</td></tr>
+        <tr><td>Nota</td><td>Texto</td></tr>
+        <tr><td>Multimedia</td><td>Nombre, Archivo (ruta al archivo)</td></tr>
+        <tr><td>Fuente</td><td>Nombre</td></tr>
+        <tr><td>Repositorio</td><td>Nombre</td></tr>
+        <tr><td>Grupo</td><td>Nombre</td></tr>
+        <tr><td>Investigación</td><td>Nombre</td></tr>
+        <tr><td>Tarea</td><td>Objetivo</td></tr>
+        <tr><td>Correspondencia</td><td>Tema</td></tr>
+        <tr><td>Ubicación</td><td>Nombre</td></tr>
+    </table>
+
+    <p>
+        El tipo de registros y la propiedad se seleccionan en el grupo &quot;Filtro&quot;.
+        La navegación por las coincidencias encontradas se realiza con los botones &quot;Anterior&quot; y &quot;Siguiente&quot;,
+        el reemplazo - con los botones &quot;Reemplazar&quot; (coincidencia actual) y &quot;Reemplazar todo&quot;.
+        El historial de las cadenas de búsqueda y reemplazo introducidas se guarda entre sesiones de trabajo.
     </p>
 
     <p>

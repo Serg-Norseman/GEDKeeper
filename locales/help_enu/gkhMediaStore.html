@@ -10,10 +10,10 @@
     <h1>Storing multimedia content files</h1>
 
     <p>
-        There are five ways to store multimedia content within GEDKeeper:
+        There are four ways to store multimedia content within GEDKeeper:
         store the file in its' original place and use an absolute pathname as a
-        reference, relative path, use file &quot;storage&quot; (a directory), or use a file
-        archive (ZIP), web link. Each method has its own advantages.
+        reference, relative path, use a file archive (ZIP), or a web link.
+        Each method has its own advantages.
     </p>
 
     <ul>
@@ -44,17 +44,6 @@
             add large files (video, music, and photos) into an archive&mdash;it is
             disallowed by GEDKeeper. Large non-text (binary) files have very low compression rates,
             that is why there is no sense to add such files into an archive.
-            Such files are treated in the &quot;Saving to the store&quot; method.
-        </li>
-
-        <li>
-            &quot;Saving to the store&quot;. In this case, GEDKeeper creates a new
-            directory near your database file (in the same directory with the database
-            filename). The new directory has the same name as your database
-            filename. When you add a multimedia file to the database, this file is
-            copied into this directory. Thus, you got a centralized files storage
-            linked to your database, which is very easy to be moved to another
-            system&mdash;you just copy the database file and its sibling directory of the same name.
         </li>
 
         <li>
@@ -70,16 +59,26 @@
 
     <hr>
     <p>
+        Note: in earlier versions of the program, there was a "storage" method - a separate folder
+        with the same name as the database file, into which the program copied all added files.
+        This method has been abolished: when opening databases of older versions, all links of the
+        "storage" type are automatically converted to relative paths to the same-named folder next
+        to the database. Therefore, old storage folders continue to work as ordinary folders with
+        relative links.
+    </p>
+
+    <hr>
+    <p>
         Use case that ensures file path reliability and independence from internal path
-        storage methods in GEDKeeper (archive, storage):
+        storage methods in GEDKeeper (archive):
     </p>
     <ul>
-        <li>make a separate storage folder, your own, next to the database file or relatively close;</li>
+        <li>make a separate folder for multimedia files, your own, next to the database file or relatively close;</li>
         <li>place, name and organize files there yourself as you like;</li>
         <li>add multimedia to the database using relative paths.</li>
     </ul>
     <p>
-        Advantages: short path to the file in the database, storage can be located next to the file,
+        Advantages: short path to the file in the database, the folder with files can be located next to the file,
         organization of files in the folder is as convenient.
     </p>
 
@@ -100,17 +99,8 @@
     <p>
         <b>Important</b>: GEDKeeper does not have the technical ability to track changes in file names
         or their locations if they were added using direct or relative links.
-        Therefore, it is not recommended to change the name or location of a file after it has been added to the database.
-        It is also not recommended to attempt to reorganize files in the storage folder.
-    </p>
-
-    <hr>
-    <p>
-        <b>Important</b>: when using the GEDKeeper program on Windows 10/11 operating systems,
-        if there is a space at the end of the database file name (for example, "Database .ged"),
-        multimedia files saved in the <u>storage</u> may not open in the program due to the occurrence of
-        system errors accessing the storage folder with a space at the end of the name (the storage folder is always created
-        with exactly the same name as the database).
+        Therefore, it is not recommended to change the name or location of a file after it has been added to the database,
+        including reorganizing files in the folder with relative links.
     </p>
 
     <hr>

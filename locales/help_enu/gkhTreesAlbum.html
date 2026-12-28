@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <link rel="stylesheet" href="../help/styles.css" type="text/css">
+    <title>Album of Trees</title>
+</head>
+<body>
+
+    <h1>Album of Trees</h1>
+
+    <p>
+        The Album of Trees is a PDF document in which the descendants tree of each
+        progenitor of the database is displayed as a separate chart fragment. Fragments
+        are arranged on pages in compact blocks, like photographs in an old photo album,
+        which allows several trees to fit on one page at once. The document is intended
+        for printing and viewing in third-party programs.
+    </p>
+
+    <p>
+        To build the album, select the "Album of Trees" item in the "Pedigree" menu.
+        The album is built for the entire database, no person selection is required.
+        Generation runs in the background with a progress indicator,
+        so the program interface is not blocked even on large databases.
+        After completion, the finished file opens in the program registered in the system
+        as the default action for PDF files.
+    </p>
+
+    <p>
+        A person is considered a progenitor if they have at least the specified number
+        of descendant generations. Each such progenitor corresponds to a separate album
+        fragment - a chart of their descendants tree. Each person in a fragment has a label
+        with a unique number, and at the points where the tree branch continues in another
+        fragment, a transition link to the continuation is displayed. This allows persons
+        to be cross-referenced between fragments and large trees to be read piece by piece.
+    </p>
+
+    <p>
+        Wide fragments consisting of a single generation of descendants are laid out in a
+        staggered pattern: descendants with even numbers are moved to the second row, their
+        lines pass in the gaps between the descendants of the first row. This method saves
+        the page width and keeps the kinship lines readable.
+    </p>
+
+    <p>
+        Album generation options are located in the "Options" dialog,
+        "Reports" section, "<a href="gkhOptions.html#reports">Album of Trees</a>" page:
+    </p>
+    <ul>
+        <li>
+            The "Compact packing of fragments" option specifies placing several fragments
+            on one page at once, whenever possible.
+        </li>
+        <li>
+            The "Minimum generations for a separate fragment" option defines how many generations
+            of descendants a person must have to get their own fragment in the album.
+            The smaller the value, the more fragments there are and the smaller the branches.
+        </li>
+        <li>
+            The "Borders" option specifies the style of the frame drawn around each fragment
+            on the album pages (the same frame styles as those of tree charts).
+        </li>
+    </ul>
+
+    <hr>
+    <p>
+        See also: <a href="gkhTreeChart.html">Family tree</a>, <a href="gkhPedigrees.html">Pedigree</a>,
+        <a href="gkhTools_PatSearch.html">Search for patriarchs</a>, <a href="gkhOptions.html">Options</a>.
+    </p>
+
+</body>
+</html>

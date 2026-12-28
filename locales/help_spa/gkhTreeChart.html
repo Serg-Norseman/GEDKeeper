@@ -40,6 +40,13 @@
     <hr>
 
     <p>
+        En los casos de lagunas en las fuentes de datos (por ejemplo, en los censos), puede ser sabido que una pareja
+        tuvo un hijo, pero el sexo de la persona hija quedó desconocido. La rama del diagrama de descendientes
+        continúa también a través de una persona de sexo indefinido: sus hijos se adhieren directamente a ella.
+    </p>
+
+
+    <p>
         Después de crear un árbol, puede utilizar el botón de guardar
         <img src="../help/images/iSaveImage.gif" alt="guardar"> para exportar el árbol en uno de los siguientes formatos:
         formato rasterizado (BMP, GIF, JPEG, PNG) o vectorial (EMF, SVG, PDF).
@@ -79,6 +86,20 @@
     </ul>
 
     <hr>
+    <p>
+        Con la opción «Mini mapa» activada, en la esquina inferior izquierda de la ventana del diagrama se muestra
+        un esquema de vista general de todo el árbol: las tarjetas se muestran con los mismos colores que en el
+        propio diagrama, un marco marca el área visible. Un clic o arrastre en el mini mapa navega al lugar
+        correspondiente del árbol. El mini mapa no se muestra cuando el árbol entero cabe en la ventana.
+        La opción se activa en las <a href="gkhOptions.html">Opciones</a>, grupo «Diagramas», página «Árboles»;
+        está desactivada por defecto.
+    </p>
+
+    <p>
+        Con la opción «Guardar la escala» activada, la escala seleccionada del diagrama se recuerda
+        y se restaura la próxima vez que se abre el árbol.
+    </p>
+
     <p>
         El número de generaciones visibles (tanto de antepasados como de descendientes)
         puede ajustarse de una a nueve (o ilimitadas) mediante el botón &quot;Generaciones&quot; del menú desplegable.
@@ -270,15 +291,25 @@
         <dt>Por personas determinadas</dt>
         <dd>
             Esta es una forma de obtener un árbol simplificado para una, dos, o más personas, si es necesario mostrar
-            claramente su relación. Es decir, al construir un árbol a partir de algún antepasado y establecer uno o más
-            descendientes en este filtro - el árbol mostrará <i>sólo</i> las cadenas de personas que unen al antepasado
-            con los descendientes seleccionados.
+            claramente su relación. En un árbol de descendientes, al construirlo a partir de algún antepasado y
+            establecer uno o más descendientes en este filtro - el árbol mostrará <i>sólo</i> las cadenas de personas
+            que unen al antepasado con los descendientes seleccionados. En un árbol de antepasados, simétricamente,
+            sólo permanecen las líneas de parentesco desde la persona central hasta los antepasados marcados.
         </dd>
 
         <dt>Además - por fuentes</dt>
         <dd>
             Permite simplificar el trabajo con el árbol al procesar alguna fuente. Sólo permanecerán en el árbol las
-            personas que tengan vínculos con la fuente especificada.
+            personas que tengan vínculos con la fuente especificada. Las fuentes de la lista pueden mostrarse en un
+            formato cómodo («nombre, fecha, repositorios») - opción en las <a href="gkhOptions.html">Opciones</a>,
+            grupo «Interfaz», página «Navegación».
+        </dd>
+
+        <dt>Ocultar las fechas después del límite</dt>
+        <dd>
+            Oculta en las tarjetas del árbol las fechas de los eventos ocurridos después de la fecha límite
+            especificada. Es útil para analizar el árbol en un determinado momento, o para ocultar las fechas
+            de las personas vivas al publicar el árbol.
         </dd>
     </dl>
 

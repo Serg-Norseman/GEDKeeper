@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <link rel="stylesheet" href="../help/styles.css" type="text/css">
+    <title>Álbum de árboles</title>
+</head>
+<body>
+
+    <h1>Álbum de árboles</h1>
+
+    <p>
+        El Álbum de árboles es un documento PDF en el que el árbol de descendientes de cada
+        progenitor de la base de datos se muestra como un fragmento independiente del diagrama.
+        Los fragmentos se colocan en las páginas en bloques compactos, como fotografías en un
+        álbum de fotos antiguo, lo que permite colocar varios árboles en una misma página.
+        El documento está destinado a la impresión y visualización en programas de terceros.
+    </p>
+
+    <p>
+        Para construir el álbum, seleccione el elemento &quot;Álbum de árboles&quot; en el menú &quot;Genealogía&quot;.
+        El álbum se construye para toda la base de datos, no se requiere seleccionar una persona.
+        La generación se realiza en segundo plano con un indicador de progreso,
+        por lo que la interfaz del programa no se bloquea ni siquiera en bases de datos grandes.
+        Tras finalizar, el archivo terminado se abre en el programa registrado en el sistema
+        como acción predeterminada para los archivos PDF.
+    </p>
+
+    <p>
+        Se considera progenitora a la persona que tiene al menos el número especificado
+        de generaciones de descendientes. A cada progenitor corresponde un fragmento
+        independiente del álbum - el diagrama de su árbol de descendientes. Cada persona de un
+        fragmento tiene una etiqueta con un número único, y en los puntos donde la rama del árbol
+        continúa en otro fragmento se muestra un enlace de transición a la continuación.
+        Esto permite cotejar personas entre fragmentos y leer árboles grandes por partes.
+    </p>
+
+    <p>
+        Los fragmentos anchos formados por una sola generación de descendientes se disponen en
+        &quot;tablero de ajedrez&quot;: los descendientes con números pares se trasladan a la segunda fila,
+        sus líneas pasan por los huecos entre los descendientes de la primera fila. Este método
+        ahorra el ancho de la página y mantiene la legibilidad de las líneas de parentesco.
+    </p>
+
+    <p>
+        Las opciones de generación del álbum se encuentran en el diálogo &quot;Opciones&quot;,
+        sección &quot;Reportes&quot;, página &quot;<a href="gkhOptions.html#reports">Álbum de árboles</a>&quot;:
+    </p>
+    <ul>
+        <li>
+            La opción &quot;Empaquetado compacto de fragmentos&quot; especifica la colocación de varios fragmentos
+            en una misma página, siempre que sea posible.
+        </li>
+        <li>
+            La opción &quot;Generaciones mínimas para un fragmento independiente&quot; define cuántas generaciones
+            de descendientes debe tener una persona para obtener su propio fragmento en el álbum.
+            Cuanto menor sea el valor, más fragmentos habrá y más pequeñas serán las ramas.
+        </li>
+        <li>
+            La opción &quot;Bordes&quot; especifica el estilo del marco que se dibuja alrededor de cada
+            fragmento en las páginas del álbum (los mismos estilos de marcos que los de los diagramas de árboles).
+        </li>
+    </ul>
+
+    <hr>
+    <p>
+        Ver también: <a href="gkhTreeChart.html">Arbol genealógico</a>, <a href="gkhPedigrees.html">Genealogía</a>,
+        <a href="gkhTools_PatSearch.html">Búsqueda de patriarcas</a>, <a href="gkhOptions.html">Opciones</a>.
+    </p>
+
+</body>
+</html>
