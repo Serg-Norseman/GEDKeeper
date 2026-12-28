@@ -520,11 +520,12 @@ namespace GKUI.Components
             }
         }
 
-        /*protected override void OnLoadComplete(EventArgs e)
+        protected override void OnLoadComplete(EventArgs e)
         {
             base.OnLoadComplete(e);
 
-            // Eto/Wpf: the opening centering from GenChartInt runs before the window
+#if OS_LINUX
+            // Eto/Gtk: the opening centering from GenChartInt runs before the window
             // is realized: the viewport is still empty, and the pre-layout scroll
             // assignments are discarded by the first layout, so every tree window
             // but the first in a session opened uncentered. Re-run the centering
@@ -533,7 +534,8 @@ namespace GKUI.Components
                 fTween.StopTween();
                 CenterPerson(fSelected ?? fModel.Root, true);
             }
-        }*/
+#endif
+        }
 
         protected override void OnSizeChanged(EventArgs e)
         {
@@ -912,9 +914,7 @@ namespace GKUI.Components
 
         public void CenterPerson(TreeChartPerson person, bool animation = true)
         {
-            var viewport = this.Viewport;
-            if (viewport.IsEmpty())
-                viewport = UIHelper.Rt2Rt(this.VisibleRect);
+            var viewport = UIHelper.Rt2Rt(this.VisibleRect);
 
             if (person == null || viewport.IsEmpty() || fTween.Busy) return;
 
