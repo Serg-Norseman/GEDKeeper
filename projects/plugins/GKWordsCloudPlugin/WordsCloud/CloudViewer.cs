@@ -18,6 +18,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
 using BSLib;
+using BSLib.DataViz.WordCloud;
 using GKUI.Components;
 
 namespace GKWordsCloudPlugin.WordsCloud

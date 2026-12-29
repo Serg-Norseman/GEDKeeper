@@ -7,7 +7,7 @@
  */
 
 /*
- * Tests of the generalized cloud model (GKWordsCloudPlugin): weighted items
+ * Tests of the generalized cloud model (BSLib.DataViz.WordCloud): weighted items
  * of an arbitrary type are placed radially without overlaps, heavier first;
  * the arrangement is deterministic and incremental adding matches the batch one.
  */
@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using BSLib;
 using NUnit.Framework;
 
-namespace GKWordsCloudPlugin.WordsCloud
+namespace BSLib.DataViz.WordCloud
 {
     public sealed class TestCloudItem
     {

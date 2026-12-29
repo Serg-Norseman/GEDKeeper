@@ -9,13 +9,13 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
+using BSLib.DataViz.WordCloud;
 using GKCore;
 using GKCore.Design;
 using GKCore.Design.Controls;
 using GKCore.Locales;
 using GKCore.Stats;
 using GKUI.Themes;
-using GKWordsCloudPlugin.WordsCloud;
 
 namespace GKWordsCloudPlugin
 {

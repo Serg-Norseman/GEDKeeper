@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using BSLib.DataViz.WordCloud;
 using Eto.Forms;
 using Eto.Serialization.Xaml;
 using GKCore;

@@ -9,6 +9,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using BSLib.DataViz.WordCloud;
 using GDModel;
 using GKCore;
 using GKCore.Design;
@@ -16,7 +17,6 @@ using GKCore.Design.Graphics;
 using GKCore.Locales;
 using GKCore.Plugins;
 using GKCore.Stats;
-using GKWordsCloudPlugin.WordsCloud;
 
 [assembly: AssemblyTitle("GKWordsCloudPlugin")]
 [assembly: AssemblyDescription("GEDKeeper WordsCloud plugin")]

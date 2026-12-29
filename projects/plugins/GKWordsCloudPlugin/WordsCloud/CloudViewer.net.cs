@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using BSLib;
+using BSLib.DataViz.WordCloud;
 using Eto.Drawing;
 using Eto.Forms;
 using GKUI.Components;
