@@ -282,5 +282,69 @@ namespace GKCore.Events
 
             TestUtils.RemoveTestFile(fileName);
         }
+
+        [Test]
+        public void Test_Load_KeepsDuplicateCustomDefs()
+        {
+            // several definitions entered by the user with the same tag:type pair;
+            // none of them must be silently merged away on reload
+            var defs = new EventDefinitions();
+            defs.InitPredefined();
+
+            defs.Add(new EventDef("MyFact1", "desc1", GEDCOMTagName.FACT, "MyType", true, EventTarget.etIndividual));
+            defs.Add(new EventDef("MyFact2", "desc2", GEDCOMTagName.FACT, "MyType", true, EventTarget.etIndividual));
+            defs.Add(new EventDef("MyFact3", "desc3", GEDCOMTagName.FACT, "MyType", false, EventTarget.etIndividual));
+
+            string fileName = TestUtils.GetTempFilePath("event_defs_duplicates.yaml", out bool isLocked);
+            Assert.IsFalse(isLocked, "test file is locked");
+
+            defs.Save(fileName);
+            defs.Load(fileName);
+
+            Assert.AreEqual(3, CountDefs(defs, GEDCOMTagName.FACT, "MyType"),
+                "duplicate custom definitions must stay separate after reload");
+
+            // a repeated cycle (save after reload) must not lose them either
+            defs.Save(fileName);
+            defs.Load(fileName);
+
+            Assert.AreEqual(3, CountDefs(defs, GEDCOMTagName.FACT, "MyType"),
+                "duplicate custom definitions must survive a repeated save/load cycle");
+
+            TestUtils.RemoveTestFile(fileName);
+        }
+
+        [Test]
+        public void Test_Load_PredefinedKeepsLocalizationName()
+        {
+            // for a predefined definition only the Enabled toggle is persisted;
+            // the display name must not be restored from the file
+            var defs = new EventDefinitions();
+            defs.InitPredefined();
+
+            var birt = defs.Find(GEDCOMTagName.BIRT, "");
+            Assert.IsNotNull(birt);
+            birt.Enabled = false;
+
+            string fileName = TestUtils.GetTempFilePath("event_defs_predef.yaml", out bool isLocked);
+            Assert.IsFalse(isLocked, "test file is locked");
+
+            defs.Save(fileName);
+
+            // make the stored name differ from the current localization
+            string content = File.ReadAllText(fileName);
+            content = content.Replace("DisplayName: Birth", "DisplayName: ObsoleteName");
+            File.WriteAllText(fileName, content);
+
+            defs.Load(fileName);
+
+            var reloaded = defs.Find(GEDCOMTagName.BIRT, "");
+            Assert.IsNotNull(reloaded);
+            Assert.IsFalse(reloaded.Enabled, "the user's Enabled toggle must be restored for a predefined definition");
+            Assert.AreEqual("Birth", reloaded.DisplayName,
+                "the display name of a predefined definition must follow the current localization");
+
+            TestUtils.RemoveTestFile(fileName);
+        }
     }
 }

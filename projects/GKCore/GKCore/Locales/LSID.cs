@@ -1168,7 +1168,8 @@ namespace GKCore.Locales
         /* 1098 */ FileOpenedElsewhere,
         /* 1099 */ RestoreFound,
         /* 1100 */ FileIsReadOnly,
+        /* 1101 */ DuplicateEventDefWarning,
 
-        /* 0000 */ Last = FileIsReadOnly
+        /* 0000 */ Last = DuplicateEventDefWarning
     }
 }

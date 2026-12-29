@@ -719,9 +719,17 @@ namespace GKCore.Controllers
 
                 if (!exists) {
                     if (result.Result) {
-                        // add through the directory: the tag:type index must stay consistent
-                        eventDefs.Add(eventDef);
-                        result.Result = true;
+                        if (eventDefs.Find(eventDef.Tag, eventDef.Type) != null) {
+                            // a definition is identified by the tag:type pair;
+                            // a second definition with the same pair is not allowed
+                            await AppHost.StdDialogs.ShowError(LangMan.LS(LSID.DuplicateEventDefWarning));
+                            eventDef = null;
+                            result.Result = false;
+                        } else {
+                            // add through the directory: the tag:type index must stay consistent
+                            eventDefs.Add(eventDef);
+                            result.Result = true;
+                        }
                     } else {
                         eventDef = null;
                     }

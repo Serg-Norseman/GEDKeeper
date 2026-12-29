@@ -227,13 +227,15 @@ namespace GKCore.Events
             for (int i = 0; i < loadedDefs.Length; i++) {
                 var loadedDef = loadedDefs[i];
 
-                var eventDef = Find(loadedDef.Tag, loadedDef.Type);
-                if (eventDef != null) {
-                    eventDef.Enabled = loadedDef.Enabled;
-                    eventDef.DisplayName = loadedDef.DisplayName;
-                    // other properties don't change
+                var existingDef = Find(loadedDef.Tag, loadedDef.Type);
+                if (existingDef != null && existingDef.Protected) {
+                    // for a predefined definition, only the user's Enabled toggle is
+                    // restored; the display name must follow the current localization
+                    existingDef.Enabled = loadedDef.Enabled;
                 } else {
-                    eventDef = new EventDef(loadedDef.DisplayName, loadedDef.Description, loadedDef.Tag, loadedDef.Type, loadedDef.Enabled, loadedDef.Target);
+                    // a custom definition is (re-)added as a separate entry:
+                    // duplicate tag:type entries from the file are not merged silently
+                    var eventDef = new EventDef(loadedDef.DisplayName, loadedDef.Description, loadedDef.Tag, loadedDef.Type, loadedDef.Enabled, loadedDef.Target);
                     Add(eventDef);
                 }
             }

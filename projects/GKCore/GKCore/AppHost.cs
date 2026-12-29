@@ -1321,6 +1321,9 @@ namespace GKCore
 
                         // the same for the edits of the collected names table
                         SaveNamesTable();
+
+                        // the same for the custom event definitions catalog
+                        DoneEventDefs();
                     }
                 }
             } catch (Exception ex) {
