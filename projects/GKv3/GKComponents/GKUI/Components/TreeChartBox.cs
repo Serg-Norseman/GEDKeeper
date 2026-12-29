@@ -685,6 +685,20 @@ namespace GKUI.Components
 
             switch (fMode) {
                 case ChartControlMode.Default:
+                    // hit-testing of the routed auxiliary lines (associations,
+                    // reduction) goes before the selection of persons;
+                    // a click off the lines drops the selection
+                    if (e.Buttons == MouseButtons.Primary) {
+                        Point linePt = GetImageRelativeLocation(e.Location, true);
+                        RoutedLine routedLine = fModel.FindRoutedLineAt(linePt.X, linePt.Y);
+                        fModel.SelectRoutedLine(routedLine);
+                        if (routedLine != null) {
+                            e.Handled = true;
+                            base.OnMouseDown(e);
+                            return;
+                        }
+                    }
+
                     TreeChartPerson mPers;
                     MouseAction mAct = GetMouseAction(e, MouseEvent.meDown, out mPers);
 

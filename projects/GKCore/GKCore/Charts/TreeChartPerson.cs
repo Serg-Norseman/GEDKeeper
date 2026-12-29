@@ -427,7 +427,7 @@ namespace GKCore.Charts
                         Sources = Array.Empty<GDMSourceCitation>();
                     }
 
-                    if (options.ShowInfoLines && fRec.HasAssociations) {
+                    if (options.ShowAssociationLines && fRec.HasAssociations) {
                         Associations = new string[fRec.Associations.Count];
                         for (int i = 0; i < fRec.Associations.Count; i++)
                             Associations[i] = fRec.Associations[i].XRef;

@@ -51,6 +51,8 @@ namespace GKUI.Forms
         private CheckMenuItem miXRefVisible;
         private CheckMenuItem miTrackSelectedLines;
         private CheckMenuItem miTrackMatchedSources;
+        private CheckMenuItem miAssociationLines;
+        private CheckMenuItem miReductionLines;
         private ButtonMenuItem miRebuildTree;
         private ButtonMenuItem miFillColor;
         private ButtonMenuItem miFillImage;
@@ -144,6 +146,9 @@ namespace GKUI.Forms
 
             miTrackMatchedSources.Checked = fTreeBox.Options.TrackMatchedSources;
 
+            miAssociationLines.Checked = fTreeBox.Options.ShowAssociationLines;
+            miReductionLines.Checked = fTreeBox.Options.ShowReductionLines;
+
             miParentAges.Checked = fTreeBox.Options.ParentAges;
 
             miTraceSelected.Checked = fTreeBox.Options.TraceSelected;
@@ -201,6 +206,12 @@ namespace GKUI.Forms
             miTrackMatchedSources = new CheckMenuItem();
             miTrackMatchedSources.Click += miTrackMatchedSources_Click;
 
+            miAssociationLines = new CheckMenuItem();
+            miAssociationLines.Click += miAssociationLines_Click;
+
+            miReductionLines = new CheckMenuItem();
+            miReductionLines.Click += miReductionLines_Click;
+
             miParentAges = new CheckMenuItem();
             miParentAges.Click += miParentAges_Click;
 
@@ -223,6 +234,8 @@ namespace GKUI.Forms
                                          miXRefVisible,
                                          miTrackSelectedLines,
                                          miTrackMatchedSources,
+                                         miAssociationLines,
+                                         miReductionLines,
                                          miParentAges,
                                          new SeparatorMenuItem(),
                                          miFillColor,
@@ -615,6 +628,20 @@ namespace GKUI.Forms
         {
             fTreeBox.Options.TrackMatchedSources = miTrackMatchedSources.Checked;
             fTreeBox.Invalidate();
+        }
+
+        private void miAssociationLines_Click(object sender, EventArgs e)
+        {
+            fTreeBox.Options.ShowAssociationLines = miAssociationLines.Checked;
+            // the associations of the persons are gathered on the chart rebuild
+            GenChart();
+        }
+
+        private void miReductionLines_Click(object sender, EventArgs e)
+        {
+            fTreeBox.Options.ShowReductionLines = miReductionLines.Checked;
+            // the routed lines are rebuilt lazily on the next draw
+            fTreeBox.Model.InvalidateRoutedLines();
         }
 
         private void miParentAges_Click(object sender, EventArgs e)

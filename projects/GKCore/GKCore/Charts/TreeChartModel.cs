@@ -53,7 +53,7 @@ namespace GKCore.Charts
             Y1 = y1;
             X2 = x2;
             Y2 = y2;
-            Distance = (float)Math.Sqrt(X1 * X2 + Y1 * Y2);
+            Distance = (float)Math.Sqrt((X2 - X1) * (X2 - X1) + (Y2 - Y1) * (Y2 - Y1));
             DashOffset = 0;
         }
 
@@ -114,7 +114,8 @@ namespace GKCore.Charts
         private bool fHasMediaFail;
         private TreeChartPerson fHighlightedPerson;
         private long fHighlightedStart;
-        private readonly List<LineHandle> fInfoLines;
+        private readonly List<RoutedLine> fRoutedLines;
+        private bool fRoutesDirty;
         private TreeChartKind fKind;
         private TreeChartPerson fKinRoot;
         private int fLevelDistance;
@@ -130,6 +131,10 @@ namespace GKCore.Charts
         private IPen fLineDottedSelectedPen;
         private IPen fLineTMSYPen;
         private IPen fLineTMSNPen;
+        private IPen fLineAssocPen;
+        private IPen fLineAssocSelPen;
+        private IPen fLineReductionPen;
+        private IPen fLineReductionSelPen;
         private IPen fLineMaleBorder;
         private IPen fLineFemaleBorder;
         private IPen fLineUnkBorder;
@@ -326,7 +331,7 @@ namespace GKCore.Charts
             fFilter = new ChartFilter();
             fFilterData = new GKVarCache<GDMIndividualRecord, bool>();
             fGraph = null;
-            fInfoLines = new List<LineHandle>();
+            fRoutedLines = new List<RoutedLine>();
             fLines = new Dictionary<int, LineHandle>();
             fPersons = new List<TreeChartPerson>();
             fPreparedFamilies = new HashSet<string>();
@@ -393,6 +398,22 @@ namespace GKCore.Charts
                         dashOffset = 0;
                     }
                     line.DashOffset = dashOffset;
+                }
+                reqInv = true;
+            }
+
+            if (fRoutedLines.Count > 0) {
+                // "marching ants" of the routed lines: the decreasing dash
+                // offset shifts the dash pattern forward along the segments,
+                // to the direction of the destination
+                foreach (var routedLine in fRoutedLines) {
+                    foreach (var line in routedLine.Segments) {
+                        var dashOffset = line.DashOffset - 1;
+                        if (dashOffset <= 0f) {
+                            dashOffset = line.Distance;
+                        }
+                        line.DashOffset = dashOffset;
+                    }
                 }
                 reqInv = true;
             }
@@ -1104,11 +1125,43 @@ namespace GKCore.Charts
 
             RecalcTreeBounds();
 
-            fInfoLines.Clear();
-            if (fOptions.ShowInfoLines) {
-                var router = new LineRouter(fPersons, fLines.Values.ToList());
+            // the map of the regular segments is gathered during the draw pass,
+            // so the routes of the auxiliary lines are rebuilt lazily on the
+            // first draw after the recalculation
+            fLines.Clear();
+            fRoutesDirty = true;
+        }
 
-                var dictionary = fPersons.Where(x => x.Rec != null).ToDictionary(x => x.Rec.XRef);
+        public void InvalidateRoutedLines()
+        {
+            fRoutesDirty = true;
+
+            if (fView != null) {
+                fView.Invalidate();
+            }
+        }
+
+        private void RebuildRoutedLines()
+        {
+            fRoutedLines.Clear();
+
+            var obstacles = new List<ExtRect>();
+            for (int i = 0; i < fPersons.Count; i++) {
+                var person = fPersons[i];
+                if (person.IsVisible) {
+                    obstacles.Add(person.Rect);
+                }
+            }
+
+            var router = new LineRouter(obstacles, fLines.Values.ToList());
+
+            if (fOptions.ShowAssociationLines) {
+                var personRecs = fPersons.Where(x => x.Rec != null);
+                var dictionary = new Dictionary<string, TreeChartPerson>();
+                foreach (var pRec in personRecs) {
+                    if (!dictionary.ContainsKey(pRec.Rec.XRef))
+                        dictionary.Add(pRec.Rec.XRef, pRec);
+                }
 
                 for (int i = 0; i < fPersons.Count; i++) {
                     var person = fPersons[i];
@@ -1116,12 +1169,41 @@ namespace GKCore.Charts
                         for (int k = 0; k < person.Associations.Length; k++) {
                             string assoXRef = person.Associations[k];
                             if (dictionary.TryGetValue(assoXRef, out TreeChartPerson target)) {
-                                router.Route(person, target, fInfoLines);
+                                AddRoutedLine(RoutedLineKind.Association, person, target, router);
                             }
                         }
                     }
                 }
             }
+
+            if (fOptions.ShowReductionLines) {
+                for (int i = 0; i < fPersons.Count; i++) {
+                    var person = fPersons[i];
+                    if (person.IsDup) {
+                        var primary = FindPersonByRec(person.Rec, true);
+                        if (primary != null && primary != person) {
+                            AddRoutedLine(RoutedLineKind.Reduction, person, primary, router);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void AddRoutedLine(RoutedLineKind kind, TreeChartPerson fromPerson, TreeChartPerson toPerson, LineRouter router)
+        {
+            var path = router.RouteBetween(fromPerson.Rect, toPerson.Rect);
+            if (path == null || path.Count < 2) return;
+
+            var routedLine = new RoutedLine(kind);
+
+            var prevPt = path[0];
+            for (int i = 1; i < path.Count; i++) {
+                var curr = path[i];
+                routedLine.Segments.Add(new LineHandle(prevPt.X, prevPt.Y, curr.X, curr.Y));
+                prevPt = curr;
+            }
+
+            fRoutedLines.Add(routedLine);
         }
 
         #endregion
@@ -1266,6 +1348,46 @@ namespace GKCore.Charts
             return null;
         }
 
+        public RoutedLine FindRoutedLineAt(int locX, int locY, int threshold = 3)
+        {
+            for (int i = 0; i < fRoutedLines.Count; i++) {
+                RoutedLine routedLine = fRoutedLines[i];
+                for (int k = 0; k < routedLine.Segments.Count; k++) {
+                    LineHandle seg = routedLine.Segments[k];
+                    if (PointSegmentDistance(locX, locY, seg.X1, seg.Y1, seg.X2, seg.Y2) <= threshold) {
+                        return routedLine;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        public void SelectRoutedLine(RoutedLine routedLine)
+        {
+            for (int i = 0; i < fRoutedLines.Count; i++) {
+                fRoutedLines[i].Selected = (fRoutedLines[i] == routedLine);
+            }
+
+            if (fView != null) {
+                fView.Invalidate();
+            }
+        }
+
+        private static float PointSegmentDistance(int px, int py, int x1, int y1, int x2, int y2)
+        {
+            // the segments of the routed lines are orthogonal, so the distance
+            // from the point to the axis-aligned segment is the distance to its
+            // bounding box
+            int minX = Math.Min(x1, x2);
+            int maxX = Math.Max(x1, x2);
+            int minY = Math.Min(y1, y2);
+            int maxY = Math.Max(y1, y2);
+            int dx = Math.Max(Math.Max(minX - px, 0), px - maxX);
+            int dy = Math.Max(Math.Max(minY - py, 0), py - maxY);
+            return (float)Math.Sqrt(dx * dx + dy * dy);
+        }
+
         public TreeChartPerson FindPersonByCoords(int aX, int aY)
         {
             TreeChartPerson result = null;
@@ -1396,6 +1518,13 @@ namespace GKCore.Charts
 
             fLineTMSYPen = fRenderer.CreatePen(clrTrackYes, 2.4f, DashPattern);
             fLineTMSNPen = fRenderer.CreatePen(clrTrackNo, 2.4f, DashPattern);
+
+            IColor clrAssoc = (fOptions != null) ? fOptions.AssociationLineColor : ChartRenderer.GetColor(TreeChartOptions.ASSOCIATION_LINE_COLOR);
+            IColor clrReduction = (fOptions != null) ? fOptions.ReductionLineColor : ChartRenderer.GetColor(TreeChartOptions.REDUCTION_LINE_COLOR);
+            fLineAssocPen = fRenderer.CreatePen(clrAssoc, 1.6f, DashPattern);
+            fLineAssocSelPen = fRenderer.CreatePen(clrAssoc, 2.8f, DashPattern);
+            fLineReductionPen = fRenderer.CreatePen(clrReduction, 1.6f, DashPattern);
+            fLineReductionSelPen = fRenderer.CreatePen(clrReduction, 2.8f, DashPattern);
         }
 
         private void DoneGraphics()
@@ -1419,6 +1548,11 @@ namespace GKCore.Charts
             if (fSolidBlack != null) fSolidBlack.Dispose();
             if (fSolidF != null) fSolidF.Dispose();
             if (fSolidM != null) fSolidM.Dispose();
+
+            fLineAssocPen?.Dispose();
+            fLineAssocSelPen?.Dispose();
+            fLineReductionPen?.Dispose();
+            fLineReductionSelPen?.Dispose();
         }
 
         public ExtRect GetExpanderRect(ExtRect personRect)
@@ -1461,6 +1595,16 @@ namespace GKCore.Charts
                 y2 = tmp;
             }
 
+            // every segment of the regular map is registered regardless of
+            // the visibility, so the line router gets the full map of the
+            // regular lines of the diagram
+            LineHandle line;
+            int hash = LineHandle.GetHashCode(x1, y1, x2, y2);
+            if (!fLines.TryGetValue(hash, out line)) {
+                line = new LineHandle(x1, y1, x2, y2);
+                fLines.Add(hash, line);
+            }
+
             bool isLineVisible = MathHelper.HasRangeIntersection(fVisibleArea.Left, fVisibleArea.Right, x1, x2)
                 && MathHelper.HasRangeIntersection(fVisibleArea.Top, fVisibleArea.Bottom, y1, y2);
 
@@ -1469,20 +1613,8 @@ namespace GKCore.Charts
             IPen linePen, decorativeLinePen;
 
             if (isTracked && fOptions.TrackMatchedSources) {
-                /*if (!isDotted) {
-                    linePen = fLineSelectedPen;
-                } else {
-                    linePen = fLineDottedSelectedPen;
-                }*/
                 linePen = isMatched ? fLineTMSYPen : fLineTMSNPen;
                 decorativeLinePen = null;
-
-                LineHandle line;
-                int hash = LineHandle.GetHashCode(x1, y1, x2, y2);
-                if (!fLines.TryGetValue(hash, out line)) {
-                    line = new LineHandle(x1, y1, x2, y2);
-                    fLines.Add(hash, line);
-                }
                 linePen.DashOffset = line.DashOffset;
             } else if (isTracked && fOptions.TrackSelectedLines) {
                 if (!isDotted) {
@@ -2071,7 +2203,7 @@ namespace GKCore.Charts
                 Draw(fRoot, fKind, drawMode);
             }
 
-            DrawInfoLines();
+            DrawRoutedLines();
 
             if (fOptions.BorderStyle != GfxBorderStyle.None) {
                 var rt = ExtRect.CreateBounds(fOffsetX, fOffsetY, fImageWidth, fImageHeight);
@@ -2079,14 +2211,58 @@ namespace GKCore.Charts
             }
         }
 
-        private void DrawInfoLines()
+        private void DrawRoutedLines()
         {
-            if (!fOptions.ShowInfoLines) return;
-
-            for (int i = 0; i < fInfoLines.Count; i++) {
-                LineHandle line = fInfoLines[i];
-                DrawLine(line.X1, line.Y1, line.X2, line.Y2, false, false, false);
+            if (fRoutesDirty) {
+                RebuildRoutedLines();
+                fRoutesDirty = false;
             }
+
+            if (fRoutedLines.Count == 0) return;
+
+            for (int i = 0; i < fRoutedLines.Count; i++) {
+                RoutedLine routedLine = fRoutedLines[i];
+                for (int k = 0; k < routedLine.Segments.Count; k++) {
+                    DrawRoutedSegment(routedLine.Kind, routedLine.Selected, routedLine.Segments[k]);
+                }
+            }
+        }
+
+        private void DrawRoutedSegment(RoutedLineKind kind, bool selected, LineHandle line)
+        {
+            int x1 = line.X1;
+            int y1 = line.Y1;
+            int x2 = line.X2;
+            int y2 = line.Y2;
+
+            // the segments are stored in the path order and can go in any
+            // direction; the visible area check needs the ordered ranges
+            if (x2 < x1) {
+                int tmp = x1;
+                x1 = x2;
+                x2 = tmp;
+            }
+
+            if (y2 < y1) {
+                int tmp = y1;
+                y1 = y2;
+                y2 = tmp;
+            }
+
+            bool isLineVisible = MathHelper.HasRangeIntersection(fVisibleArea.Left, fVisibleArea.Right, x1, x2)
+                && MathHelper.HasRangeIntersection(fVisibleArea.Top, fVisibleArea.Bottom, y1, y2);
+
+            if (!isLineVisible) return;
+
+            IPen linePen;
+            if (kind == RoutedLineKind.Reduction) {
+                linePen = selected ? fLineReductionSelPen : fLineReductionPen;
+            } else {
+                linePen = selected ? fLineAssocSelPen : fLineAssocPen;
+            }
+            linePen.DashOffset = line.DashOffset;
+
+            fRenderer.DrawLine(linePen, fOffsetX + line.X1, fOffsetY + line.Y1, fOffsetX + line.X2, fOffsetY + line.Y2);
         }
 
         private void Draw(TreeChartPerson person, TreeChartKind dirKind, ChartDrawMode drawMode)

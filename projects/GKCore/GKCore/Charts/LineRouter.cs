@@ -13,47 +13,53 @@ using BSLib;
 
 namespace GKCore.Charts
 {
+    /*
+     * Orthogonal router of auxiliary lines ("associations", reduction
+     * duplicates, in the future - fragments): A* over the adaptive grid built
+     * from the obstacle rectangles, with a hard prohibition of crossing cards
+     * and penalties for the turns and crossings of the regular diagram lines.
+     */
     public class LineRouter
     {
-        private readonly List<TreeChartPerson> fPersons;
+        // internal tunables of the routing engine (not user-facing options yet)
+        public float TurnPenalty { get; set; }
+        public float CrossingPenalty { get; set; }
+
+        private readonly List<ExtRect> fObstacles;
         private readonly List<LineHandle> fLines;
         private List<int> fCoordsX;
         private List<int> fCoordsY;
 
-        public LineRouter(List<TreeChartPerson> persons, List<LineHandle> lines)
+        public LineRouter(IList<ExtRect> obstacles, IList<LineHandle> lines)
         {
             fCoordsX = new List<int>();
             fCoordsY = new List<int>();
 
-            fPersons = persons;
-            fLines = lines;
+            fObstacles = (obstacles != null) ? new List<ExtRect>(obstacles) : new List<ExtRect>();
+            fLines = (lines != null) ? new List<LineHandle>(lines) : new List<LineHandle>();
+
+            TurnPenalty = 100f;
+            CrossingPenalty = 500f;
         }
 
-        public void Route(TreeChartPerson start, TreeChartPerson end, List<LineHandle> output)
+        public List<ExtPoint> RouteBetween(ExtRect fromRect, ExtRect toRect)
         {
-            var endpoints1 = GetNodeEndpoints(start.Rect);
-            var endpoints2 = GetNodeEndpoints(end.Rect);
+            var endpoints1 = GetNodeEndpoints(fromRect);
+            var endpoints2 = GetNodeEndpoints(toRect);
 
             ExtPoint bestPt1, bestPt2;
             FindClosestPair(endpoints1, endpoints2, out bestPt1, out bestPt2);
 
-            Route(bestPt1, bestPt2, output);
+            return Route(bestPt1, bestPt2);
         }
 
-        public void Route(ExtPoint start, ExtPoint end, List<LineHandle> output)
+        public List<ExtPoint> Route(ExtPoint start, ExtPoint end)
         {
             BuildAdaptiveGrid(start, end, 10);
 
             var reconstructPath = FindPath(start, end);
-            var finalPath = LineRouter.SimplifyPath(reconstructPath);
-            if (finalPath == null || finalPath.Count == 0) return;
-
-            var prevPt = finalPath[0];
-            for (int i = 1; i < finalPath.Count; i++) {
-                var curr = finalPath[i];
-                output.Add(new LineHandle(prevPt.X, prevPt.Y, curr.X, curr.Y));
-                prevPt = curr;
-            }
+            var finalPath = SimplifyPath(reconstructPath);
+            return finalPath;
         }
 
         public static List<ExtPoint> GetNodeEndpoints(ExtRect rect)
@@ -106,8 +112,7 @@ namespace GKCore.Charts
             var xSet = new HashSet<int> { start.X, end.X };
             var ySet = new HashSet<int> { start.Y, end.Y };
 
-            foreach (var pers in fPersons) {
-                var rect = pers.Rect;
+            foreach (var rect in fObstacles) {
                 var hh = rect.Top + rect.Height / 2;
                 var wp = rect.Width / 3;
                 var w1 = rect.Left + wp;
@@ -187,15 +192,15 @@ namespace GKCore.Charts
                 var neighbors = GetNeighbors(current.Position);
                 foreach (var neighborPos in neighbors) {
                     // Checking for blocks
-                    bool anyBlock = fPersons.Any(pers => IsLineIntersectingRect(current.Position, neighborPos, pers.Rect));
+                    bool anyBlock = fObstacles.Any(rect => IsLineIntersectingRect(current.Position, neighborPos, rect));
                     if (anyBlock) continue;
 
                     Vector newDir = GetDirection(current.Position, neighborPos);
 
                     // Calculation of weights
                     float stepDist = ManhattanDistance(current.Position, neighborPos);
-                    float turnPenalty = (current.Direction != Vector.Zero && current.Direction != newDir) ? 100f : 0f;
-                    float linePenalty = CountIntersections(current.Position, neighborPos) * 500f;
+                    float turnPenalty = (current.Direction != Vector.Zero && current.Direction != newDir) ? TurnPenalty : 0f;
+                    float linePenalty = CountIntersections(current.Position, neighborPos) * CrossingPenalty;
 
                     float tentativeG = current.G + stepDist + turnPenalty + linePenalty;
 

@@ -166,6 +166,7 @@
     <Compile Include="GKCore\Controllers\SexCheckDlgControllerTests.cs" />
     <Compile Include="GKCore\Controllers\SlideshowControllerTests.cs" />
     <Compile Include="GKCore\Controllers\SourceCitEditDlgControllerTests.cs" />
+    <Compile Include="GKCore\Charts\LineRouterTests.cs" />
     <Compile Include="GKCore\Controllers\SourceCallNumberDlgControllerTests.cs" />
     <Compile Include="GKCore\Controllers\SourceEditDlgControllerTests.cs" />
     <Compile Include="GKCore\Controllers\StatisticsWinControllerTests.cs" />

@@ -27,6 +27,8 @@
         private System.Windows.Forms.ToolStripMenuItem miXRefVisible;
         private System.Windows.Forms.ToolStripMenuItem miTrackSelectedLines;
         private System.Windows.Forms.ToolStripMenuItem miTrackMatchedSources;
+        private System.Windows.Forms.ToolStripMenuItem miAssociationLines;
+        private System.Windows.Forms.ToolStripMenuItem miReductionLines;
         private System.Windows.Forms.ToolStripMenuItem miRebuildTree;
         private System.Windows.Forms.ToolStripSeparator N8;
         private System.Windows.Forms.ToolStripMenuItem miFillColor;
@@ -95,6 +97,8 @@
             this.miXRefVisible = new System.Windows.Forms.ToolStripMenuItem();
             this.miTrackSelectedLines = new System.Windows.Forms.ToolStripMenuItem();
             this.miTrackMatchedSources = new System.Windows.Forms.ToolStripMenuItem();
+            this.miAssociationLines = new System.Windows.Forms.ToolStripMenuItem();
+            this.miReductionLines = new System.Windows.Forms.ToolStripMenuItem();
             this.N8 = new System.Windows.Forms.ToolStripSeparator();
             this.miFillColor = new System.Windows.Forms.ToolStripMenuItem();
             this.miFillImage = new System.Windows.Forms.ToolStripMenuItem();
@@ -245,6 +249,8 @@
             this.miXRefVisible,
             this.miTrackSelectedLines,
             this.miTrackMatchedSources,
+            this.miAssociationLines,
+            this.miReductionLines,
             this.miParentAges,
             this.N8,
             this.miFillColor,
@@ -333,6 +339,20 @@
             this.miTrackMatchedSources.Size = new System.Drawing.Size(186, 22);
             this.miTrackMatchedSources.Text = "miTrackMatchedSources";
             this.miTrackMatchedSources.Click += new System.EventHandler(this.miTrackMatchedSources_Click);
+            // 
+            // miAssociationLines
+            // 
+            this.miAssociationLines.Name = "miAssociationLines";
+            this.miAssociationLines.Size = new System.Drawing.Size(186, 22);
+            this.miAssociationLines.Text = "miAssociationLines";
+            this.miAssociationLines.Click += new System.EventHandler(this.miAssociationLines_Click);
+            // 
+            // miReductionLines
+            // 
+            this.miReductionLines.Name = "miReductionLines";
+            this.miReductionLines.Size = new System.Drawing.Size(186, 22);
+            this.miReductionLines.Text = "miReductionLines";
+            this.miReductionLines.Click += new System.EventHandler(this.miReductionLines_Click);
             // 
             // miParentAges
             // 

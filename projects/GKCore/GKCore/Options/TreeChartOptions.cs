@@ -29,6 +29,9 @@ namespace GKCore.Options
         public static readonly int UN_HUSBAND_COLOR = -2631681; // FFD7D7FF
         public static readonly int UN_WIFE_COLOR = -10281; // FFFFD7D7
 
+        public static readonly int ASSOCIATION_LINE_COLOR = -9473632; // FF7030A0
+        public static readonly int REDUCTION_LINE_COLOR = -1211087; // FFED7D31
+
         public bool ChildlessExclude;
         public bool Decorative;
         public bool FamilyVisible;
@@ -74,14 +77,17 @@ namespace GKCore.Options
         public bool UseAdditionalDates;
         public bool MultipleSpouseLines;
 
-        // temp debug option
-        public bool ShowInfoLines = false;
+        public bool ShowAssociationLines;
+        public bool ShowReductionLines;
 
         public IColor MaleColor;
         public IColor FemaleColor;
         public IColor UnkSexColor;
         public IColor UnHusbandColor;
         public IColor UnWifeColor;
+
+        public IColor AssociationLineColor;
+        public IColor ReductionLineColor;
 
         public IColor BackgroundColor;
         public string BackgroundImage;
@@ -163,12 +169,17 @@ namespace GKCore.Options
             TrackSelectedLines = true;
             TrackMatchedSources = false;
             FullNameOnOneLine = false;
+            ShowAssociationLines = false;
+            ShowReductionLines = false;
 
             MaleColor = ChartRenderer.GetColor(MALE_COLOR);
             FemaleColor = ChartRenderer.GetColor(FEMALE_COLOR);
             UnkSexColor = ChartRenderer.GetColor(UNK_SEX_COLOR);
             UnHusbandColor = ChartRenderer.GetColor(UN_HUSBAND_COLOR);
             UnWifeColor = ChartRenderer.GetColor(UN_WIFE_COLOR);
+
+            AssociationLineColor = ChartRenderer.GetColor(ASSOCIATION_LINE_COLOR);
+            ReductionLineColor = ChartRenderer.GetColor(REDUCTION_LINE_COLOR);
 
             DefFontName = AppHost.GfxProvider.GetDefaultFontName();
             DefFontSize = (int)AppHost.GfxProvider.GetDefaultFontSize();
@@ -263,6 +274,11 @@ namespace GKCore.Options
             TrackSelectedLines = srcOptions.TrackSelectedLines;
             TrackMatchedSources = srcOptions.TrackMatchedSources;
             FullNameOnOneLine = srcOptions.FullNameOnOneLine;
+            ShowAssociationLines = srcOptions.ShowAssociationLines;
+            ShowReductionLines = srcOptions.ShowReductionLines;
+
+            AssociationLineColor = srcOptions.AssociationLineColor;
+            ReductionLineColor = srcOptions.ReductionLineColor;
 
             BranchDistance = srcOptions.BranchDistance;
             LevelDistance = srcOptions.LevelDistance;
@@ -334,6 +350,9 @@ namespace GKCore.Options
             UnHusbandColor = ChartRenderer.GetColor(iniFile.ReadInteger("Chart", "UnHusbandColor", UN_HUSBAND_COLOR));
             UnWifeColor = ChartRenderer.GetColor(iniFile.ReadInteger("Chart", "UnWifeColor", UN_WIFE_COLOR));
 
+            AssociationLineColor = ChartRenderer.GetColor(iniFile.ReadInteger("Chart", "AssociationLineColor", ASSOCIATION_LINE_COLOR));
+            ReductionLineColor = ChartRenderer.GetColor(iniFile.ReadInteger("Chart", "ReductionLineColor", REDUCTION_LINE_COLOR));
+
             DefFontName = iniFile.ReadString("Chart", "FontName", AppHost.GfxProvider.GetDefaultFontName());
             DefFontSize = iniFile.ReadInteger("Chart", "FontSize", (int)AppHost.GfxProvider.GetDefaultFontSize());
             DefFontColor = ChartRenderer.GetColor(iniFile.ReadInteger("Chart", "FontColor", GKColors.Black));
@@ -358,6 +377,8 @@ namespace GKCore.Options
             TrackSelectedLines = iniFile.ReadBool("Chart", "TrackSelectedLines", true);
             TrackMatchedSources = iniFile.ReadBool("Chart", "TrackMatchedSources", false);
             FullNameOnOneLine = iniFile.ReadBool("Chart", "FullNameOnOneLine", false);
+            ShowAssociationLines = iniFile.ReadBool("Chart", "AssociationLines", false);
+            ShowReductionLines = iniFile.ReadBool("Chart", "ReductionLines", false);
 
             ParentAges = iniFile.ReadBool("Chart", "ParentAges", false);
             DateDesignations = iniFile.ReadBool("Chart", "DateDesignations", true);
@@ -422,6 +443,9 @@ namespace GKCore.Options
             iniFile.WriteInteger("Chart", "UnHusbandColor", UnHusbandColor.ToArgb());
             iniFile.WriteInteger("Chart", "UnWifeColor", UnWifeColor.ToArgb());
 
+            iniFile.WriteInteger("Chart", "AssociationLineColor", AssociationLineColor.ToArgb());
+            iniFile.WriteInteger("Chart", "ReductionLineColor", ReductionLineColor.ToArgb());
+
             iniFile.WriteString("Chart", "FontName", DefFontName);
             iniFile.WriteInteger("Chart", "FontSize", DefFontSize);
             iniFile.WriteInteger("Chart", "FontColor", DefFontColor.ToArgb());
@@ -446,6 +470,8 @@ namespace GKCore.Options
             iniFile.WriteBool("Chart", "TrackSelectedLines", TrackSelectedLines);
             iniFile.WriteBool("Chart", "TrackMatchedSources", TrackMatchedSources);
             iniFile.WriteBool("Chart", "FullNameOnOneLine", FullNameOnOneLine);
+            iniFile.WriteBool("Chart", "AssociationLines", ShowAssociationLines);
+            iniFile.WriteBool("Chart", "ReductionLines", ShowReductionLines);
 
             iniFile.WriteBool("Chart", "ParentAges", ParentAges);
             iniFile.WriteBool("Chart", "DateDesignations", DateDesignations);

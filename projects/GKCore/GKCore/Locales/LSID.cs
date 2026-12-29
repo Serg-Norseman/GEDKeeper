@@ -1169,7 +1169,9 @@ namespace GKCore.Locales
         /* 1099 */ RestoreFound,
         /* 1100 */ FileIsReadOnly,
         /* 1101 */ DuplicateEventDefWarning,
+        /* 1102 */ AssociationLines,
+        /* 1103 */ ReductionLines,
 
-        /* 0000 */ Last = DuplicateEventDefWarning
+        /* 0000 */ Last = ReductionLines
     }
 }

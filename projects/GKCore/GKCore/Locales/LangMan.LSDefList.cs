@@ -1144,6 +1144,8 @@ namespace GKCore.Locales
             /* 1099 */ "A recovery file {0} (from {1}) was found for this base. Restore the data from it?",
             /* 1100 */ "The file is opened in read-only mode.",
             /* 1101 */ "An event definition with this tag and type already exists",
+            /* 1102 */ "Association lines",
+            /* 1103 */ "Reduction lines",
         };
     }
 }

@@ -518,6 +518,8 @@ namespace GKCore.Controllers
             GetControl<IMenuItem>("miXRefVisible").Text = LangMan.LS(LSID.XRefVisible);
             GetControl<IMenuItem>("miTrackSelectedLines").Text = LangMan.LS(LSID.TrackSelectedLines);
             GetControl<IMenuItem>("miTrackMatchedSources").Text = LangMan.LS(LSID.TrackMatchedSources);
+            GetControl<IMenuItem>("miAssociationLines").Text = LangMan.LS(LSID.AssociationLines);
+            GetControl<IMenuItem>("miReductionLines").Text = LangMan.LS(LSID.ReductionLines);
             GetControl<IMenuItem>("miHideDescSpouses").Text = LangMan.LS(LSID.HideDescSpouses);
             GetControl<IMenuItem>("miParentAges").Text = LangMan.LS(LSID.ParentsAge);
 

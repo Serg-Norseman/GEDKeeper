@@ -70,6 +70,7 @@
     <Compile Include="GDModel\GDMStructure.cs" />
     <Compile Include="GDModel\Providers\GEDCOM\BKAnsel1251.cs" />
     <Compile Include="GKCore\Charts\LineRouter.cs" />
+    <Compile Include="GKCore\Charts\RoutedLine.cs" />
     <Compile Include="GKCore\Controllers\MediaFileEditDlgController.cs" />
     <Compile Include="GKCore\Controllers\PatriarchsViewerController.cs" />
     <Compile Include="GKCore\Design\Views\IChronicleWin.cs" />
