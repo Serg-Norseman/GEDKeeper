@@ -122,6 +122,25 @@
 
         </TableLayout>
 
+        <GroupBox x:Name="grpAtlas">
+          <TableLayout Style="paddedTable">
+
+            <TableRow>
+              <StackLayout Orientation="Horizontal" Spacing="4">
+                <Label x:Name="lblPlacementGap" />
+                <NumericStepper x:Name="numPlacementGap" MaxValue="60" MinValue="1" Width="60" Value="10" />
+              </StackLayout>
+            </TableRow>
+
+            <TableRow>
+              <comcom:GKSwatchPanel x:Name="panFragmentColor" LabelName="lblFragmentLineColor" Size="210, 26" Click="PanColor_Click" />
+            </TableRow>
+
+            <TableRow ScaleHeight="True" />
+
+          </TableLayout>
+        </GroupBox>
+
       </StackLayout>
     </TableRow>
 

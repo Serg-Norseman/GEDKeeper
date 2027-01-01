@@ -46,9 +46,19 @@ namespace GKUI.Components
         public abstract ExtSize GetImageSize();
         public abstract void RenderImage(RenderTarget target, bool forciblyCentered = false);
 
+        /// <summary>
+        ///   The size of the exported image: the derived box can add the
+        ///   page margins over the interactive canvas size (the mosaic
+        ///   composition carries the placement gap as the margins).
+        /// </summary>
+        public virtual ExtSize GetSnapshotSize()
+        {
+            return GetImageSize();
+        }
+
         public bool IsLandscape()
         {
-            ExtSize imageSize = GetImageSize();
+            ExtSize imageSize = GetSnapshotSize();
             return (imageSize.Height < imageSize.Width);
         }
 
@@ -137,7 +147,7 @@ namespace GKUI.Components
             SetRenderer(renderer);
 
             this.SetScale(1.0f);
-            var imageSize = GetImageSize();
+            var imageSize = GetSnapshotSize();
             pdfWriter.SetPageSize(imageSize);
             ((PDFRenderer)renderer).SetPageSize(imageSize);
 

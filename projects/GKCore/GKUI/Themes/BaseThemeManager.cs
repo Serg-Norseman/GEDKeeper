@@ -228,6 +228,7 @@ namespace GKUI.Themes
                 ThemeElementType.Color, // ThemeElement.TreeTrackNo
                 ThemeElementType.Color, // ThemeElement.TreeDeceasedMark
                 ThemeElementType.Color, // ThemeElement.TreeDupFace
+                ThemeElementType.Color, // ThemeElement.TreeBridgeLine
 
                 ThemeElementType.String, // ThemeElement.TreeFont
                 ThemeElementType.Float,  // ThemeElement.TreeFontSize

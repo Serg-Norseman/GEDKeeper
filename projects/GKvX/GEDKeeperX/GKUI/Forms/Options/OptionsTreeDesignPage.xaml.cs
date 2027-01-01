@@ -29,6 +29,7 @@ namespace GKUI.Forms.Options
             SetLabelClickEvent(lblUnkSexColor);
             SetLabelClickEvent(lblUnHusbandColor);
             SetLabelClickEvent(lblUnWifeColor);
+            SetLabelClickEvent(lblFragmentColor);
             // lblChartFont <- font selection is not supported on mobile
         }
 

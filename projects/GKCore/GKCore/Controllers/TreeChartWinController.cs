@@ -285,19 +285,27 @@ namespace GKCore.Controllers
 
         public void GoToRecord()
         {
-            TreeChartPerson p = fView.TreeBox.Selected;
-            if (p == null || p.Rec == null) return;
+            GoToRecord(fView.TreeBox.Selected);
+        }
 
-            fBase.SelectRecordByXRef(p.Rec.XRef, false);
+        public void GoToRecord(TreeChartPerson person)
+        {
+            if (person == null || person.Rec == null) return;
+
+            fBase.SelectRecordByXRef(person.Rec.XRef, false);
             fBase.Activate();
         }
 
         public void OpenInNewWindow()
         {
-            TreeChartPerson p = fView.TreeBox.Selected;
-            if (p == null || p.Rec == null) return;
+            OpenInNewWindow(fView.TreeBox.Selected);
+        }
 
-            BaseController.ShowTreeChart(fBase, p.Rec, TreeChartKind.ckBoth);
+        public void OpenInNewWindow(TreeChartPerson person)
+        {
+            if (person == null || person.Rec == null) return;
+
+            BaseController.ShowTreeChart(fBase, person.Rec, TreeChartKind.ckBoth);
         }
 
         public void MergeDuplicates()
@@ -520,6 +528,7 @@ namespace GKCore.Controllers
             GetControl<IMenuItem>("miTrackMatchedSources").Text = LangMan.LS(LSID.TrackMatchedSources);
             GetControl<IMenuItem>("miAssociationLines").Text = LangMan.LS(LSID.AssociationLines);
             GetControl<IMenuItem>("miReductionLines").Text = LangMan.LS(LSID.ReductionLines);
+            GetControl<IMenuItem>("miMosaic").Text = LangMan.LS(LSID.Mosaic);
             GetControl<IMenuItem>("miHideDescSpouses").Text = LangMan.LS(LSID.HideDescSpouses);
             GetControl<IMenuItem>("miParentAges").Text = LangMan.LS(LSID.ParentsAge);
 

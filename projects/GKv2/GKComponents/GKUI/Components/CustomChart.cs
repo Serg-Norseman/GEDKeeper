@@ -192,15 +192,25 @@ namespace GKUI.Components
         public abstract ExtSize GetImageSize();
         public abstract void RenderImage(RenderTarget target, bool forciblyCentered = false);
 
+        /// <summary>
+        ///   The size of the exported image: the derived box can add the
+        ///   page margins over the interactive canvas size (the mosaic
+        ///   composition carries the placement gap as the margins).
+        /// </summary>
+        public virtual ExtSize GetSnapshotSize()
+        {
+            return GetImageSize();
+        }
+
         public bool IsLandscape()
         {
-            ExtSize imageSize = GetImageSize();
+            ExtSize imageSize = GetSnapshotSize();
             return (imageSize.Height < imageSize.Width);
         }
 
         public IImage GetPrintableImage()
         {
-            ExtSize imageSize = GetImageSize();
+            ExtSize imageSize = GetSnapshotSize();
 
             Image image;
             using (var gfx = CreateGraphics()) {
@@ -218,7 +228,7 @@ namespace GKUI.Components
 
         public void CopySnapshot()
         {
-            ExtSize imageSize = GetImageSize();
+            ExtSize imageSize = GetSnapshotSize();
 
             Image pic;
             try {
@@ -244,7 +254,7 @@ namespace GKUI.Components
         {
             string ext = FileHelper.GetFileExtension(fileName);
 
-            ExtSize imageSize = GetImageSize();
+            ExtSize imageSize = GetSnapshotSize();
 
             if (ext == ".svg") {
                 RenderSVG(fileName);
@@ -298,7 +308,7 @@ namespace GKUI.Components
                 fRenderer.SetTarget(gfx);
                 this.SetScale(1.0f);
 
-                ExtSize imageSize = GetImageSize();
+                ExtSize imageSize = GetSnapshotSize();
                 svgRenderer.SetViewBox(imageSize.Width, imageSize.Height);
 
                 fRenderer.BeginDrawing();
@@ -326,7 +336,7 @@ namespace GKUI.Components
             SetRenderer(renderer);
 
             this.SetScale(1.0f);
-            var imageSize = GetImageSize();
+            var imageSize = GetSnapshotSize();
             pdfWriter.SetPageSize(imageSize);
             ((PDFRenderer)renderer).SetPageSize(imageSize);
 

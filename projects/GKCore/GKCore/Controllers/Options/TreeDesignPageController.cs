@@ -52,6 +52,10 @@ namespace GKCore.Controllers
         private ICheckBox _chkMiniMap;
         private ILabel _lblTextEffect;
         private IComboBox _cmbTextEffect;
+        private IGroupBox _grpAtlas;
+        private ILabel _lblPlacementGap;
+        private INumericBox _numPlacementGap;
+        private ILabel _lblFragmentLineColor;
 
 #pragma warning restore CS0649, IDE0044
         #endregion
@@ -100,6 +104,10 @@ namespace GKCore.Controllers
 
             _chkSaveScale.Text = LangMan.LS(LSID.SaveScale);
             _chkMiniMap.Text = LangMan.LS(LSID.MiniMap);
+
+            _grpAtlas.Text = LangMan.LS(LSID.Mosaic);
+            _lblPlacementGap.Text = LangMan.LS(LSID.FragmentGap);
+            _lblFragmentLineColor.Text = LangMan.LS(LSID.FragmentLineColor);
         }
 
         public void UpdateTreeChartFont()
@@ -142,6 +150,9 @@ namespace GKCore.Controllers
 
             _chkSeparateDepth.Checked = fOptions.TreeChartOptions.SeparateDepth;
             _chkSaveScale.Checked = fOptions.TreeChartOptions.SaveScale;
+
+            _numPlacementGap.Value = fOptions.TreeChartOptions.PlacementGap;
+            _lblFragmentLineColor.BackColor = fOptions.TreeChartOptions.FragmentLineColor;
 
             var hasMiniMap = !AppHost.Instance.HasFeatureSupport(Feature.Mobile);
             _chkMiniMap.Checked = fOptions.TreeChartOptions.MiniMap && hasMiniMap;
@@ -197,6 +208,9 @@ namespace GKCore.Controllers
             fOptions.TreeChartOptions.SaveScale = _chkSaveScale.Checked;
             fOptions.TreeChartOptions.MiniMap = _chkMiniMap.Checked;
 
+            fOptions.TreeChartOptions.PlacementGap = (int)_numPlacementGap.Value;
+            fOptions.TreeChartOptions.FragmentLineColor = _lblFragmentLineColor.BackColor;
+
             if (!IsTerm) {
                 fOptions.TreeChartOptions.UseExtraControls = _chkUseExtraControls.Checked;
                 fOptions.TreeChartOptions.TextEffect = _cmbTextEffect.GetSelectedTag<TextEffect>();
@@ -235,6 +249,9 @@ namespace GKCore.Controllers
             opts.DefaultScale = 1.0f;
 
             opts.MiniMap = false;
+
+            opts.FragmentLineColor = ChartRenderer.GetColor(TreeChartOptions.FRAGMENT_LINE_COLOR);
+            opts.PlacementGap = TreeFragmentSet.DefaultPlacementGap;
 
             UpdateView();
         }

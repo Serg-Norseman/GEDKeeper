@@ -345,6 +345,10 @@ namespace GKCore.Controllers
             _chkMarriagesDates = SubstCtl<ICheckBox>(view, "chkMarriagesDates");
             _chkMinimizingWidth = SubstCtl<ICheckBox>(view, "chkMinimizingWidth");
             SubstituteControl<ICheckBox>(view, "chkMiniMap");
+            SubstituteControl<IGroupBox>(view, "grpAtlas");
+            SubstituteControl<ILabel>(view, "lblPlacementGap");
+            SubstituteControl<INumericBox>(view, "numPlacementGap");
+            SubstituteControl<ILabel>(view, "lblFragmentLineColor");
             _chkMourningEdges = SubstCtl<ICheckBox>(view, "chkMourningEdges");
             _chkName = SubstCtl<ICheckBox>(view, "chkName");
             SubstituteControl<ICheckBox>(view, "chkNotes");

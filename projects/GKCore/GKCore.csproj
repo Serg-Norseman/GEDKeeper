@@ -488,6 +488,8 @@
     <Compile Include="GKCore\Cultures\ChineseCulture.cs" />
     <Compile Include="GKCore\Charts\ChartModel.cs" />
     <Compile Include="GKCore\Charts\CircleChartModel.cs" />
+    <Compile Include="GKCore\Charts\FragmentBuilder.cs" />
+    <Compile Include="GKCore\Charts\TreeFragmentSet.cs" />
     <Compile Include="GKCore\Cultures\AncientCulture.cs" />
     <Compile Include="GKCore\Cultures\ArmenianCulture.cs" />
     <Compile Include="GKCore\Cultures\BritishCulture.cs" />

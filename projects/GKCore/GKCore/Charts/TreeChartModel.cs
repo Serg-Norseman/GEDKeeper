@@ -53,13 +53,15 @@ namespace GKCore.Charts
             Y1 = y1;
             X2 = x2;
             Y2 = y2;
-            Distance = (float)Math.Sqrt((X2 - X1) * (X2 - X1) + (Y2 - Y1) * (Y2 - Y1));
+            // long intermediates: the segment endpoints on a huge tree or the
+            // mosaic composition canvas lie far beyond the int square limits
+            Distance = (float)Math.Sqrt((double)(X2 - X1) * (X2 - X1) + (double)(Y2 - Y1) * (Y2 - Y1));
             DashOffset = 0;
         }
 
-        public static int GetHashCode(int x1, int y1, int x2, int y2)
+        public static long GetHashCode(int x1, int y1, int x2, int y2)
         {
-            int hash = x1;
+            long hash = x1;
             hash = (hash << 5) + hash;
             hash ^= y1;
             hash = (hash << 5) + hash;
@@ -86,7 +88,7 @@ namespace GKCore.Charts
 
         private readonly ChartFilter fFilter;
         private readonly GKVarCache<GDMIndividualRecord, bool> fFilterData;
-        private readonly Dictionary<int, LineHandle> fLines;
+        private readonly Dictionary<long, LineHandle> fLines;
         private readonly List<TreeChartPerson> fPersons;
         private readonly HashSet<string> fPreparedFamilies;
         private readonly HashSet<string> fPreparedIndividuals;
@@ -299,6 +301,23 @@ namespace GKCore.Charts
         /// </summary>
         public bool ScaleLimits { get; set; }
 
+        /// <summary>
+        ///   Builds and draws the routed auxiliary lines (associations and
+        ///   reductions). Disabled for the satellite fragment models of the
+        ///   mosaic composition: the router cost is linear on the model size
+        ///   for every edge of every path (the LineRouter spatial index is a
+        ///   deferred upgrade), and a full-clan satellite with thousands of
+        ///   cards and line segments turned the first paint into a hang.
+        /// </summary>
+        public bool RoutedLinesEnabled { get; set; }
+
+        /// <summary>
+        ///   The satellite fragment model of the mosaic composition: the
+        ///   read-only view, the expand/collapse signs are not shown (the
+        ///   branch procedures are a feature of the central fragment only).
+        /// </summary>
+        public bool IsSatellite { get; set; }
+
 
         internal int SpouseDistance
         {
@@ -323,6 +342,7 @@ namespace GKCore.Charts
             fGlobalOptions = GlobalOptions.Instance;
 
             ScaleLimits = true;
+            RoutedLinesEnabled = true;
 
             fGraphicsMode = AppHost.Instance.HasFeatureSupport(Feature.Graphics);
 
@@ -332,7 +352,7 @@ namespace GKCore.Charts
             fFilterData = new GKVarCache<GDMIndividualRecord, bool>();
             fGraph = null;
             fRoutedLines = new List<RoutedLine>();
-            fLines = new Dictionary<int, LineHandle>();
+            fLines = new Dictionary<long, LineHandle>();
             fPersons = new List<TreeChartPerson>();
             fPreparedFamilies = new HashSet<string>();
             fPreparedIndividuals = new HashSet<string>();
@@ -345,8 +365,15 @@ namespace GKCore.Charts
             fMargins = DEF_MARGINS;
 
             fView = view;
-            fTimer = AppHost.Instance.CreateTimer(100, TickTimer);
-            fTimer.Enabled = true;
+
+            // the animation ticker: only the models with a view; the
+            // satellite fragments are view-less (their phase is advanced
+            // externally by the composition set, otherwise it would run
+            // twice and their timers would tick uselessly)
+            if (fView != null) {
+                fTimer = AppHost.Instance.CreateTimer(100, TickTimer);
+                fTimer.Enabled = true;
+            }
 
             var layout = new DefTreeLayout();
             SetLayout(layout);
@@ -374,6 +401,23 @@ namespace GKCore.Charts
         private void TickTimer(object sender, EventArgs e)
         {
             if (fView == null || fOptions == null) return;
+
+            if (TickAnimation()) {
+                fView.Invalidate();
+            }
+        }
+
+        /// <summary>
+        ///   Advances the animation phase (the highlight decay, the marching
+        ///   ants of the tracked sources lines and of the routed auxiliary
+        ///   lines). Returns true when a repaint is needed. The view-less
+        ///   models (the satellite fragments of the mosaic composition) are
+        ///   ticked externally by the composition set, which repaints the
+        ///   chart box itself.
+        /// </summary>
+        public bool TickAnimation()
+        {
+            if (fOptions == null) return false;
 
             bool reqInv = false;
 
@@ -418,7 +462,7 @@ namespace GKCore.Charts
                 reqInv = true;
             }
 
-            if (reqInv) fView.Invalidate();
+            return reqInv;
         }
 
         private static IImage PrepareImage(ChartRenderer renderer, string name, bool makeTransp)
@@ -506,6 +550,8 @@ namespace GKCore.Charts
             fMargins = sourceModel.fMargins;
             fNodePadding = sourceModel.fNodePadding;
             fOptions = sourceModel.fOptions;
+            RoutedLinesEnabled = sourceModel.RoutedLinesEnabled;
+            IsSatellite = sourceModel.IsSatellite;
             //fRoot = sourceModel.fRoot;
             fScale = sourceModel.fScale;
             fSignsPic = sourceModel.fSignsPic;
@@ -1348,6 +1394,16 @@ namespace GKCore.Charts
             return null;
         }
 
+        /// <summary>
+        ///   The snapshot of the regular segment map (the family lines
+        ///   registered during the draw pass); the bridge refinement uses it
+        ///   to avoid the crossings of the tree lines.
+        /// </summary>
+        public IList<LineHandle> GetLines()
+        {
+            return fLines.Values.ToList();
+        }
+
         public RoutedLine FindRoutedLineAt(int locX, int locY, int threshold = 3)
         {
             for (int i = 0; i < fRoutedLines.Count; i++) {
@@ -1374,7 +1430,7 @@ namespace GKCore.Charts
             }
         }
 
-        private static float PointSegmentDistance(int px, int py, int x1, int y1, int x2, int y2)
+        internal static float PointSegmentDistance(int px, int py, int x1, int y1, int x2, int y2)
         {
             // the segments of the routed lines are orthogonal, so the distance
             // from the point to the axis-aligned segment is the distance to its
@@ -1599,7 +1655,7 @@ namespace GKCore.Charts
             // the visibility, so the line router gets the full map of the
             // regular lines of the diagram
             LineHandle line;
-            int hash = LineHandle.GetHashCode(x1, y1, x2, y2);
+            long hash = LineHandle.GetHashCode(x1, y1, x2, y2);
             if (!fLines.TryGetValue(hash, out line)) {
                 line = new LineHandle(x1, y1, x2, y2);
                 fLines.Add(hash, line);
@@ -1820,15 +1876,19 @@ namespace GKCore.Charts
 
                 // only interactive mode
                 if (fGraphicsMode && drawMode == ChartDrawMode.dmInteractive) {
-                    if (person.HasFlag(PersonFlag.pfCanExpand)) {
-                        ExtRect expRt = GetExpanderRect(bordRt);
-                        fRenderer.DrawImage(fExpPic, expRt.Left, expRt.Top, expRt.Width, expRt.Height, string.Empty);
-                    }
+                    // the satellite fragments are read-only: the expand/collapse
+                    // procedures are a feature of the central fragment only
+                    if (!IsSatellite) {
+                        if (person.HasFlag(PersonFlag.pfCanExpand)) {
+                            ExtRect expRt = GetExpanderRect(bordRt);
+                            fRenderer.DrawImage(fExpPic, expRt.Left, expRt.Top, expRt.Width, expRt.Height, string.Empty);
+                        }
 
-                    if (person.IsCollapsed) {
-                        ExtRect expRt = GetCollapseRect(person);
-                        expRt.Offset(fOffsetX, fOffsetY);
-                        fRenderer.DrawImage(fCollapsePic, expRt.Left, expRt.Top, expRt.Width, expRt.Height, string.Empty);
+                        if (person.IsCollapsed) {
+                            ExtRect expRt = GetCollapseRect(person);
+                            expRt.Offset(fOffsetX, fOffsetY);
+                            fRenderer.DrawImage(fCollapsePic, expRt.Left, expRt.Top, expRt.Width, expRt.Height, string.Empty);
+                        }
                     }
 
                     if (person.Selected) {
@@ -2213,6 +2273,10 @@ namespace GKCore.Charts
 
         private void DrawRoutedLines()
         {
+            // the satellite fragment models skip the routed auxiliary lines
+            // entirely (see RoutedLinesEnabled)
+            if (!RoutedLinesEnabled) return;
+
             if (fRoutesDirty) {
                 RebuildRoutedLines();
                 fRoutesDirty = false;
@@ -2289,7 +2353,14 @@ namespace GKCore.Charts
             DrawPerson(person, drawMode, isTracked);
         }
 
-        public void PrepareDraw(ChartDrawMode drawMode)
+        /// <summary>
+        ///   The drawing offset of the tree for the given draw mode,
+        ///   recomputed from the CURRENT viewport: the hit-testing uses it
+        ///   directly, the last-paint offsets (GetOffsets) are stale after
+        ///   the mosaic toggle and the viewport resizes (the paint may not
+        ///   have run yet at the click time).
+        /// </summary>
+        public ExtPoint GetDrawOffsets(ChartDrawMode drawMode)
         {
             // drawing relative offset of tree on graphics
             var viewport = fView.Viewport;
@@ -2302,8 +2373,16 @@ namespace GKCore.Charts
             } else {
                 var imgViewport = fView.ImageViewport;
 
-                if (fImageWidth < viewport.Width) {
-                    spx = (viewport.Width - fImageWidth) / 2;
+                // the real canvas/image size: the composition of the mosaic
+                // mode, or the model image itself in the plain mode. The
+                // centering of the central fragment by its OWN size shifted
+                // the whole origin-anchored composition down/right inside a
+                // canvas sized without this shift, and the satellites stuck
+                // out of the canvas (the cut grew and shrank with the zoom)
+                ExtSize canvasSize = fView.GetImageSize();
+
+                if (canvasSize.Width < viewport.Width) {
+                    spx = (viewport.Width - canvasSize.Width) / 2;
                 } else {
                     if (virtualCanvas) {
                         spx = -viewport.Left;
@@ -2312,8 +2391,8 @@ namespace GKCore.Charts
                     }
                 }
 
-                if (fImageHeight < viewport.Height) {
-                    spy = (viewport.Height - fImageHeight) / 2;
+                if (canvasSize.Height < viewport.Height) {
+                    spy = (viewport.Height - canvasSize.Height) / 2;
                 } else {
                     if (virtualCanvas) {
                         spy = -viewport.Top;
@@ -2322,6 +2401,17 @@ namespace GKCore.Charts
                     }
                 }
             }
+
+            return new ExtPoint(spx, spy);
+        }
+
+        public void PrepareDraw(ChartDrawMode drawMode)
+        {
+            ExtPoint offs = GetDrawOffsets(drawMode);
+            var viewport = fView.Viewport;
+            bool virtualCanvas = fView.VirtualCanvas;
+            int spx = offs.X;
+            int spy = offs.Y;
 
             if (drawMode == ChartDrawMode.dmInteractive) {
                 if (virtualCanvas) {

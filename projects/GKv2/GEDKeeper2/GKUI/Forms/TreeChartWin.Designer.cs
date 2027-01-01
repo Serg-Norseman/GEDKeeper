@@ -29,6 +29,7 @@
         private System.Windows.Forms.ToolStripMenuItem miTrackMatchedSources;
         private System.Windows.Forms.ToolStripMenuItem miAssociationLines;
         private System.Windows.Forms.ToolStripMenuItem miReductionLines;
+        private System.Windows.Forms.ToolStripMenuItem miMosaic;
         private System.Windows.Forms.ToolStripMenuItem miRebuildTree;
         private System.Windows.Forms.ToolStripSeparator N8;
         private System.Windows.Forms.ToolStripMenuItem miFillColor;
@@ -99,6 +100,7 @@
             this.miTrackMatchedSources = new System.Windows.Forms.ToolStripMenuItem();
             this.miAssociationLines = new System.Windows.Forms.ToolStripMenuItem();
             this.miReductionLines = new System.Windows.Forms.ToolStripMenuItem();
+            this.miMosaic = new System.Windows.Forms.ToolStripMenuItem();
             this.N8 = new System.Windows.Forms.ToolStripSeparator();
             this.miFillColor = new System.Windows.Forms.ToolStripMenuItem();
             this.miFillImage = new System.Windows.Forms.ToolStripMenuItem();
@@ -251,6 +253,7 @@
             this.miTrackMatchedSources,
             this.miAssociationLines,
             this.miReductionLines,
+            this.miMosaic,
             this.miParentAges,
             this.N8,
             this.miFillColor,
@@ -348,12 +351,19 @@
             this.miAssociationLines.Click += new System.EventHandler(this.miAssociationLines_Click);
             // 
             // miReductionLines
-            // 
+            //
             this.miReductionLines.Name = "miReductionLines";
             this.miReductionLines.Size = new System.Drawing.Size(186, 22);
             this.miReductionLines.Text = "miReductionLines";
             this.miReductionLines.Click += new System.EventHandler(this.miReductionLines_Click);
-            // 
+            //
+            // miMosaic
+            //
+            this.miMosaic.Name = "miMosaic";
+            this.miMosaic.Size = new System.Drawing.Size(186, 22);
+            this.miMosaic.Text = "miMosaic";
+            this.miMosaic.Click += new System.EventHandler(this.miMosaic_Click);
+            //
             // miParentAges
             // 
             this.miParentAges.Name = "miParentAges";

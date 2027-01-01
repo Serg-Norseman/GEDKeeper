@@ -203,6 +203,7 @@ namespace GKUI.Themes
         TreeTrackNo,
         TreeDeceasedMark,
         TreeDupFace,
+        TreeBridgeLine,
 
         TreeFont,               // String
         TreeFontSize,           // Float

@@ -28,7 +28,21 @@ namespace GKCore.Tools
         twmFamily,
         twmAncestors,
         twmDescendants,
+        twmBlood,
         twmNone
+    }
+
+    /// <summary>
+    /// The kind of the common link between a group of persons: a common
+    /// blood ancestor covering all of them, a common descendant joining
+    /// their lines, a single person, or none found.
+    /// </summary>
+    public enum CommonLinkKind
+    {
+        None,
+        Single,
+        CommonAncestor,
+        CommonDescendant
     }
 
 
@@ -82,12 +96,12 @@ namespace GKCore.Tools
                 }
 
                 /*if (!onlyMaleLine) {
-					ancestor = family.GetWife();
-					if (ancestor != null) {
-						res = PL_SearchAnc2(ancestor, searchRec, onlyMaleLine);
-						if (res) return true;
-					}
-				}*/
+                    ancestor = family.GetWife();
+                    if (ancestor != null) {
+                        res = PL_SearchAnc2(ancestor, searchRec, onlyMaleLine);
+                        if (res) return true;
+                    }
+                }*/
             }
 
             return res;
@@ -240,6 +254,56 @@ namespace GKCore.Tools
 
             if (mode == TreeWalkMode.twmNone) return;
 
+            if (mode == TreeWalkMode.twmBlood) {
+                // the blood component of a clan: the ancestors and the
+                // descendants of every walked person, the spouses are not
+                // walked at all (no callback, no recursion), so the spouse
+                // links do not glue unrelated clans into one component.
+                // The direction guards the closure: a person reached as a
+                // descendant walks only its own descendants (its other
+                // parent is an in-law of this component, not its blood);
+                // an upward-reached person walks its ancestors and the
+                // branches of its siblings
+                bool walkUp = (kinshipType == KinshipType.ktNone
+                    || kinshipType == KinshipType.ktFather || kinshipType == KinshipType.ktMother);
+                bool walkDown = (kinshipType == KinshipType.ktNone || kinshipType == KinshipType.ktChild);
+
+                if (walkUp) {
+                    int num = iRec.ChildToFamilyLinks.Count;
+                    for (int i = 0; i < num; i++) {
+                        var family = tree.GetPtrValue(iRec.ChildToFamilyLinks[i]);
+                        if (family != null) {
+                            GDMIndividualRecord father, mother;
+                            tree.GetSpouses(family, out father, out mother);
+
+                            WalkTreeInt(tree, father, iRec, KinshipType.ktFather, generation - 1, mode, walkProc, extData);
+                            WalkTreeInt(tree, mother, iRec, KinshipType.ktMother, generation - 1, mode, walkProc, extData);
+
+                            int num3 = family.Children.Count;
+                            for (int j = 0; j < num3; j++) {
+                                GDMIndividualRecord child = tree.GetPtrValue(family.Children[j]);
+                                WalkTreeInt(tree, child, iRec, KinshipType.ktChild, generation, mode, walkProc, extData);
+                            }
+                        }
+                    }
+                }
+
+                if (walkDown) {
+                    int num2 = iRec.SpouseToFamilyLinks.Count;
+                    for (int i = 0; i < num2; i++) {
+                        var family = tree.GetPtrValue(iRec.SpouseToFamilyLinks[i]);
+                        if (family == null) continue;
+
+                        int num3 = family.Children.Count;
+                        for (int j = 0; j < num3; j++) {
+                            GDMIndividualRecord child = tree.GetPtrValue(family.Children[j]);
+                            WalkTreeInt(tree, child, iRec, KinshipType.ktChild, generation + 1, mode, walkProc, extData);
+                        }
+                    }
+                }
+                return;
+            }
+
             if (mode == TreeWalkMode.twmAll || mode == TreeWalkMode.twmAncestors) {
                 for (int i = 0, num = iRec.ChildToFamilyLinks.Count; i < num; i++) {
                     var family = tree.GetPtrValue(iRec.ChildToFamilyLinks[i]);
@@ -284,6 +348,228 @@ namespace GKCore.Tools
                     }
                 }
             }
+        }
+
+        #endregion
+
+        #region Common links
+
+        private static HashSet<GDMIndividualRecord> GetAncestorsClosure(GDMTree tree, GDMIndividualRecord rec,
+            Dictionary<GDMIndividualRecord, HashSet<GDMIndividualRecord>> cache, HashSet<GDMIndividualRecord> guard)
+        {
+            HashSet<GDMIndividualRecord> cached;
+            if (cache.TryGetValue(rec, out cached)) return cached;
+
+            var result = new HashSet<GDMIndividualRecord>();
+
+            // cycle guard: genealogical data may contain erroneous cycles,
+            // in-cycle nodes are cut without caching the partial result
+            if (!guard.Add(rec)) return result;
+
+            int num = rec.ChildToFamilyLinks.Count;
+            for (int i = 0; i < num; i++) {
+                GDMFamilyRecord family = tree.GetPtrValue(rec.ChildToFamilyLinks[i]);
+                if (family == null) continue;
+
+                GDMIndividualRecord father, mother;
+                tree.GetSpouses(family, out father, out mother);
+
+                if (father != null && father != rec) {
+                    result.Add(father);
+                    result.UnionWith(GetAncestorsClosure(tree, father, cache, guard));
+                }
+
+                if (mother != null && mother != rec) {
+                    result.Add(mother);
+                    result.UnionWith(GetAncestorsClosure(tree, mother, cache, guard));
+                }
+            }
+
+            guard.Remove(rec);
+            cache[rec] = result;
+            return result;
+        }
+
+        private static HashSet<GDMIndividualRecord> GetDescendantsClosure(GDMTree tree, GDMIndividualRecord rec,
+            Dictionary<GDMIndividualRecord, HashSet<GDMIndividualRecord>> cache, HashSet<GDMIndividualRecord> guard)
+        {
+            HashSet<GDMIndividualRecord> cached;
+            if (cache.TryGetValue(rec, out cached)) return cached;
+
+            var result = new HashSet<GDMIndividualRecord>();
+
+            if (!guard.Add(rec)) return result;
+
+            int num = rec.SpouseToFamilyLinks.Count;
+            for (int i = 0; i < num; i++) {
+                GDMFamilyRecord family = tree.GetPtrValue(rec.SpouseToFamilyLinks[i]);
+                if (family == null) continue;
+
+                int num2 = family.Children.Count;
+                for (int j = 0; j < num2; j++) {
+                    GDMIndividualRecord child = tree.GetPtrValue(family.Children[j]);
+
+                    if (child != null && child != rec) {
+                        result.Add(child);
+                        result.UnionWith(GetDescendantsClosure(tree, child, cache, guard));
+                    }
+                }
+            }
+
+            guard.Remove(rec);
+            cache[rec] = result;
+            return result;
+        }
+
+        // deterministic pick among the minimal common ancestors: none of the
+        // other candidates is its strict ancestor; the largest clan wins, the
+        // XRef comparison breaks the ties
+        private static GDMIndividualRecord SelectCommonAncestor(GDMTree tree, HashSet<GDMIndividualRecord> candidates,
+            Dictionary<GDMIndividualRecord, HashSet<GDMIndividualRecord>> cache, HashSet<GDMIndividualRecord> guard)
+        {
+            GDMIndividualRecord result = null;
+            int bestCount = -1;
+
+            foreach (GDMIndividualRecord cand in candidates) {
+                bool isMinimal = true;
+                foreach (GDMIndividualRecord other in candidates) {
+                    if (other != cand && GetAncestorsClosure(tree, other, cache, guard).Contains(cand)) {
+                        isMinimal = false;
+                        break;
+                    }
+                }
+                if (!isMinimal) continue;
+
+                int descCount = GKUtils.GetDescendantsCount(tree, cand);
+                if (result == null || descCount > bestCount || (descCount == bestCount && string.Compare(cand.XRef, result.XRef) < 0)) {
+                    result = cand;
+                    bestCount = descCount;
+                }
+            }
+
+            return result;
+        }
+
+        // symmetric pick among the minimal common descendants (the join point
+        // of the lines closest to the persons)
+        private static GDMIndividualRecord SelectCommonDescendant(GDMTree tree, HashSet<GDMIndividualRecord> candidates,
+            Dictionary<GDMIndividualRecord, HashSet<GDMIndividualRecord>> cache, HashSet<GDMIndividualRecord> guard)
+        {
+            GDMIndividualRecord result = null;
+            int bestCount = -1;
+
+            foreach (GDMIndividualRecord cand in candidates) {
+                bool isMinimal = true;
+                foreach (GDMIndividualRecord other in candidates) {
+                    if (other != cand && GetDescendantsClosure(tree, other, cache, guard).Contains(cand)) {
+                        isMinimal = false;
+                        break;
+                    }
+                }
+                if (!isMinimal) continue;
+
+                int descCount = GKUtils.GetDescendantsCount(tree, cand);
+                if (result == null || descCount > bestCount || (descCount == bestCount && string.Compare(cand.XRef, result.XRef) < 0)) {
+                    result = cand;
+                    bestCount = descCount;
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Fast blood-only determination of the common link between 2+N persons
+        /// of one database component: the nearest common ancestor covering all
+        /// of them, or the nearest common descendant joining their lines.
+        /// Works directly on the GDM objects, without kinship graphs.
+        /// </summary>
+        public static GDMIndividualRecord FindCommonLink(GDMTree tree, IList<GDMIndividualRecord> persons, out CommonLinkKind linkKind)
+        {
+            linkKind = CommonLinkKind.None;
+
+            int num = (persons == null) ? 0 : persons.Count;
+            if (num == 0) return null;
+
+            if (num == 1) {
+                linkKind = CommonLinkKind.Single;
+                return persons[0];
+            }
+
+            var ancCache = new Dictionary<GDMIndividualRecord, HashSet<GDMIndividualRecord>>();
+            var guard = new HashSet<GDMIndividualRecord>();
+
+            HashSet<GDMIndividualRecord> common = null;
+            for (int i = 0; i < num; i++) {
+                HashSet<GDMIndividualRecord> anc = GetAncestorsClosure(tree, persons[i], ancCache, guard);
+                if (common == null) {
+                    common = new HashSet<GDMIndividualRecord>(anc);
+                } else {
+                    common.IntersectWith(anc);
+                }
+                if (common.Count == 0) break;
+            }
+
+            if (common != null && common.Count > 0) {
+                GDMIndividualRecord anchor = SelectCommonAncestor(tree, common, ancCache, guard);
+                if (anchor != null) {
+                    linkKind = CommonLinkKind.CommonAncestor;
+                    return anchor;
+                }
+            }
+
+            var descCache = new Dictionary<GDMIndividualRecord, HashSet<GDMIndividualRecord>>();
+            common = null;
+            for (int i = 0; i < num; i++) {
+                HashSet<GDMIndividualRecord> desc = GetDescendantsClosure(tree, persons[i], descCache, guard);
+                if (common == null) {
+                    common = new HashSet<GDMIndividualRecord>(desc);
+                } else {
+                    common.IntersectWith(desc);
+                }
+                if (common.Count == 0) break;
+            }
+
+            if (common != null && common.Count > 0) {
+                GDMIndividualRecord anchor = SelectCommonDescendant(tree, common, descCache, guard);
+                if (anchor != null) {
+                    linkKind = CommonLinkKind.CommonDescendant;
+                    return anchor;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// The patriarch of a database component: a person without own parents
+        /// (a root of a clan line) with the largest clan; the male line is
+        /// preferred, the XRef order breaks the ties.
+        /// </summary>
+        public static GDMIndividualRecord FindComponentPatriarch(GDMTree tree, IList<GDMIndividualRecord> persons)
+        {
+            GDMIndividualRecord result = null;
+            int bestCount = -1;
+
+            int num = (persons == null) ? 0 : persons.Count;
+            for (int i = 0; i < num; i++) {
+                GDMIndividualRecord rec = persons[i];
+                if (rec.ChildToFamilyLinks.Count > 0) continue;
+
+                int descCount = GKUtils.GetDescendantsCount(tree, rec);
+                bool better = (result == null || descCount > bestCount);
+                if (!better && descCount == bestCount) {
+                    better = (result.Sex != GDMSex.svMale && rec.Sex == GDMSex.svMale)
+                        || (result.Sex == rec.Sex && string.Compare(rec.XRef, result.XRef) < 0);
+                }
+
+                if (better) {
+                    result = rec;
+                    bestCount = descCount;
+                }
+            }
+
+            return result;
         }
 
         #endregion

@@ -39,6 +39,11 @@
         private System.Windows.Forms.Panel panUnHusbandColor;
         private System.Windows.Forms.Panel panUnkSexColor;
         private System.Windows.Forms.Panel panUnWifeColor;
+        private System.Windows.Forms.GroupBox grpAtlas;
+        private System.Windows.Forms.Label lblPlacementGap;
+        private System.Windows.Forms.NumericUpDown numPlacementGap;
+        private System.Windows.Forms.Panel panFragmentColor;
+        private System.Windows.Forms.Label lblFragmentLineColor;
 
         private void InitializeComponent()
         {
@@ -79,10 +84,17 @@
             this.chkMiniMap = new System.Windows.Forms.CheckBox();
             this.lblTextEffect = new System.Windows.Forms.Label();
             this.cmbTextEffect = new System.Windows.Forms.ComboBox();
+            this.grpAtlas = new System.Windows.Forms.GroupBox();
+            this.lblPlacementGap = new System.Windows.Forms.Label();
+            this.numPlacementGap = new System.Windows.Forms.NumericUpDown();
+            this.panFragmentColor = new System.Windows.Forms.Panel();
+            this.lblFragmentLineColor = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.numDefaultDepth)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numDefaultDepthAncestors)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numDefaultDepthDescendants)).BeginInit();
             this.grpSpacings.SuspendLayout();
+            this.grpAtlas.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numPlacementGap)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numSpouseDist)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numGenDist)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numBranchDist)).BeginInit();
@@ -107,6 +119,7 @@
             this.Controls.Add(this.lblDefaultDepthDescendants);
             this.Controls.Add(this.grpSpacings);
             this.Controls.Add(this.grpTreeDecor);
+            this.Controls.Add(this.grpAtlas);
             this.Controls.Add(this.chkUseExtraControls);
             this.Controls.Add(this.chkSaveScale);
             this.Controls.Add(this.chkMiniMap);
@@ -269,6 +282,77 @@
             this.grpSpacings.TabIndex = 2;
             this.grpSpacings.TabStop = false;
             this.grpSpacings.Text = "grpSpacings";
+            //
+            // grpAtlas
+            //
+            this.grpAtlas.Controls.Add(this.lblPlacementGap);
+            this.grpAtlas.Controls.Add(this.numPlacementGap);
+            this.grpAtlas.Controls.Add(this.panFragmentColor);
+            this.grpAtlas.Location = new System.Drawing.Point(314, 410);
+            this.grpAtlas.Margin = new System.Windows.Forms.Padding(2);
+            this.grpAtlas.Name = "grpAtlas";
+            this.grpAtlas.Padding = new System.Windows.Forms.Padding(10);
+            this.grpAtlas.Size = new System.Drawing.Size(286, 130);
+            this.grpAtlas.TabIndex = 5;
+            this.grpAtlas.TabStop = false;
+            this.grpAtlas.Text = "grpAtlas";
+            //
+            // lblPlacementGap
+            //
+            this.lblPlacementGap.AutoSize = true;
+            this.lblPlacementGap.Location = new System.Drawing.Point(20, 28);
+            this.lblPlacementGap.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
+            this.lblPlacementGap.Name = "lblPlacementGap";
+            this.lblPlacementGap.Size = new System.Drawing.Size(120, 17);
+            this.lblPlacementGap.TabIndex = 0;
+            this.lblPlacementGap.Text = "lblPlacementGap";
+            //
+            // numPlacementGap
+            //
+            this.numPlacementGap.Location = new System.Drawing.Point(225, 22);
+            this.numPlacementGap.Margin = new System.Windows.Forms.Padding(4);
+            this.numPlacementGap.Maximum = new decimal(new int[] {
+            60,
+            0,
+            0,
+            0});
+            this.numPlacementGap.Minimum = new decimal(new int[] {
+            1,
+            0,
+            0,
+            0});
+            this.numPlacementGap.Name = "numPlacementGap";
+            this.numPlacementGap.Size = new System.Drawing.Size(49, 24);
+            this.numPlacementGap.TabIndex = 9;
+            this.numPlacementGap.Value = new decimal(new int[] {
+            10,
+            0,
+            0,
+            0});
+            //
+            // panFragmentColor
+            //
+            this.panFragmentColor.BackColor = System.Drawing.SystemColors.Control;
+            this.panFragmentColor.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
+            this.panFragmentColor.Controls.Add(this.lblFragmentLineColor);
+            this.panFragmentColor.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.panFragmentColor.Location = new System.Drawing.Point(20, 62);
+            this.panFragmentColor.Margin = new System.Windows.Forms.Padding(10, 0, 0, 5);
+            this.panFragmentColor.Name = "panFragmentColor";
+            this.panFragmentColor.Size = new System.Drawing.Size(210, 32);
+            this.panFragmentColor.TabIndex = 0;
+            //
+            // lblFragmentColor
+            //
+            this.lblFragmentLineColor.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblFragmentLineColor.Location = new System.Drawing.Point(0, 0);
+            this.lblFragmentLineColor.Margin = new System.Windows.Forms.Padding(0);
+            this.lblFragmentLineColor.Name = "lblFragmentColor";
+            this.lblFragmentLineColor.Size = new System.Drawing.Size(206, 28);
+            this.lblFragmentLineColor.TabIndex = 1;
+            this.lblFragmentLineColor.Text = "lblFragmentColor";
+            this.lblFragmentLineColor.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblFragmentLineColor.Click += new System.EventHandler(this.PanColor_Click);
             //
             // lblMargins
             //
@@ -582,6 +666,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.numDefaultDepth)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numDefaultDepthAncestors)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numDefaultDepthDescendants)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numPlacementGap)).EndInit();
             this.grpSpacings.ResumeLayout(false);
             this.grpSpacings.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numSpouseDist)).EndInit();

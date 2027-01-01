@@ -94,6 +94,7 @@ namespace GKUI.Forms
 
             miAssociationLines.Checked = fTreeBox.Options.ShowAssociationLines;
             miReductionLines.Checked = fTreeBox.Options.ShowReductionLines;
+            miMosaic.Checked = fTreeBox.Mosaic;
 
             miParentAges.Checked = fTreeBox.Options.ParentAges;
 
@@ -446,6 +447,15 @@ namespace GKUI.Forms
             fTreeBox.Model.InvalidateRoutedLines();
         }
 
+        private void miMosaic_Click(object sender, EventArgs e)
+        {
+            // the mosaic is a non-persistent session mode: a per-window
+            // state of the box, the new tree windows always start plain
+            miMosaic.Checked = !miMosaic.Checked;
+            fTreeBox.Mosaic = miMosaic.Checked;
+            fTreeBox.UpdateMosaic();
+        }
+
         private void miParentAges_Click(object sender, EventArgs e)
         {
             miParentAges.Checked = !miParentAges.Checked;
@@ -495,6 +505,30 @@ namespace GKUI.Forms
 
         private void MenuPerson_Opening(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // the satellite fragment person: the read-only context, only
+            // the jump to the record and the new window are available
+            TreeChartPerson satP = fTreeBox.SatSelected;
+            if (satP != null) {
+                bool hasRec = (satP.Rec != null);
+                miEdit.Enabled = false;
+                miFatherAdd.Enabled = false;
+                miMotherAdd.Enabled = false;
+                miFamilyAdd.Enabled = false;
+                miSpouseAdd.Enabled = false;
+                miSonAdd.Enabled = false;
+                miDaughterAdd.Enabled = false;
+                miDelete.Enabled = false;
+                miMergeDuplicates.Enabled = false;
+                miRebuildTree.Enabled = false;
+                miRebuildKinships.Enabled = false;
+                miMaps.Enabled = false;
+                miSelectColor.Enabled = false;
+                miGoToPrimaryBranch.Enabled = false;
+                miGoToRecord.Enabled = hasRec;
+                miOpenInNewWindow.Enabled = hasRec;
+                return;
+            }
+
             miFatherAdd.Enabled = fController.ParentIsRequired(GDMSex.svMale);
             miMotherAdd.Enabled = fController.ParentIsRequired(GDMSex.svFemale);
 
@@ -523,7 +557,7 @@ namespace GKUI.Forms
 
         private void miGoToRecord_Click(object sender, EventArgs e)
         {
-            fController.GoToRecord();
+            fController.GoToRecord(fTreeBox.SatSelected ?? fTreeBox.Selected);
         }
 
         private void miGoToPrimaryBranch_Click(object sender, EventArgs e)
@@ -533,7 +567,7 @@ namespace GKUI.Forms
 
         private void miOpenInNewWindow_Click(object sender, EventArgs e)
         {
-            fController.OpenInNewWindow();
+            fController.OpenInNewWindow(fTreeBox.SatSelected ?? fTreeBox.Selected);
         }
 
         private void miMergeDuplicates_Click(object sender, EventArgs e)

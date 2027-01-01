@@ -1171,7 +1171,10 @@ namespace GKCore.Locales
         /* 1101 */ DuplicateEventDefWarning,
         /* 1102 */ AssociationLines,
         /* 1103 */ ReductionLines,
+        /* 1104 */ Mosaic,
+        /* 1105 */ FragmentGap,
+        /* 1106 */ FragmentLineColor,
 
-        /* 0000 */ Last = ReductionLines
+        /* 0000 */ Last = FragmentLineColor
     }
 }

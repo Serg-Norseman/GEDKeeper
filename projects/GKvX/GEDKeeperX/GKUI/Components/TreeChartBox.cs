@@ -9,6 +9,7 @@
 //#define DEBUG_IMAGE
 
 using System;
+using System.Collections.Generic;
 using BSLib;
 using GDModel;
 using GKCore;
@@ -27,10 +28,29 @@ namespace GKUI.Components
     {
         #region Private fields
 
-        private readonly TreeChartModel fModel;
+        // the chain of fragment models of the composite canvas: every fragment
+        // of the composition is one more model here, the first item is the
+        // current (main) model
+        private readonly List<TreeChartModel> fModels;
+
+        /// <summary>
+        ///   The current fragment model: the first item of the model chain.
+        ///   With a single item in the chain it is the plain single model.
+        /// </summary>
+        private TreeChartModel fModel
+        {
+            get { return fModels[0]; }
+        }
+
         private readonly TCMiniMapControl fMiniMapControl;
         private readonly TreeControlsList<ITreeControl> fTreeControls;
         private readonly TweenLibrary fTween;
+        private TreeFragmentSet fMosaicSet;
+
+        // the deferred zoom sync of the composition: one re-layout burst
+        // after the scale gesture stops (the packing never re-runs on the
+        // zoom)
+        private ITimer fZoomSyncTimer;
 
         private ITreeControl fActiveControl;
         private ChartControlMode fMode = ChartControlMode.Default;
@@ -116,6 +136,16 @@ namespace GKUI.Components
             get { return fModel; }
         }
 
+        /// <summary>
+        ///   The composition set of the atlas (mosaic) mode: the central
+        ///   fragment and the satellites; without satellites in the plain
+        ///   mode.
+        /// </summary>
+        public TreeFragmentSet FragmentSet
+        {
+            get { return fMosaicSet; }
+        }
+
         public TreeChartOptions Options
         {
             get {
@@ -172,7 +202,8 @@ namespace GKUI.Components
         {
             BackgroundColor = Colors.White;
 
-            fModel = new TreeChartModel(this);
+            fModels = new List<TreeChartModel>();
+            fModels.Add(new TreeChartModel(this));
             fRenderer = null;
             fSelected = null;
             fTraceSelected = true;
@@ -196,7 +227,12 @@ namespace GKUI.Components
         {
             if (disposing) {
                 fTween.Dispose();
-                fModel.Dispose();
+
+                if (fMosaicSet != null) fMosaicSet.Dispose();
+
+                for (int i = 0; i < fModels.Count; i++) {
+                    fModels[i].Dispose();
+                }
 
                 if (fTimer != null) fTimer.Dispose();
                 if (fTreeControls != null) fTreeControls.Dispose();
@@ -224,6 +260,11 @@ namespace GKUI.Components
             }
 
             RecalcChart();
+
+            // the satellites follow the common scale with the deferred sync:
+            // the constellation shape is preserved, the heavy re-layout runs
+            // once after the zoom gesture stops (see SyncZoom)
+            UpdateZoomSyncTimer();
 
             if (fTraceSelected && fSelected != null) {
                 CenterPerson(fSelected, false);
@@ -262,6 +303,8 @@ namespace GKUI.Components
                 fModel.GenChart(iRec, kind);
 
                 RecalcChart();
+
+                UpdateMosaic();
 
                 fTreeControls.UpdateState();
 
@@ -324,7 +367,7 @@ namespace GKUI.Components
             //fBackgroundImage = null;
         }
 
-        private void DrawBackground(RenderTarget target, BackgroundMode background)
+        private void DrawBackground(RenderTarget target, BackgroundMode background, int width, int height)
         {
             /*switch (background) {
                 case BackgroundMode.bmNone:
@@ -360,7 +403,21 @@ namespace GKUI.Components
         private void InternalDraw(RenderTarget target, ChartDrawMode drawMode, BackgroundMode background)
         {
             fModel.PrepareDraw(drawMode);
-            DrawBackground(target, background);
+
+            int width, height;
+            if (target == RenderTarget.Screen) {
+                var rect = CanvasRectangle;
+                width = rect.Width;
+                height = rect.Height;
+            } else {
+                // when rendering goes to a file, the fill should be on the
+                // entire area (the whole composition of the mosaic mode)
+                ExtSize imageSize = GetImageSize();
+                width = imageSize.Width;
+                height = imageSize.Height;
+            }
+
+            DrawBackground(target, background, width, height);
             fModel.Draw(drawMode);
         }
 
@@ -377,6 +434,97 @@ namespace GKUI.Components
         {
             var viewport = base.Viewport;
             return new ExtPoint(viewport.Left, viewport.Top);
+        }
+
+        /// <summary>
+        /// <summary>
+        ///   The mosaic mode of this chart window: a deliberate per-window
+        ///   toggle (the item of the modes menu), not a shared option — the
+        ///   new tree windows always start in the plain mode.
+        /// </summary>
+        public bool Mosaic { get; set; }
+
+        /// Rebuilds or drops the mosaic composition after the central model
+        /// changed (a non-persistent session mode, the item of the modes menu).
+        /// </summary>
+        public void UpdateMosaic()
+        {
+            var xfgRenderer = fRenderer as XFGfxRenderer;
+            bool enable = (Mosaic && fRenderer != null && fModel.Root != null
+                && xfgRenderer != null && xfgRenderer.HasTarget);
+
+            // the composition is rebuilt at the fresh placements: the pending
+            // zoom sync of the old constellation is stale
+            StopZoomSyncTimer();
+
+            if (!enable) {
+                if (fMosaicSet != null) {
+                    fMosaicSet.Dispose();
+                    fMosaicSet = null;
+                }
+            } else {
+                if (fMosaicSet == null) fMosaicSet = new TreeFragmentSet();
+
+                try {
+                    fMosaicSet.Rebuild(fModel, fRenderer);
+                } catch (Exception ex) {
+                    Logger.WriteError("TreeChartBox.UpdateMosaic()", ex);
+                }
+            }
+
+            SetImageSize(GetImageSize(), true);
+        }
+
+        /// <summary>
+        ///   The deferred zoom sync of the mosaic: while the scale gesture
+        ///   runs, the satellites keep their last synced geometry (the chart
+        ///   stays responsive); after the gesture stops, the satellite
+        ///   models re-layout at the new scale in one burst, the placement
+        ///   anchors scale proportionally (the packing never re-runs on the
+        ///   zoom) and the bridges are re-routed.
+        /// </summary>
+        private void UpdateZoomSyncTimer()
+        {
+            if (fMosaicSet == null || !fMosaicSet.HasFragments) {
+                StopZoomSyncTimer();
+                return;
+            }
+
+            if (fZoomSyncTimer == null) {
+                fZoomSyncTimer = AppHost.Instance.CreateTimer(400, ZoomSyncTimerTick);
+            }
+
+            // restart the one-shot window of the gesture
+            fZoomSyncTimer.Enabled = false;
+            fZoomSyncTimer.Enabled = true;
+        }
+
+        private void ZoomSyncTimerTick(object sender, EventArgs e)
+        {
+            fZoomSyncTimer.Enabled = false;
+
+            var xfgRenderer = fRenderer as XFGfxRenderer;
+            if (xfgRenderer == null || !xfgRenderer.HasTarget) {
+                // the measurement requires the live canvas: the next scale
+                // change re-arms the sync
+                return;
+            }
+
+            try {
+                fMosaicSet.SyncZoom(fModel);
+                SetImageSize(GetImageSize(), true);
+                Invalidate();
+            } catch (Exception ex) {
+                Logger.WriteError("TreeChartBox.ZoomSyncTimerTick()", ex);
+            }
+        }
+
+        private void StopZoomSyncTimer()
+        {
+            if (fZoomSyncTimer != null) {
+                fZoomSyncTimer.Dispose();
+                fZoomSyncTimer = null;
+            }
         }
 
         public void RecalcChart(bool noRedraw = false)
@@ -481,6 +629,13 @@ namespace GKUI.Components
             }
 
             InternalDraw(RenderTarget.Screen, ChartDrawMode.dmInteractive, BackgroundMode.bmAny);
+
+            // mosaic composition: satellites above the central tree,
+            // the bridge lines above both
+            if (fMosaicSet != null && fMosaicSet.HasFragments) {
+                fMosaicSet.Draw(fRenderer, ChartDrawMode.dmInteractive, fModel.GetOffsets(), Viewport, VirtualCanvas);
+                fMosaicSet.DrawBridges(fRenderer, fModel.GetOffsets(), Viewport, VirtualCanvas);
+            }
 
             // interactive controls
             fTreeControls.Draw(fRenderer);
@@ -803,8 +958,12 @@ namespace GKUI.Components
         public void SetViewportCenter(int x, int y)
         {
             var viewport = this.Viewport;
-            int widthMax = fModel.ImageWidth - viewport.Width;
-            int heightMax = fModel.ImageHeight - viewport.Height;
+
+            // the real canvas: the composition of the mosaic mode, or the
+            // central model image in the plain mode
+            ExtSize canvasSize = GetImageSize();
+            int widthMax = canvasSize.Width - viewport.Width;
+            int heightMax = canvasSize.Height - viewport.Height;
 
             int dstX = Algorithms.CheckBounds(x - (viewport.Width / 2), 0, widthMax);
             int dstY = Algorithms.CheckBounds(y - (viewport.Height / 2), 0, heightMax);
@@ -818,14 +977,60 @@ namespace GKUI.Components
 
         public override ExtSize GetImageSize()
         {
+            if (fMosaicSet != null && fMosaicSet.HasFragments) {
+                return fMosaicSet.CompositionSize;
+            }
+
             return (fModel != null) ? fModel.ImageSize : ExtSize.Empty;
+        }
+
+        /// <summary>
+        ///   The size of the exported image: the mosaic composition carries
+        ///   the placement gap as the page margins on every side.
+        /// </summary>
+        public override ExtSize GetSnapshotSize()
+        {
+            ExtSize imageSize = GetImageSize();
+
+            if (fMosaicSet != null && fMosaicSet.HasFragments) {
+                return new ExtSize(imageSize.Width + fMosaicSet.Gap * 2,
+                    imageSize.Height + fMosaicSet.Gap * 2);
+            }
+
+            return imageSize;
         }
 
         public override void RenderImage(RenderTarget target, bool forciblyCentered = false)
         {
             BackgroundMode bgMode = (target == RenderTarget.Printer) ? BackgroundMode.bmNone : BackgroundMode.bmAny;
             ChartDrawMode drawMode = (!forciblyCentered) ? ChartDrawMode.dmStatic : ChartDrawMode.dmStaticCentered;
-            InternalDraw(target, drawMode, bgMode);
+
+            // the exported composition carries the placement gap as the page
+            // margins on every side
+            if (fMosaicSet == null || !fMosaicSet.HasFragments) {
+                InternalDraw(target, drawMode, bgMode);
+                return;
+            }
+
+            int margin = fMosaicSet.Gap;
+            ExtSize imageSize = GetSnapshotSize();
+
+            fModel.PrepareDraw(drawMode);
+
+            // the content shifts inside the margins
+            ExtPoint offs = fModel.GetOffsets();
+            fModel.SetOffsets(offs.X + margin, offs.Y + margin);
+
+            DrawBackground(target, bgMode, imageSize.Width, imageSize.Height);
+
+            fModel.Draw(drawMode);
+
+            // the satellites above the central tree, the bridge lines above
+            // both
+            var canvasRect = ExtRect.CreateBounds(0, 0, imageSize.Width, imageSize.Height);
+            var contentOffs = new ExtPoint(offs.X + margin, offs.Y + margin);
+            fMosaicSet.Draw(fRenderer, drawMode, contentOffs, canvasRect, false);
+            fMosaicSet.DrawBridges(fRenderer, contentOffs, canvasRect, true);
         }
 
         #endregion

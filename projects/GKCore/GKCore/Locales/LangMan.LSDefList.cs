@@ -1146,6 +1146,9 @@ namespace GKCore.Locales
             /* 1101 */ "An event definition with this tag and type already exists",
             /* 1102 */ "Association lines",
             /* 1103 */ "Reduction lines",
+            /* 1104 */ "Atlas",
+            /* 1105 */ "Fragment gap",
+            /* 1106 */ "Bridge lines color",
         };
     }
 }

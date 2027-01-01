@@ -214,6 +214,54 @@ namespace GKCore.Charts
                 }
             }
 
+            // the satellite fragments of the atlas composition: the same
+            // person cards shifted by their placements (the plain mode has
+            // no fragments and keeps the old view)
+            TreeFragmentSet fragmentSet = fChart.FragmentSet;
+            if (fragmentSet != null && fragmentSet.HasFragments) {
+                int numF = fragmentSet.Fragments.Count;
+                for (int i = 0; i < numF; i++) {
+                    FragmentView view = fragmentSet.Fragments[i];
+
+                    var fragPersons = view.Model.Persons;
+                    int num2 = fragPersons.Count;
+                    for (int j = 0; j < num2; j++) {
+                        TreeChartPerson person = fragPersons[j];
+                        if (!person.IsVisible) continue;
+
+                        ExtRect rt = person.Rect.GetOffset(view.Placement.Left, view.Placement.Top);
+                        int mx = drawRect.Left + (int)(rt.Left * scaleX);
+                        int my = drawRect.Top + (int)(rt.Top * scaleY);
+                        int mw = (int)(rt.GetWidth() * scaleX);
+                        int mh = (int)(rt.GetHeight() * scaleY);
+                        if (mw < 1) mw = 1;
+                        if (mh < 1) mh = 1;
+
+                        IBrush brush = GetBrush(gfx, person);
+                        gfx.FillRectangle(brush, mx, my, mw, mh);
+                    }
+                }
+
+                // the bridge lines (thin, the frame color of the mini-map)
+                if (fBorderPen == null) {
+                    fBorderPen = gfx.CreatePen(ChartRenderer.GetColor(GKColors.DarkGray), 1.0f);
+                }
+                int numB = fragmentSet.Bridges.Count;
+                for (int i = 0; i < numB; i++) {
+                    FragmentLine line = fragmentSet.Bridges[i];
+                    var segments = line.Segments;
+                    int num3 = segments.Count;
+                    for (int j = 0; j < num3; j++) {
+                        LineHandle seg = segments[j];
+                        int x1 = drawRect.Left + (int)(seg.X1 * scaleX);
+                        int y1 = drawRect.Top + (int)(seg.Y1 * scaleY);
+                        int x2 = drawRect.Left + (int)(seg.X2 * scaleX);
+                        int y2 = drawRect.Top + (int)(seg.Y2 * scaleY);
+                        gfx.DrawLine(fBorderPen, x1, y1, x2, y2);
+                    }
+                }
+            }
+
             // the indicator of the visible area (VisibleArea is model coordinates,
             // kept current by PrepareDraw of the same paint pass); it is always
             // clamped to the diagram bounds — when the viewport is larger than

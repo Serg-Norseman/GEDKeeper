@@ -377,6 +377,9 @@ namespace GKUI.Components
 
                 pt = new Point(aX, aY);
             } else {
+                // the event coordinates are relative to the control (the
+                // viewport); fMouseOffset carries the scroll offset, so the
+                // result is the content (canvas) coordinate
                 pt = new Point((int)mpt.X + fMouseOffsetX, (int)mpt.Y + fMouseOffsetY);
             }
 

@@ -9,7 +9,7 @@
     <ScrollView>
         <StackLayout Orientation="Vertical" Padding="4" Spacing="4">
 
-            <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="*, *" RowDefinitions="Auto, Auto">
+            <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto">
 
                 <comcom:GroupBox x:Name="grpTreeDecor" Grid.Column="0" Grid.Row="0">
                     <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto">
@@ -89,6 +89,19 @@
                     <comcom:NumericStepper x:Name="numDefaultDepthDescendants" MaxValue="9" MinValue="-1" WidthRequest="60" Value="-1" Grid.Column="1" Grid.Row="3" />
 
                 </Grid>
+
+                <comcom:GroupBox x:Name="grpAtlas" Grid.Column="1" Grid.Row="2">
+                    <Grid ColumnSpacing="4" RowSpacing="4" ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto">
+
+                        <Label x:Name="lblPlacementGap" Grid.Column="0" Grid.Row="0" />
+                        <comcom:NumericStepper x:Name="numPlacementGap" MaxValue="60" MinValue="1" WidthRequest="60" Value="10" Grid.Column="1" Grid.Row="0" />
+
+                        <Border Style="{StaticResource ColorBox}" x:Name="panFragmentColor" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1">
+                            <Label x:Name="lblFragmentColor" Style="{StaticResource ColorLbl}" />
+                        </Border>
+
+                    </Grid>
+                </comcom:GroupBox>
 
             </Grid>
 

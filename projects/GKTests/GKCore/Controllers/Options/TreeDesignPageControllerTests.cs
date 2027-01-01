@@ -60,6 +60,10 @@ namespace GKCore.Controllers
             SubstituteControl<ICheckBox>(view, "chkMiniMap");
             SubstituteControl<ILabel>(view, "lblTextEffect");
             SubstituteControl<IComboBox>(view, "cmbTextEffect");
+            SubstituteControl<IGroupBox>(view, "grpAtlas");
+            SubstituteControl<ILabel>(view, "lblPlacementGap");
+            SubstituteControl<INumericBox>(view, "numPlacementGap");
+            SubstituteControl<ILabel>(view, "lblFragmentLineColor");
 
             return view;
         }

@@ -136,6 +136,8 @@ Elements:
     Value: "#0D0D0F"
   - Element: TreeDupFace
     Value: "#4A4438"
+  - Element: TreeBridgeLine
+    Value: "#C89B4B"
   - Element: TreeFont
     Value: "Georgia"
   - Element: TreeFontSize

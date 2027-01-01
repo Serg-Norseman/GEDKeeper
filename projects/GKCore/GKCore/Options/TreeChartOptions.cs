@@ -31,6 +31,7 @@ namespace GKCore.Options
 
         public static readonly int ASSOCIATION_LINE_COLOR = -9473632; // FF7030A0
         public static readonly int REDUCTION_LINE_COLOR = -1211087; // FFED7D31
+        public static readonly int FRAGMENT_LINE_COLOR = GKColors.Gray; // FF808080
 
         public bool ChildlessExclude;
         public bool Decorative;
@@ -88,6 +89,10 @@ namespace GKCore.Options
 
         public IColor AssociationLineColor;
         public IColor ReductionLineColor;
+
+        // the atlas bridges (the mosaic composition)
+        public IColor FragmentLineColor;
+        public int PlacementGap;
 
         public IColor BackgroundColor;
         public string BackgroundImage;
@@ -180,6 +185,8 @@ namespace GKCore.Options
 
             AssociationLineColor = ChartRenderer.GetColor(ASSOCIATION_LINE_COLOR);
             ReductionLineColor = ChartRenderer.GetColor(REDUCTION_LINE_COLOR);
+            FragmentLineColor = ChartRenderer.GetColor(FRAGMENT_LINE_COLOR);
+            PlacementGap = TreeFragmentSet.DefaultPlacementGap;
 
             DefFontName = AppHost.GfxProvider.GetDefaultFontName();
             DefFontSize = (int)AppHost.GfxProvider.GetDefaultFontSize();
@@ -279,6 +286,8 @@ namespace GKCore.Options
 
             AssociationLineColor = srcOptions.AssociationLineColor;
             ReductionLineColor = srcOptions.ReductionLineColor;
+            FragmentLineColor = srcOptions.FragmentLineColor;
+            PlacementGap = srcOptions.PlacementGap;
 
             BranchDistance = srcOptions.BranchDistance;
             LevelDistance = srcOptions.LevelDistance;
@@ -352,6 +361,8 @@ namespace GKCore.Options
 
             AssociationLineColor = ChartRenderer.GetColor(iniFile.ReadInteger("Chart", "AssociationLineColor", ASSOCIATION_LINE_COLOR));
             ReductionLineColor = ChartRenderer.GetColor(iniFile.ReadInteger("Chart", "ReductionLineColor", REDUCTION_LINE_COLOR));
+            FragmentLineColor = ChartRenderer.GetColor(iniFile.ReadInteger("Chart", "FragmentLineColor", FRAGMENT_LINE_COLOR));
+            PlacementGap = iniFile.ReadInteger("Chart", "PlacementGap", TreeFragmentSet.DefaultPlacementGap);
 
             DefFontName = iniFile.ReadString("Chart", "FontName", AppHost.GfxProvider.GetDefaultFontName());
             DefFontSize = iniFile.ReadInteger("Chart", "FontSize", (int)AppHost.GfxProvider.GetDefaultFontSize());
@@ -445,6 +456,8 @@ namespace GKCore.Options
 
             iniFile.WriteInteger("Chart", "AssociationLineColor", AssociationLineColor.ToArgb());
             iniFile.WriteInteger("Chart", "ReductionLineColor", ReductionLineColor.ToArgb());
+            iniFile.WriteInteger("Chart", "FragmentLineColor", FragmentLineColor.ToArgb());
+            iniFile.WriteInteger("Chart", "PlacementGap", PlacementGap);
 
             iniFile.WriteString("Chart", "FontName", DefFontName);
             iniFile.WriteInteger("Chart", "FontSize", DefFontSize);

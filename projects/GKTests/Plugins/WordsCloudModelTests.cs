@@ -192,6 +192,80 @@ namespace BSLib.DataViz.WordCloud
         }
 
         [Test]
+        public void Test_UnboundedArrangementNoOverlaps()
+        {
+            var model = new CloudModel<TestCloudItem>(new TestCloudRenderer());
+            var items = new List<TestCloudItem>();
+            for (int i = 1; i <= 30; i++) {
+                items.Add(new TestCloudItem("item" + i, i * 3));
+            }
+            model.SetItems(items);
+            model.Arrange();
+
+            var exposed = new List<CloudPlacement<TestCloudItem>>();
+            foreach (var placement in model.Placements) {
+                if (placement.IsExposed) exposed.Add(placement);
+            }
+            Assert.AreEqual(30, exposed.Count, "all items should be placed on the unbounded surface");
+
+            for (int i = 0; i < exposed.Count; i++) {
+                for (int j = i + 1; j < exposed.Count; j++) {
+                    Assert.IsFalse(exposed[i].Rectangle.IntersectsWith(exposed[j].Rectangle),
+                        string.Format("placements {0} and {1} overlap", i, j));
+                }
+            }
+        }
+
+        [Test]
+        public void Test_UnboundedReserveAreaAvoided()
+        {
+            var model = new CloudModel<TestCloudItem>(new TestCloudRenderer());
+            var obstacle = new ExtRectF(-100, -50, 200, 100);
+            model.ReserveArea(obstacle);
+
+            var items = new List<TestCloudItem>();
+            for (int i = 1; i <= 20; i++) {
+                items.Add(new TestCloudItem("item" + i, i * 4));
+            }
+            model.SetItems(items);
+            model.Arrange();
+
+            Assert.AreEqual(20, model.Placements.Count);
+            foreach (var placement in model.Placements) {
+                Assert.IsTrue(placement.IsExposed, "every item should be placed on the unbounded surface");
+                Assert.IsFalse(placement.Rectangle.IntersectsWith(obstacle),
+                    string.Format("placement of '{0}' overlaps the reserved area", placement.Item.Caption));
+            }
+        }
+
+        [Test]
+        public void Test_UnboundedDeterministicArrangement()
+        {
+            var items = new List<TestCloudItem>();
+            for (int i = 1; i <= 15; i++) {
+                items.Add(new TestCloudItem("item" + i, i * 3));
+            }
+
+            var model1 = new CloudModel<TestCloudItem>(new TestCloudRenderer());
+            model1.ReserveArea(new ExtRectF(-50, -50, 100, 100));
+            model1.SetItems(items);
+            model1.Arrange();
+
+            var model2 = new CloudModel<TestCloudItem>(new TestCloudRenderer());
+            model2.ReserveArea(new ExtRectF(-50, -50, 100, 100));
+            model2.SetItems(items);
+            model2.Arrange();
+
+            var p1 = model1.Placements;
+            var p2 = model2.Placements;
+            Assert.AreEqual(p1.Count, p2.Count);
+            for (int i = 0; i < p1.Count; i++) {
+                Assert.AreEqual(p1[i].Item.Caption, p2[i].Item.Caption);
+                Assert.IsTrue(SameRect(p1[i], p2[i]), "unbounded arrangement must be deterministic");
+            }
+        }
+
+        [Test]
         public void Test_NormalizeWeight()
         {
             var model = new CloudModel<TestCloudItem>(new TestCloudRenderer());

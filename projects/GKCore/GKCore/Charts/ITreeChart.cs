@@ -55,6 +55,13 @@ namespace GKCore.Charts
         TreeChartPerson Selected { get; set; }
         int Width { get; set; }
 
+        /// <summary>
+        ///   The composition set of the atlas (mosaic) mode: the central
+        ///   fragment and the satellites; never null, without satellites in
+        ///   the plain mode.
+        /// </summary>
+        TreeFragmentSet FragmentSet { get; }
+
         void GenChart(bool rootCenter);
         void GenChart(GDMIndividualRecord iRec, TreeChartKind kind, bool rootCenter);
         ExtRect GetClientRect();
